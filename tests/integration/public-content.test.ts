@@ -3,6 +3,9 @@ import { before, describe, it } from "node:test";
 import { createElement, type ReactNode } from "react";
 import { prerender } from "react-dom/static";
 import PublicLayout from "@/app/(public)/layout";
+import CgvPage from "@/app/(public)/cgv/page";
+import PrivacyPage from "@/app/(public)/confidentialite/page";
+import LegalNoticePage from "@/app/(public)/mentions-legales/page";
 import OffersPage from "@/app/(public)/offres/page";
 import HomePage from "@/app/(public)/page";
 import { getCatalog } from "@/lib/catalog/queries";
@@ -33,6 +36,18 @@ const pages: Array<[string, () => Promise<ReactNode>]> = [
   ["offres", OffersPage],
 ];
 
+const legalPages: Array<[string, () => Promise<ReactNode>]> = [
+  ["cgv", CgvPage],
+  ["confidentialite", PrivacyPage],
+  ["mentions-legales", LegalNoticePage],
+];
+
+/** Niveaux des titres de `<main>`, dans l'ordre du document. */
+function headingLevels(html: string): number[] {
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  return [...main.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+}
+
 describe("rendu public sans mots retirés", () => {
   const rendered = new Map<string, string>();
 
@@ -57,7 +72,7 @@ describe("rendu public sans mots retirés", () => {
     });
     await setSettings({ "feature.blog": "false" }, "recette");
 
-    for (const [name, page] of pages) rendered.set(name, await renderPage(page));
+    for (const [name, page] of [...pages, ...legalPages]) rendered.set(name, await renderPage(page));
   });
 
   for (const [name] of pages) {
@@ -79,6 +94,18 @@ describe("rendu public sans mots retirés", () => {
       assert.equal(html.includes(HIDDEN_FORMULA), false, "formule masquée affichée");
       assert.equal(html.includes(HIDDEN_QUOTE), false, "témoignage non publié affiché");
       assert.equal(html.includes('href="/blog'), false, "lien vers le blog affiché");
+    });
+  }
+
+  for (const [name] of legalPages) {
+    it(`la page ${name} a un seul <h1> et des titres sans saut de niveau`, () => {
+      const levels = headingLevels(rendered.get(name) ?? "");
+      assert.equal(levels.filter((l) => l === 1).length, 1, levels.join(" "));
+      assert.equal(levels[0], 1, levels.join(" "));
+      assert.ok(levels.length > 1, "le texte légal a des titres");
+      for (let i = 1; i < levels.length; i++) {
+        assert.ok(levels[i] <= levels[i - 1] + 1, `saut de niveau : ${levels.join(" ")}`);
+      }
     });
   }
 

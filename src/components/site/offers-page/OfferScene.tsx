@@ -84,7 +84,7 @@ export function OfferScene({ offer, index, pricing, places }: OfferSceneProps) {
           )}
 
           {offer.description && (
-            <RichText raw={JSON.stringify(offer.description)} className="text-long space-y-4" />
+            <RichText doc={offer.description} className="text-long space-y-4" />
           )}
 
           <FormulaTable formulas={offer.formulas} pricing={pricing} actions="book" className="border-t border-line pt-2" />

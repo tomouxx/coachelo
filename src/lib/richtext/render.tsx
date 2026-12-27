@@ -20,8 +20,10 @@ function alignClass(align: string | null | undefined): string | undefined {
   return undefined;
 }
 
-function list(nodes: RichNode[] | undefined): ReactNode[] {
-  return (nodes ?? []).map((child, i) => renderNode(child, i));
+type HeadingLevel = 2 | 3;
+
+function list(nodes: RichNode[] | undefined, level: HeadingLevel): ReactNode[] {
+  return (nodes ?? []).map((child, i) => renderNode(child, i, level));
 }
 
 function applyMark(content: ReactNode, mark: RichMark, key: number): ReactNode {
@@ -44,19 +46,24 @@ function applyMark(content: ReactNode, mark: RichMark, key: number): ReactNode {
   }
 }
 
-/** Rend un nœud validé. Un type absent de la table de specs/05 §7.3 ne rend rien. */
-function renderNode(node: RichNode, key: number): ReactNode {
+/**
+ * Rend un nœud validé. Un type absent de la table de specs/05 §7.3 ne rend
+ * rien. Un titre prend le niveau demandé par la page (h3 par défaut).
+ */
+function renderNode(node: RichNode, key: number, level: HeadingLevel): ReactNode {
   switch (node.type) {
     case "paragraph":
-      return <p key={key} className={alignClass(node.attrs?.textAlign)}>{list(node.content)}</p>;
-    case "heading":
-      return <h3 key={key} className={alignClass(node.attrs.textAlign)}>{list(node.content)}</h3>;
+      return <p key={key} className={alignClass(node.attrs?.textAlign)}>{list(node.content, level)}</p>;
+    case "heading": {
+      const Heading = level === 2 ? "h2" : "h3";
+      return <Heading key={key} className={alignClass(node.attrs.textAlign)}>{list(node.content, level)}</Heading>;
+    }
     case "bulletList":
-      return <ul key={key}>{list(node.content)}</ul>;
+      return <ul key={key}>{list(node.content, level)}</ul>;
     case "orderedList":
-      return <ol key={key}>{list(node.content)}</ol>;
+      return <ol key={key}>{list(node.content, level)}</ol>;
     case "listItem":
-      return <li key={key}>{list(node.content)}</li>;
+      return <li key={key}>{list(node.content, level)}</li>;
     case "hardBreak":
       return <br key={key} />;
     case "text": {
@@ -68,15 +75,30 @@ function renderNode(node: RichNode, key: number): ReactNode {
   }
 }
 
-/** Document stocké rendu, ou rien : un document refusé par le schéma est ignoré et journalisé. */
-export function RichText(props: { raw: string; className?: string }): ReactElement | null {
+interface RichTextBase {
+  className?: string;
+  /** Niveau des titres, pour suivre la hiérarchie de la page (specs/06 §9). */
+  headingLevel?: HeadingLevel;
+}
+
+export type RichTextProps = RichTextBase & ({ raw: string; doc?: never } | { doc: RichDoc; raw?: never });
+
+/**
+ * Document rendu : `doc` déjà validé, ou `raw` stocké, analysé ici. Un
+ * document refusé par le schéma est ignoré et journalisé.
+ */
+export function RichText(props: RichTextProps): ReactElement | null {
   let doc: RichDoc | null;
-  try {
-    doc = parseRichText(props.raw);
-  } catch {
-    console.warn("richtext: document ignoré");
-    return null;
+  if (props.doc) {
+    doc = props.doc;
+  } else {
+    try {
+      doc = parseRichText(props.raw ?? "");
+    } catch {
+      console.warn("richtext: document ignoré");
+      return null;
+    }
   }
   if (!doc) return null;
-  return <div className={props.className}>{list(doc.content)}</div>;
+  return <div className={props.className}>{list(doc.content, props.headingLevel ?? 3)}</div>;
 }

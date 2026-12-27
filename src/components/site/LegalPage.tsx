@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { RichText } from "@/lib/richtext/render";
 
 // Gabarit des pages légales : un titre puis le texte riche du réglage, dans
-// une colonne de 68 caractères (specs/06 §6.6).
+// une colonne de 68 caractères (specs/06 §6.6). Les titres du texte sont des
+// <h2>, sous le <h1> de la page (specs/06 §9).
 
 const TEXT_CLASS = [
   "text-long",
-  "[&_h3]:type-h4 [&_h3]:mb-3 [&_h3]:mt-10",
+  "[&_h2]:type-h4 [&_h2]:mb-3 [&_h2]:mt-10",
   "[&_p]:my-4",
   "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6",
   "[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6",
@@ -19,7 +20,7 @@ export function LegalPage({ title, raw, children }: { title: string; raw: string
       <div className="max-w-[68ch]">
         <h1 className="type-h2">{title}</h1>
         {children}
-        <RichText raw={raw} className={`mt-10 ${TEXT_CLASS}`} />
+        <RichText raw={raw} headingLevel={2} className={`mt-10 ${TEXT_CLASS}`} />
       </div>
     </article>
   );
