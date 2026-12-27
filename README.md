@@ -1,228 +1,117 @@
-# Site Élodie Duhayon — Personal Trainer
+# Site d'Élodie Duhayon
 
-Site web complet pour **Élodie Duhayon**, coach sportive & nutrition à Poliez-Pittet (Suisse).
+Site d'Élodie Duhayon, coach sportive et nutrition : pages publiques, réservation de créneaux et back-office. Next.js 16 (App Router), Prisma 5 (MySQL en production, SQLite en local), session JWT signée par `jose`, e-mails par Nodemailer.
 
-**Stack** : Next.js 14 (App Router) · TypeScript · Tailwind CSS · Prisma · MySQL · NextAuth · Nodemailer · TipTap.
+Les spécifications sont dans `specs/`. Elles décrivent l'architecture (`specs/01-architecture.md`), le modèle de données (`specs/02-modele-de-donnees.md`) et la recette (`specs/08-tests-et-recette.md`).
 
----
+## Prérequis
 
-## 1. Prérequis
+- Node.js 20.9 ou plus récent, avec npm.
+- En production, une base MySQL et une boîte SMTP (Infomaniak).
+- En local, rien d'autre : la base est un fichier SQLite et les e-mails sont écrits dans un dossier.
 
-- Node.js 18.17+ (20 recommandé)
-- npm 9+
-- Un accès MySQL (en local ou sur Infomaniak)
-- Un accès SMTP (boîte mail Infomaniak)
-
----
-
-## 2. Installation locale
+## Installation locale
 
 ```bash
-# 1. Se placer dans le dossier
-cd site-web
-
-# 2. Installer les dépendances
-npm install
-
-# 3. Copier le fichier d'environnement
+npm ci
 cp .env.example .env
-# puis éditer .env avec les vraies valeurs
-
-# 4. Créer les tables et les données de base
-npx prisma generate
-npx prisma migrate dev --name init
-npm run seed
-
-# 5. Démarrer en dev
-npm run dev
-# → http://localhost:3000
-# → admin : http://localhost:3000/admin/login
 ```
 
-**Comptes créés par le seed** :
-
-| Rôle  | Email (défini dans .env)    | Mot de passe          |
-|-------|------------------------------|-----------------------|
-| OWNER | `ADMIN_EMAIL_ELODIE`         | `ADMIN_PASSWORD_ELODIE` |
-| ADMIN | `ADMIN_EMAIL_THOMAS`         | `ADMIN_PASSWORD_THOMAS` |
-
-> Change ces mots de passe **avant** le premier déploiement.
-
----
-
-## 3. Structure du projet
-
-```
-site-web/
-├── prisma/
-│   ├── schema.prisma        # Modèles BDD (User, Booking, Service, BlogPost…)
-│   └── seed.ts              # Comptes + prestations + témoignages + horaires
-├── public/
-│   ├── logo.png
-│   └── monogramme.png
-├── src/
-│   ├── app/
-│   │   ├── (public)/        # Pages publiques du site
-│   │   │   ├── page.tsx                 # Accueil
-│   │   │   ├── a-propos/                # Portrait + reconversion
-│   │   │   ├── services/                # Prestations
-│   │   │   ├── nutrition/               # Expertise nutrition
-│   │   │   ├── tarifs/                  # Tarifs
-│   │   │   ├── temoignages/             # Avis
-│   │   │   ├── blog/                    # Blog + [slug]
-│   │   │   ├── contact/                 # Réservation + contact
-│   │   │   ├── mentions-legales/
-│   │   │   ├── confidentialite/
-│   │   │   └── cgv/
-│   │   ├── admin/           # Back-office
-│   │   │   ├── login/
-│   │   │   ├── reservations/            # Liste + actions confirmer/annuler
-│   │   │   ├── disponibilites/          # Règles hebdo + exceptions
-│   │   │   ├── services/                # CRUD prestations
-│   │   │   ├── temoignages/             # CRUD avis
-│   │   │   ├── blog/                    # CRUD articles avec TipTap
-│   │   │   └── parametres/              # Compte + stats
-│   │   └── api/             # Routes REST
-│   ├── components/          # Header, Footer, BookingForm, Editor…
-│   ├── lib/                 # prisma, auth, email, availability, utils
-│   └── middleware.ts        # Protection des routes /admin
-├── tailwind.config.ts       # Palette rose gold + Playfair/Inter
-├── next.config.mjs
-├── tsconfig.json
-└── package.json
-```
-
----
-
-## 4. Commandes utiles
+Dans `.env`, renseigner au minimum `SESSION_SECRET` (32 caractères au moins, `openssl rand -base64 48`) et laisser `DATABASE_URL="file:./dev.db"` et `MAIL_TRANSPORT="fake"`.
 
 ```bash
-npm run dev               # Dev server (hot reload)
-npm run build             # Build production
-npm run start             # Serveur production (port 3000)
-npm run lint              # ESLint
-
-npm run seed              # (re)injecter les données de base
-
-npx prisma studio         # UI pour inspecter la BDD
-npx prisma migrate dev    # Nouvelle migration (dev)
-npx prisma migrate deploy # Appliquer les migrations (prod)
-npx prisma generate       # Regénérer le client Prisma
+npm run db:dev     # dérive le schéma SQLite, génère le client, crée prisma/dev.db
+SEED_ADMIN_EMAIL=moi@exemple.ch SEED_ADMIN_NAME="Moi" SEED_ADMIN_PASSWORD="au-moins-12-caracteres" npm run seed
+npm run dev        # http://localhost:3000, back-office sur /admin/login
 ```
 
----
+`npm run db:dev` utilise `prisma/schema.dev.prisma`, généré à partir de `prisma/schema.prisma` par `scripts/make-dev-schema.mjs`. Ce fichier ne s'édite jamais à la main.
 
-## 5. Déploiement sur Infomaniak
+Ne lancez pas `npm run build` sur le poste local. Ce script génère le client Prisma MySQL et la base SQLite cesse de fonctionner jusqu'au prochain `npm run db:dev`. Pour vérifier un build en local, utilisez `npm run build:local`.
 
-Le site est pensé pour être déployé sur un **Hébergement Web Pro** Infomaniak avec support Node.js + base MySQL.
+## Commandes
 
-### 5.1 Préparer l'hébergement
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | serveur de développement |
+| `npm run db:dev` | base SQLite locale à jour du schéma |
+| `npm run seed` | premier compte, catalogue 2027 et disponibilités, seulement si les tables sont vides |
+| `npm run check` | typage, lint et tests (`node:test`, base SQLite jetable, sans réseau) |
+| `npm test -- <filtre>` | tests dont le chemin contient le filtre |
+| `npm run build:local` | build de vérification avec le client SQLite |
+| `npm run smoke [-- <base>]` | contrôles HTTP sur un serveur lancé, `http://localhost:3100` par défaut |
+| `npm run build` | build de production (client MySQL), sur le serveur uniquement |
+| `npm run start` | serveur de production |
 
-1. **Commander l'hébergement** : Manager Infomaniak → Hébergement Web → *Hébergement Web Pro*.
-2. **Associer le domaine** `elodieduhayon.ch` et activer le SSL Let's Encrypt.
-3. **Créer une base MySQL** : Manager → Bases de données → Nouvelle base.
-   Noter : hôte, nom de base, utilisateur, mot de passe.
-4. **Créer une adresse email** : Manager → Mail → Nouvelle adresse `contact@elodieduhayon.ch`.
-5. **Activer Node.js** : Manager → Sites → ton site → *Node.js* → activer (version 20 LTS).
+Pour la fumée HTTP en local : base initialisée, `npx next dev -p 3100` dans un terminal, puis `npm run smoke` dans un autre. Chaque contrôle affiche une ligne `ok`. Le script s'arrête en code 1 au premier `ÉCHEC`.
 
-### 5.2 Déployer le code
+## Variables d'environnement
 
-Deux options au choix :
+Le modèle est `.env.example`. `src/lib/env.ts` valide les variables au premier accès.
 
-#### Option A : Via Git (recommandé)
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | `mysql://UTILISATEUR:MOT_DE_PASSE@HOTE:3306/BASE` en production, `file:./dev.db` en local |
+| `SESSION_SECRET` | clé de signature de la session, 32 caractères au moins. Absente ou trop courte, le serveur refuse de démarrer. La changer déconnecte tous les comptes. |
+| `SITE_URL` | origine publique (`https://www.elodieduhayon.ch`). Sert au contrôle d'origine des requêtes d'écriture et aux liens des e-mails. Une valeur fausse fait refuser les formulaires. |
+| `ADMIN_EMAILS` | destinataires des notifications, séparés par des virgules. Vide, aucune notification n'est envoyée. |
+| `MAIL_TRANSPORT` | `smtp` en production, `fake` en local (messages écrits en JSON dans `OUTBOX_DIR`) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | serveur d'envoi. Chez Infomaniak : `mail.infomaniak.com`, port 465, `SMTP_SECURE="true"`. |
+| `UPLOAD_DIR` | dossier des images téléversées, hors de `public/` |
+| `OUTBOX_DIR` | dossier des messages du transport `fake` |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` | premier compte, lu par `npm run seed` quand aucun compte n'existe. Mot de passe de 12 caractères au moins. |
+| `BREVO_API_KEY`, `BREVO_LIST_ID` | facultatives, inscription à la newsletter quand la rubrique est activée |
+| `PLAUSIBLE_DOMAIN` | facultative, mesure d'audience sans cookie |
 
-Infomaniak supporte le déploiement depuis un dépôt Git :
+## Déploiement chez Infomaniak
 
-1. Pousser le projet sur GitHub / GitLab.
-2. Manager → Sites → *Déploiement Git* → lier le dépôt et la branche `main`.
-3. Configurer les commandes :
-   - Install : `npm ci`
-   - Build : `npm run build && npx prisma migrate deploy`
-   - Start : `npm run start`
+L'hébergement visé est un hébergement mutualisé Infomaniak avec Node.js et MySQL. La version de Node proposée est à relever au moment du déploiement (20.9 au minimum).
 
-#### Option B : Via FTP/SSH
+### Préparer l'hébergement
 
-1. Se connecter en SSH à l'hébergement.
-2. Cloner ou uploader le dossier `site-web/`.
-3. Dans le dossier : `npm ci && npm run build && npx prisma migrate deploy`.
-4. Lancer `npm run start` via le manager Node.js d'Infomaniak.
+1. Dans le Manager, créer la base MySQL et noter l'hôte, le nom de la base, l'utilisateur et le mot de passe.
+2. Créer l'adresse d'envoi (`contact@elodieduhayon.ch`) et son mot de passe SMTP.
+3. Activer Node.js sur le site, associer le domaine et activer le certificat TLS.
+4. Saisir les variables d'environnement de la section précédente avec leurs valeurs de production, dont `MAIL_TRANSPORT="smtp"` et des chemins absolus pour `UPLOAD_DIR` et `OUTBOX_DIR`, en dehors du dossier du code.
 
-### 5.3 Variables d'environnement
+### Installer et construire
 
-Dans le manager Infomaniak, onglet **Node.js → Variables d'environnement**, recopier **toutes** les variables du `.env.example` (valeurs réelles). Les plus critiques :
-
-- `DATABASE_URL`
-- `NEXTAUTH_SECRET` (générer avec `openssl rand -base64 32`)
-- `NEXTAUTH_URL` (= `https://www.elodieduhayon.ch`)
-- `SMTP_*`
-- `ADMIN_EMAILS`
-
-### 5.4 Première initialisation (en SSH)
-
-Une fois déployé, exécuter une seule fois :
+Sur le serveur, dans le dossier du code :
 
 ```bash
-npx prisma migrate deploy   # applique le schéma
-npm run seed                # crée les comptes + données
+npm ci                 # les dépendances de développement servent au build et au seed
+npm run build          # génère le client Prisma MySQL puis construit le site
+npx prisma db push     # crée les tables d'après prisma/schema.prisma
+npm run start          # ou commande de démarrage du gestionnaire Node.js d'Infomaniak
 ```
 
-Se connecter ensuite sur `https://www.elodieduhayon.ch/admin/login`, puis **changer les mots de passe**.
+Le premier déploiement crée le schéma par `prisma db push`. Il n'y a pas encore de migrations versionnées : elles commenceront après la mise en ligne. Lors d'une mise à jour qui change `prisma/schema.prisma`, relancer `npx prisma db push` après le build, et lire attentivement son avertissement s'il annonce une perte de données.
 
----
+### Créer le premier compte
 
-## 6. Envoi d'emails (Nodemailer + Infomaniak)
+Une seule fois, après `prisma db push` :
 
-Les emails de confirmation client, notification admin, rappel et contact sont envoyés via SMTP Infomaniak :
-
-```
-SMTP_HOST=mail.infomaniak.com
-SMTP_PORT=465
-SMTP_SECURE=true
+```bash
+SEED_ADMIN_EMAIL=elodie@exemple.ch SEED_ADMIN_NAME="Élodie" SEED_ADMIN_PASSWORD="un-mot-de-passe-long" npm run seed
 ```
 
-Le fichier `src/lib/email.ts` contient les **4 templates HTML** (fond ivoire + accents rose gold) :
+Le script crée le compte si la table des comptes est vide, puis le catalogue 2027 et les disponibilités par défaut si leurs tables sont vides. Il ne modifie jamais une ligne existante, on peut donc le relancer sans risque. Le second compte se crée ensuite depuis le back-office (Paramètres, onglet Comptes).
 
-1. `bookingConfirmClient` — accusé de réception envoyé au client.
-2. `bookingNotifyAdmin` — alerte reçue par Élodie (et Thomas si ajouté dans `ADMIN_EMAILS`).
-3. `bookingReminderClient` — rappel J-1 (à brancher sur un cron — voir §8).
-4. `contactNotifyAdmin` — nouveau message du formulaire contact.
+Se connecter sur `/admin/login`, puis retirer `SEED_ADMIN_PASSWORD` des variables de l'hébergement.
 
----
+### Vérifier
 
-## 7. Analytics (Plausible)
+Depuis un poste quelconque, `bash scripts/smoke.sh https://www.elodieduhayon.ch` lance les mêmes contrôles qu'en local.
 
-Le site inclut un script Plausible optionnel (respectueux RGPD, sans cookie).
+À relever au déploiement : la façon dont le mandataire d'Infomaniak transmet `x-forwarded-for`, qui sert de clé aux limites de fréquence (`specs/07 §4.1`).
 
-- Créer un compte sur [plausible.io](https://plausible.io/).
-- Ajouter le domaine `elodieduhayon.ch`.
-- Remplir `PLAUSIBLE_DOMAIN` dans les variables d'environnement.
+## Sauvegarde
 
----
+Deux éléments portent les données. Le code se retrouve dans le dépôt.
 
-## 8. Améliorations possibles (roadmap)
+- La base MySQL contient les comptes, le catalogue, les prix et leur historique, les réservations, les messages, les témoignages et tous les textes du site. Les sauvegardes automatiques d'Infomaniak la couvrent. Pour une copie à soi, faire un export depuis phpMyAdmin ou `mysqldump --single-transaction` avec les accès de `DATABASE_URL`.
+- Le dossier `UPLOAD_DIR` contient les images téléversées (logo, photos), référencées par la table `MediaFile`. Une base restaurée sans ce dossier affiche des images manquantes. Le copier en même temps que la base, par exemple avec `tar czf uploads-$(date +%F).tar.gz "$UPLOAD_DIR"`.
 
-- [ ] **Rappels J-1 automatiques** : cron Infomaniak qui appelle `/api/cron/reminders`.
-- [ ] **Paiement en ligne** : intégrer Stripe ou TWINT (phase 2).
-- [ ] **Galerie photos** : connecter à Instagram Graph API (`INSTAGRAM_ACCESS_TOKEN`).
-- [ ] **Avis Google** : afficher les reviews via Google Places API.
-- [ ] **Version anglaise** : next-intl déjà compatible.
-- [ ] **Newsletter avancée** : brancher sur Brevo (clés `BREVO_*` déjà prévues).
+Pour restaurer : importer la base, remettre le dossier `UPLOAD_DIR` au même chemin, puis redémarrer le serveur.
 
----
-
-## 9. Conformité LPD / RGPD
-
-- Hébergement 100% suisse (Infomaniak, datacenters en Suisse).
-- Pas de cookie publicitaire (bannière uniquement pour fonctionnel + analytics).
-- Page `/confidentialite` conforme à la nouvelle LPD (septembre 2023) + RGPD.
-- Page `/mentions-legales` + `/cgv` présentes.
-- Données clients conservées 10 ans (obligation comptable).
-- Droit d'accès / rectification / effacement par email.
-
----
-
-## 10. Support technique
-
-Pour toute question technique, Thomas (co-admin) reste le contact privilégié.
-
-Bon vent Élodie ! 🌸
+En local, la base est le fichier `prisma/dev.db` et les images sont dans `storage/uploads`. Les deux sont ignorés par git.
