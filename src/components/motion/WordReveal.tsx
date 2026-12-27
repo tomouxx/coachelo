@@ -5,7 +5,8 @@ import { revealedCount } from "./math";
 import { useSceneProgress } from "./PinnedScene";
 
 // Phrase révélée mot à mot selon la progression de la scène épinglée
-// (specs/06 §4.4). Le texte complet reste lisible par les lecteurs d'écran.
+// (specs/06 §4.4). Le texte complet reste lisible par les lecteurs d'écran
+// grâce à une copie `sr-only` : `aria-label` n'est pas lu sur un `span` ou un `p`.
 
 export interface WordRevealProps {
   text: string;
@@ -31,7 +32,8 @@ export function WordReveal({ text, as: Tag = "span", className }: WordRevealProp
   }, [scene]);
 
   return (
-    <Tag ref={ref} aria-label={text} className={className}>
+    <Tag ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
         <span key={i}>
           <span data-word="" aria-hidden="true" className="motion-word">
