@@ -1,6 +1,7 @@
 import { centsToInput } from "@/components/admin/offers/form";
-import type { AdminFormula } from "@/lib/catalog/admin-views";
+import type { AdminFamily, AdminFormula } from "@/lib/catalog/admin-views";
 import { parsePriceInput, type PriceInput } from "@/lib/catalog/pricing";
+import type { FormulaView, OfferView } from "@/lib/catalog/types";
 
 // Lignes du tableau des tarifs : saisie en cours, comparaison avec la version
 // enregistrée, conversion vers le corps de PUT /api/admin/prices (specs/05 §4).
@@ -92,4 +93,53 @@ export function toPriceRow(id: string, updatedAt: string, d: RowDraft) {
 /** Identifiant d'une cellule, cible du focus quand elle est en erreur. */
 export function cellId(rowId: string, field: string): string {
   return `price-${rowId}-${field}`;
+}
+
+export interface PreviewFamily {
+  id: string;
+  name: string;
+  offers: OfferView[];
+}
+
+/**
+ * Familles et offres telles que le site les montrerait avec la saisie en
+ * cours (specs/05 §4.5) : éléments masqués retirés, libellés et prix des
+ * brouillons, formule mise en avant ou, à défaut, la première visible.
+ */
+export function previewFamilies(families: AdminFamily[], drafts: Drafts): PreviewFamily[] {
+  return families
+    .filter((fam) => fam.visible)
+    .map((fam) => ({
+      id: fam.id,
+      name: fam.name,
+      offers: fam.offers
+        .filter((o) => o.visible)
+        .map((o): OfferView => {
+          const formulas = o.formulas.flatMap((f): FormulaView[] => {
+            const d = drafts[f.id] ?? draftOf(f);
+            const { visible, ...price } = previewInput(d);
+            if (!visible) return [];
+            const { id, detail, bookingMode, durationMin, sortOrder } = f;
+            return [{ id, label: d.label, detail, ...price, bookingMode, durationMin, sortOrder, visible }];
+          });
+          return {
+            id: o.id,
+            slug: o.slug,
+            name: o.name,
+            format: o.format,
+            includes: o.includes,
+            description: null,
+            audience: o.audience,
+            tag: o.tag,
+            places: o.places,
+            imageId: o.imageId,
+            featuredFormula: formulas.find((f) => f.id === o.featuredFormulaId) ?? formulas[0] ?? null,
+            formulas,
+            sortOrder: o.sortOrder,
+            visible: o.visible,
+          };
+        })
+        .filter((o) => o.formulas.length > 0),
+    }))
+    .filter((fam) => fam.offers.length > 0);
 }

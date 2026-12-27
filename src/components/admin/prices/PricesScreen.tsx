@@ -4,11 +4,12 @@ import { useState } from "react";
 import { ApiClientError, apiFetch, errorMessage } from "@/components/admin/api";
 import { useUnsavedGuard } from "@/components/admin/ui/SaveBar";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
+import type { PlaceLabels } from "@/components/offers/actions";
 import type { AdminFamily, AdminFormula } from "@/lib/catalog/admin-views";
 import type { PricesResult } from "@/lib/catalog/admin-prices";
 import { addDays, formatDay, isDay } from "@/lib/time/zurich";
 import HistoryPanel from "./HistoryPanel";
-import PricePreview from "./PricePreview";
+import OfferPreview from "./OfferPreview";
 import PriceTable from "./PriceTable";
 import { cellId, draftOf, draftsOf, rowChanged, toPriceRow, type Drafts, type RowDraft } from "./rows";
 
@@ -33,10 +34,12 @@ export default function PricesScreen({
   families: initialFamilies,
   launchUntil: initialLaunchUntil,
   names,
+  places,
 }: {
   families: AdminFamily[];
   launchUntil: string;
   names: Record<string, string>;
+  places: PlaceLabels;
 }) {
   const formulasOf = (list: AdminFamily[]) => list.flatMap((f) => f.offers.flatMap((o) => o.formulas));
   const [families, setFamilies] = useState(initialFamilies);
@@ -158,7 +161,7 @@ export default function PricesScreen({
           )}
           <StatusRegion status={status} />
         </div>
-        <PricePreview families={families} drafts={drafts} launchUntil={launchUntil} />
+        <OfferPreview families={families} drafts={drafts} launchUntil={launchUntil} places={places} />
       </div>
 
       {dirty && (
