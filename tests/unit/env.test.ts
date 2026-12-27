@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { parseEnv, SESSION_SECRET_MESSAGE } from "@/lib/env";
+import { parseEnv, SESSION_SECRET_MESSAGE, SITE_URL_MESSAGE } from "@/lib/env";
 
 const base = {
   DATABASE_URL: "file:./test.db",
@@ -24,7 +24,13 @@ describe("env", () => {
   });
 
   it("choisit smtp par défaut en production", () => {
-    assert.equal(parseEnv({ ...base, NODE_ENV: "production" }).MAIL_TRANSPORT, "smtp");
+    assert.equal(parseEnv({ ...base, NODE_ENV: "production", SITE_URL: "https://coachelo.ch" }).MAIL_TRANSPORT, "smtp");
+  });
+
+  it("SITE_URL absent arrête le démarrage en production", () => {
+    assert.throws(() => parseEnv({ ...base, NODE_ENV: "production" }), { message: SITE_URL_MESSAGE });
+    assert.throws(() => parseEnv({ ...base, NODE_ENV: "production", SITE_URL: "" }), { message: SITE_URL_MESSAGE });
+    assert.equal(parseEnv({ ...base, NODE_ENV: "development" }).SITE_URL, "http://localhost:3000");
   });
 
   it("découpe ADMIN_EMAILS et convertit les types", () => {
