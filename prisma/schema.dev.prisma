@@ -1,9 +1,4 @@
-// Prisma schema — Site Élodie Duhayon
-// Docs : https://pris.ly/d/prisma-schema
-// DEV : SQLite local. PROD : à basculer sur MySQL (Infomaniak) pour la mise en ligne.
-// Note : SQLite ne supporte pas les enums Prisma — on utilise des String avec
-// des valeurs contrôlées côté code (voir src/lib/enums.ts).
-
+// GÉNÉRÉ par scripts/make-dev-schema.mjs. Ne pas éditer.
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,152 +8,225 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ============================================================
-// Authentification admin
-// ============================================================
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  passwordHash  String
-  role          String    @default("ADMIN")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
-// ============================================================
-// Réservations et disponibilités
-// ============================================================
-model Service {
-  id          String    @id @default(cuid())
-  slug        String    @unique
-  name        String
-  description String
-  priceLabel  String
-  durationMin Int       @default(60)
-  location    String
-  featured    Boolean   @default(false)
-  sortOrder   Int       @default(0)
-  active      Boolean   @default(true)
-  bookings    Booking[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+model OfferFamily {
+  id             String   @id @default(cuid())
+  slug           String   @unique            // sport | nutrition | hybride | a-la-carte
+  kind           String   @default("FAMILY") // FamilyKind
+  name           String
+  tagline        String
+  accent         String   @default("dark")   // FamilyAccent
+  imageId        String?
+  entryFormulaId String?                     // formule dont le prix sert de « dès … »
+  sortOrder      Int      @default(0)
+  visible        Boolean  @default(true)
+  offers         Offer[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Offer {
+  id                String      @id @default(cuid())
+  familyId          String
+  family            OfferFamily @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  slug              String      @unique
+  name              String
+  format            String     // une phrase sous le nom
+  includes          String     // un élément par ligne
+  description       String?     // document de texte riche, JSON
+  audience          String      @default("") // « Pour qui »
+  tag               String      @default("") // ex. « Offre phare »
+  places            String      @default("") // Place séparés par des virgules
+  imageId           String?
+  featuredFormulaId String?
+  sortOrder         Int         @default(0)
+  visible           Boolean     @default(true)
+  formulas          Formula[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([familyId, sortOrder])
+}
+
+model Formula {
+  id               String         @id @default(cuid())
+  offerId          String
+  offer            Offer          @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  label            String
+  detail           String         @default("")
+  launchPriceCents Int?
+  fullPriceCents   Int?
+  installments     Int            @default(1)  // 3 = « 3 × … »
+  unit             String         @default("") // ex. « par mois », « la séance »
+  priceText        String         @default("") // affiché quand les deux prix sont nuls
+  bookingMode      String         @default("REQUEST") // BookingMode
+  durationMin      Int?                        // obligatoire si bookingMode = SLOT
+  adminNote        String         @default("") // jamais affiché au public
+  sortOrder        Int            @default(0)
+  visible          Boolean        @default(true)
+  history          PriceHistory[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([offerId, sortOrder])
+}
+
+model PriceHistory {
+  id               String   @id @default(cuid())
+  formulaId        String
+  formula          Formula  @relation(fields: [formulaId], references: [id], onDelete: Cascade)
+  launchPriceCents Int?
+  fullPriceCents   Int?
+  changedAt        DateTime @default(now())
+  changedBy        String
+
+  @@index([formulaId, changedAt])
 }
 
 model Booking {
-  id            String    @id @default(cuid())
-  serviceId     String
-  service       Service   @relation(fields: [serviceId], references: [id])
-  firstName     String
-  lastName      String
-  email         String
-  phone         String
-  goal          String?
-  message       String?
-  startsAt      DateTime
-  endsAt        DateTime
-  status        String    @default("PENDING")
-  notes         String?
-  remindedAt    DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id           String          @id @default(cuid())
+  kind         String                         // BookingKind
+  formulaId    String?                        // sans relation : la formule peut disparaître
+  offerName    String
+  formulaLabel String
+  priceCents   Int?
+  priceTier    String                         // PriceTier
+  day          String?                        // YYYY-MM-DD, kind = SLOT
+  startMin     Int?
+  durationMin  Int?
+  startsAt     DateTime?
+  endsAt       DateTime?
+  firstName    String
+  lastName     String
+  email        String
+  phone        String
+  goal         String?
+  message      String?
+  status       String          @default("PENDING") // BookingStatus
+  notes        String?
+  buckets      BookingBucket[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
 
   @@index([startsAt])
   @@index([status])
 }
 
-// Plages de disponibilité (par jour de la semaine ou ponctuelles)
+model BookingBucket {
+  id        Int     @id @default(autoincrement())
+  day       String                            // YYYY-MM-DD
+  bucket    Int                               // minute de début, multiple de 15
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([day, bucket])
+}
+
 model AvailabilityRule {
-  id          String    @id @default(cuid())
-  weekday     Int
-  startMin    Int
-  endMin      Int
-  active      Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-}
-
-// Exceptions (vacances, jours off, créneaux spéciaux)
-model AvailabilityException {
-  id          String    @id @default(cuid())
-  date        DateTime
-  allDayOff   Boolean   @default(false)
-  startMin    Int?
-  endMin      Int?
-  note        String?
-  createdAt   DateTime  @default(now())
-
-  @@index([date])
-}
-
-// ============================================================
-// Contenu du site (éditable en admin)
-// ============================================================
-model PageContent {
   id        String   @id @default(cuid())
-  key       String   @unique
+  weekday   Int                               // 1 = lundi … 7 = dimanche
+  startMin  Int
+  endMin    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([weekday])
+}
+
+model AvailabilityException {
+  id        String   @id @default(cuid())
+  day       String                            // YYYY-MM-DD
+  allDayOff Boolean  @default(false)
+  startMin  Int?
+  endMin    Int?
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
+model Setting {
+  key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+  updatedBy String
 }
 
-model SiteSetting {
-  id        Int       @id @default(autoincrement())
-  key       String    @unique
-  category  String    @default("general")
-  label     String    @default("")
-  type      String    @default("text")
-  value     String
-  sortOrder Int       @default(0)
-  updatedAt DateTime  @updatedAt
+model MediaFile {
+  id         String   @id @default(cuid())
+  storedName String   @unique                 // <id>.<ext>
+  mime       String
+  size       Int
+  width      Int
+  height     Int
+  alt        String   @default("")
+  createdAt  DateTime @default(now())
+  createdBy  String
 }
 
 model Testimonial {
-  id         String   @id @default(cuid())
-  name       String
-  program    String?
-  quote      String
-  rating     Int      @default(5)
-  photoUrl   String?
-  published  Boolean  @default(true)
-  sortOrder  Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String
+  program   String   @default("")
+  quote     String
+  published Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String   @default("")
+  email     String
+  phone     String   @default("")
+  topic     String   @default("")
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([handled, createdAt])
+}
+
+model NewsletterSubscriber {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  token        String   @unique               // 32 octets aléatoires en hexadécimal
+  unsubscribed Boolean  @default(false)
+  subscribedAt DateTime @default(now())
+}
+
+model RateLimit {
+  id          Int      @id @default(autoincrement())
+  key         String
+  windowStart DateTime
+  count       Int      @default(1)
+
+  @@unique([key, windowStart])
 }
 
 model BlogPost {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id          String    @id @default(cuid())
+  slug        String    @unique
   title       String
   excerpt     String
   content     String
   coverUrl    String?
   category    String?
-  readingMin  Int      @default(4)
-  published   Boolean  @default(false)
+  readingMin  Int       @default(4)
+  published   Boolean   @default(false)
   publishedAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([published, publishedAt])
-}
-
-// ============================================================
-// Messages de contact et newsletter
-// ============================================================
-model ContactMessage {
-  id         String   @id @default(cuid())
-  firstName  String
-  lastName   String?
-  email      String
-  phone      String?
-  message    String
-  handled    Boolean  @default(false)
-  createdAt  DateTime @default(now())
-}
-
-model NewsletterSubscriber {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  consent     Boolean  @default(true)
-  subscribedAt DateTime @default(now())
-  unsubscribed Boolean @default(false)
 }

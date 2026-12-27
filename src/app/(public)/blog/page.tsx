@@ -1,20 +1,19 @@
-import { prisma } from "@/lib/prisma";
-import { getSettings } from "@/lib/settings";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { BLOG_ENABLED } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
 import { formatDateFR } from "@/lib/utils";
 
 export const metadata = { title: "Blog · Conseils sport & nutrition" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
-  const [posts, blogS] = await Promise.all([
-    prisma.blogPost.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } }).catch(() => []),
-    getSettings("blog_page").catch((): Record<string, string> => ({}))
-  ]);
+  if (!BLOG_ENABLED) notFound();
+  const posts = await prisma.blogPost.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
 
-  const pageTitle = blogS["blog_page_title"] || "Conseils sport & nutrition";
-  const emptyText = blogS["blog_empty_text"] || "Les premiers articles arrivent bientôt. Reviens vite !";
+  const pageTitle = "Conseils sport & nutrition";
+  const emptyText = "Les premiers articles arrivent bientôt. Reviens vite !";
 
   return (
     <>

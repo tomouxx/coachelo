@@ -1,25 +1,31 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Hébergement mutualisé Infomaniak : on limite les ressources utilisées au build
-  // pour éviter "OS can't spawn worker thread: Resource temporarily unavailable".
-  experimental: {
-    cpus: 1,
-    workerThreads: false
-  },
-  // Désactive la génération statique parallèle (évite jest-worker qui sature le nb de threads)
-  staticPageGenerationTimeout: 120,
+  poweredByHeader: false,
   images: {
-    // Infomaniak mutualisé : le proxy /_next/image ne peut pas optimiser
-    // les images externes (sharp absent / ressources limitées).
-    // On désactive l'optimisation pour que les images s'affichent directement.
     unoptimized: true,
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "lh3.googleusercontent.com" },
-      { protocol: "https", hostname: "scontent.cdninstagram.com" }
-    ]
-  }
+  },
+  async redirects() {
+    return [
+      { source: "/services", destination: "/offres", permanent: true },
+      { source: "/tarifs", destination: "/offres", permanent: true },
+      { source: "/nutrition", destination: "/offres/nutrition", permanent: true },
+      { source: "/temoignages", destination: "/#temoignages", permanent: true },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

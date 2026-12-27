@@ -1,42 +1,41 @@
 import type { Config } from "tailwindcss";
 
+// Charte : specs/06 §3. Les associations texte et fond permises sont celles
+// du tableau de contraste de specs/06 §3.1 (rose jamais en texte sur fond clair).
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        brand: {
-          rose: "#C8825B",
-          terracotta: "#B56A45",
-          roseLight: "#E9A87C",
-          dark: "#2E2A27",
-          ivory: "#FBF7F4",
-          nude: "#F9E7E1",
-          taupe: "#7A6B63",
-          sage: "#A8B5A0",
-          beige: "#D4B896",
-          divider: "#E5DDD7"
-        }
+        rose: { DEFAULT: "#C8825B", light: "#E9A87C" },
+        terracotta: { DEFAULT: "#B56A45", deep: "#9C5532" },
+        ink: "#2E2A27",
+        ivory: "#FBF7F4",
+        nude: "#F9E7E1",
+        taupe: "#7A6B63",
+        sage: "#A8B5A0",
+        line: "#E5DDD7",
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"]
-      },
-      fontSize: {
-        "display-xl": ["4.5rem", { lineHeight: "1.05", letterSpacing: "-0.02em" }],
-        "display-lg": ["3.5rem", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
-        "display-md": ["2.5rem", { lineHeight: "1.15", letterSpacing: "-0.015em" }]
-      },
-      boxShadow: {
-        soft: "0 8px 30px rgba(46, 42, 39, 0.06)",
-        card: "0 2px 12px rgba(46, 42, 39, 0.05)"
+        display: ["var(--font-display)", "Georgia", "serif"],
+        text: ["var(--font-text)", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        xl2: "0.75rem"
-      }
-    }
+        field: "12px",
+        card: "24px",
+      },
+      boxShadow: {
+        card: "0 12px 36px -18px rgba(46, 42, 39, 0.18)",
+      },
+      maxWidth: {
+        site: "1280px",
+      },
+      height: {
+        header: "72px",
+      },
+    },
   },
-  plugins: []
+  plugins: [],
 };
 
 export default config;
