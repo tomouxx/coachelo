@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { getEnv } from "@/lib/env";
+import { mediaUrl } from "@/lib/media/store";
+import { getSettings } from "@/lib/settings/store";
 import "./globals.css";
 
 const display = Playfair_Display({
@@ -19,18 +21,9 @@ const text = Inter({
   display: "swap",
 });
 
-// Provisoire : valeurs par défaut du registre (specs/02 §4.2) en attendant
-// getSettings() (T1.4), qui fournira seo.*, brand.* et home.hero.image.
-const DEFAULTS = {
-  "brand.name": "Élodie Duhayon",
-  "brand.title": "Coach sportive & Nutrition",
-  "seo.title": "Élodie Duhayon · Coach sportive & Nutrition à Cugy",
-  "seo.description":
-    "Coaching sportif et nutrition en salle à Cugy, en extérieur et en ligne. Élodie Duhayon, infirmière diplômée et Fitness Trainer certifiée.",
-};
-
 export async function generateMetadata(): Promise<Metadata> {
-  const s = DEFAULTS;
+  const s = await getSettings();
+  const image = mediaUrl(s["home.hero.image"]);
   return {
     metadataBase: new URL(getEnv().SITE_URL),
     title: { default: s["seo.title"], template: `%s · ${s["brand.name"]}` },
@@ -39,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "fr_CH",
       siteName: `${s["brand.name"]} · ${s["brand.title"]}`,
+      ...(image ? { images: [image] } : {}),
     },
     icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
     robots: { index: true, follow: true },
