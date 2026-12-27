@@ -6,8 +6,8 @@ import { DELETE as deleteOffer, PATCH as patchOffer } from "@/app/api/admin/offe
 import { POST as postFormula } from "@/app/api/admin/formulas/route";
 import { DELETE as deleteFormula, PATCH as patchFormula } from "@/app/api/admin/formulas/[id]/route";
 import { POST as postReorder } from "@/app/api/admin/catalog/reorder/route";
-import { slugify } from "@/lib/catalog/admin";
 import { getAdminCatalog } from "@/lib/catalog/admin-views";
+import { slugify } from "@/lib/utils";
 import { prisma, resetDb } from "../helpers/db";
 import { adminRequest, ctx, readJson } from "../helpers/http";
 import { makeCatalog } from "../helpers/seed";

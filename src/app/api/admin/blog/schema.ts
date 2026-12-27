@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isBlogEnabled } from "@/lib/blog";
 import { prisma } from "@/lib/db";
 import { NotFound } from "@/lib/http/errors";
+import { slugify } from "@/lib/utils";
 
 // Blog masqué, conservé sans être revu (specs/07 §6). `content` reste du HTML.
 
@@ -31,20 +32,9 @@ export async function assertBlogEnabled(): Promise<void> {
   if (!(await isBlogEnabled())) throw new NotFound();
 }
 
-function slugify(title: string): string {
-  const base = title
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
-  return base || "article";
-}
-
 /** Slug libre tiré du titre : `titre`, puis `titre-2`, `titre-3`… */
 export async function uniqueSlug(title: string): Promise<string> {
-  const base = slugify(title);
+  const base = slugify(title) || "article";
   for (let n = 1; ; n += 1) {
     const slug = n === 1 ? base : `${base}-${n}`;
     if (!(await prisma.blogPost.findUnique({ where: { slug }, select: { id: true } }))) return slug;

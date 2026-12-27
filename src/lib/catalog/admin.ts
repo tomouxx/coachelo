@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { CatalogItemInUse, NotFound, PriceInvalid, StaleData, ValidationFailed } from "@/lib/http/errors";
 import { normalizeRichText } from "@/lib/richtext/schema";
+import { slugify } from "@/lib/utils";
 import {
   loadOffer,
   toAdminFamilyFields,
@@ -162,18 +163,6 @@ async function checkMedia(id: string | null | undefined, field: string): Promise
   if (!(await prisma.mediaFile.findUnique({ where: { id }, select: { id: true } }))) {
     throw new ValidationFailed({ [field]: "Cette image n'existe plus." });
   }
-}
-
-/** Minuscules sans accents, tirets entre les mots. */
-export function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/, "");
 }
 
 async function uniqueOfferSlug(name: string): Promise<string> {
