@@ -32,10 +32,13 @@ export function toMessageView(m: ContactMessage): MessageView {
   };
 }
 
-/** Non traités d'abord, puis du plus récent au plus ancien (`US-38`). */
+export const MAX_MESSAGES = 200;
+
+/** Non traités d'abord, puis du plus récent au plus ancien (`US-38`), 200 au plus comme les réservations. */
 export async function listMessages(): Promise<MessageView[]> {
   const rows = await prisma.contactMessage.findMany({
     orderBy: [{ handled: "asc" }, { createdAt: "desc" }, { id: "desc" }],
+    take: MAX_MESSAGES,
   });
   return rows.map(toMessageView);
 }

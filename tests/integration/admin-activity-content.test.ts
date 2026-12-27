@@ -3,7 +3,7 @@ import { beforeEach, describe, it } from "node:test";
 import { DELETE as deletePost, PATCH as patchPost } from "@/app/api/admin/blog/[id]/route";
 import { GET as listPosts, POST as createPost } from "@/app/api/admin/blog/route";
 import { DELETE as deleteMessage, PATCH as patchMessage } from "@/app/api/admin/messages/[id]/route";
-import { listMessages } from "@/app/api/admin/messages/view";
+import { listMessages, MAX_MESSAGES } from "@/app/api/admin/messages/view";
 import { DELETE as deleteTestimonial, PATCH as patchTestimonial } from "@/app/api/admin/testimonials/[id]/route";
 import { POST as createTestimonial } from "@/app/api/admin/testimonials/route";
 import type { TestimonialView } from "@/app/api/admin/testimonials/view";
@@ -25,6 +25,15 @@ describe("API admin des messages", () => {
     await message("Recente", false, "2027-01-03T10:00:00Z");
     assert.deepEqual((await listMessages()).map((m) => m.firstName), ["Recente", "Ancienne", "Traitee"]);
     assert.equal(await prisma.contactMessage.count({ where: { handled: false } }), 2);
+  });
+
+  it("liste bornée à MAX_MESSAGES, non traités d'abord", async () => {
+    await prisma.contactMessage.createMany({
+      data: Array.from({ length: MAX_MESSAGES + 5 }, (_, i) => ({ firstName: `M${i}`, email: `m${i}@exemple.ch`, message: "Bonjour", handled: i < 5 })),
+    });
+    const list = await listMessages();
+    assert.equal(list.length, MAX_MESSAGES);
+    assert.ok(list.every((m) => !m.handled));
   });
 
   it("bascule handled, suppression, identifiant absent en 404", async () => {
