@@ -140,8 +140,8 @@ export class MediaTooLarge extends ApiError {
 }
 
 export class MediaInUse extends ApiError {
-  constructor(places: string) {
-    super(409, "MediaInUse", `Cette image est encore utilisée : ${places}.`);
+  constructor(places: string[]) {
+    super(409, "MediaInUse", `Cette image est encore utilisée : ${places.join(", ")}.`);
   }
 }
 

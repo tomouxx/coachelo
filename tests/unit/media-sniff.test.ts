@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 import { sniffImage } from "@/lib/media/sniff";
-import { UnsupportedMedia } from "@/lib/media/errors";
+import { ApiError, UnsupportedMedia } from "@/lib/http/errors";
 import { saveUpload } from "@/lib/media/store";
 import { GIF, makeJpeg, makePng, makeWebpVp8, makeWebpVp8l, makeWebpVp8x, SVG } from "../helpers/images";
 
@@ -46,7 +46,7 @@ describe("media-sniff", () => {
   it("un SVG téléversé est refusé en UnsupportedMedia", async () => {
     await assert.rejects(
       saveUpload({ bytes: SVG, by: "admin@test.ch" }),
-      (err: unknown) => err instanceof UnsupportedMedia && err.status === 415 && err.code === "UnsupportedMedia",
+      (err: unknown) => err instanceof UnsupportedMedia && err instanceof ApiError && err.status === 415 && err.code === "UnsupportedMedia",
     );
   });
 });

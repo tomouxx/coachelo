@@ -10,7 +10,7 @@ import {
   parseRichText,
   plainText,
 } from "@/lib/richtext/schema";
-import { InvalidSettingValue } from "@/lib/settings/errors";
+import { ApiError, InvalidSettingValue } from "@/lib/http/errors";
 
 const doc = (...content: unknown[]) => JSON.stringify({ type: "doc", content });
 const para = (text: string, extra: Record<string, unknown> = {}) => ({
@@ -72,7 +72,10 @@ describe("richtext, schéma", () => {
 
   it("refuse un JSON invalide et un document trop long, renvoie null pour une chaîne vide", () => {
     assert.equal(parseRichText(""), null);
-    assert.throws(() => parseRichText("{"), InvalidSettingValue);
+    assert.throws(
+      () => parseRichText("{"),
+      (err: unknown) => err instanceof InvalidSettingValue && err instanceof ApiError && err.status === 400,
+    );
     assert.throws(() => parseRichText(doc(para("x".repeat(61_000)))), InvalidSettingValue);
     assert.throws(() => parseRichText("{", "Mentions légales"), { message: "Valeur invalide pour Mentions légales." });
   });

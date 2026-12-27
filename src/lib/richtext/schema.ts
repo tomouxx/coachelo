@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { InvalidSettingValue } from "@/lib/settings/errors";
+import { InvalidSettingValue } from "@/lib/http/errors";
 
 // Schéma du texte riche (specs/05 §7.1). Les clés inconnues sont retirées
 // par zod, un type de nœud ou de marque hors liste fait échouer l'analyse.

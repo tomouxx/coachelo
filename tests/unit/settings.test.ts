@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { beforeEach, describe, it } from "node:test";
 import { isBlogEnabled } from "@/lib/blog";
 import { parseFaq, parseRichText } from "@/lib/richtext/schema";
-import { InvalidSettingValue, UnknownSetting } from "@/lib/settings/errors";
+import { ApiError, InvalidSettingValue, UnknownSetting } from "@/lib/http/errors";
 import { REGISTRY } from "@/lib/settings/registry";
 import { flag, getSettings, lines, setSettings } from "@/lib/settings/store";
 import { prisma, resetDb } from "../helpers/db";
@@ -69,7 +69,7 @@ describe("store des réglages", () => {
   it("refuse une clé inconnue en UnknownSetting sans rien écrire", async () => {
     await assert.rejects(
       setSettings({ "brand.title": "Coach", "brand.inconnu": "x" }, BY),
-      (err: unknown) => err instanceof UnknownSetting && err.status === 400 && err.code === "UnknownSetting",
+      (err: unknown) => err instanceof UnknownSetting && err instanceof ApiError && err.status === 400 && err.code === "UnknownSetting",
     );
     assert.equal(await prisma.setting.count(), 0);
   });
@@ -80,6 +80,8 @@ describe("store des réglages", () => {
         setSettings({ "pricing.launchUntil": value }, BY),
         (err: unknown) =>
           err instanceof InvalidSettingValue &&
+          err instanceof ApiError &&
+          err.status === 400 &&
           err.message === "Valeur invalide pour Fin du tarif de lancement.",
       );
     }

@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { normalizeFaq, normalizeRichText } from "@/lib/richtext/schema";
 import { isDay } from "@/lib/time/zurich";
-import { InvalidSettingValue, UnknownSetting } from "./errors";
+import { InvalidSettingValue, UnknownSetting } from "@/lib/http/errors";
 import { findSetting, REGISTRY, type SettingDef, type Settings } from "./registry";
 
 // Lecture et écriture des réglages (specs/02 §4.1).

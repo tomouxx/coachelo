@@ -4,7 +4,7 @@ import path from "node:path";
 import { prisma } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { REGISTRY } from "@/lib/settings/registry";
-import { MediaInUse, MediaTooLarge, UnsupportedMedia } from "./errors";
+import { MediaInUse, MediaTooLarge, UnsupportedMedia } from "@/lib/http/errors";
 import { sniffImage } from "./sniff";
 
 // Stockage des médias hors de public/ (specs/05 §8.3 à §8.5).

@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, it } from "node:test";
 import { GET } from "@/app/media/[id]/route";
-import { MediaInUse, MediaTooLarge } from "@/lib/media/errors";
+import { ApiError, MediaInUse, MediaTooLarge } from "@/lib/http/errors";
 import { deleteMedia, findMediaUsage, MAX_UPLOAD_BYTES, mediaUrl, saveUpload } from "@/lib/media/store";
 import { setSettings } from "@/lib/settings/store";
 import { prisma, resetDb } from "../helpers/db";
@@ -58,7 +58,10 @@ describe("stockage des médias", () => {
   it("refuse un fichier de plus de 4 Mo", async () => {
     const big = new Uint8Array(MAX_UPLOAD_BYTES + 1);
     big.set(makePng(10, 10));
-    await assert.rejects(saveUpload({ bytes: big, by: BY }), MediaTooLarge);
+    await assert.rejects(
+      saveUpload({ bytes: big, by: BY }),
+      (err: unknown) => err instanceof MediaTooLarge && err instanceof ApiError && err.status === 413,
+    );
   });
 
   it("refuse de supprimer un logo utilisé, puis supprime la ligne et le fichier", async () => {
@@ -66,7 +69,10 @@ describe("stockage des médias", () => {
     await setSettings({ "brand.logo": saved.id }, BY);
     assert.deepEqual(await findMediaUsage(saved.id), ["Identité, Logo"]);
     await assert.rejects(deleteMedia(saved.id), (err: unknown) =>
-      err instanceof MediaInUse && err.message === "Cette image est encore utilisée : Identité, Logo.",
+      err instanceof MediaInUse &&
+      err instanceof ApiError &&
+      err.status === 409 &&
+      err.message === "Cette image est encore utilisée : Identité, Logo.",
     );
     await setSettings({ "brand.logo": "" }, BY);
     await deleteMedia(saved.id);

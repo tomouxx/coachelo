@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { ApiError, RateLimited, Unauthorized, ValidationFailed } from "@/lib/http/errors";
 import { handle, json, parseJson } from "@/lib/http/handler";
+import { setSettings } from "@/lib/settings/store";
 import { jsonRequest, readJson } from "../helpers/http";
 
 const ctx = { params: Promise.resolve({}) };
@@ -44,6 +45,15 @@ describe("handle", () => {
     assert.equal(res.headers.get("retry-after"), "125");
     const body = await readJson<{ error: string }>(res);
     assert.equal(body.error, "Trop de demandes. Réessaie dans 3 minutes.");
+  });
+
+  it("rend UnknownSetting de setSettings en 400", async () => {
+    const res = await handle(async () => {
+      await setSettings({ inconnu: "x" }, "admin@test.ch");
+      return json({});
+    })(jsonRequest("PUT", "/api/admin/settings"), ctx);
+    assert.equal(res.status, 400);
+    assert.deepEqual(await readJson(res), { error: "Réglage inconnu : inconnu.", code: "UnknownSetting" });
   });
 
   it("rend une ZodError en ValidationFailed avec un message par chemin", async () => {
