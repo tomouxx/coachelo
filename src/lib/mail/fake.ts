@@ -7,7 +7,7 @@ import type { MailMessage, MailTransport } from "./index";
 
 /** `2027-01-12T07:00:00.123Z` devient `20270112T070000123Z`. */
 function compactIso(date: Date): string {
-  return date.toISOString().replace(/[-:.]/g, "");
+  return date.toISOString().split(/\W/).join("");
 }
 
 export const fakeTransport: MailTransport = {
