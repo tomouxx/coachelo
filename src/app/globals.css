@@ -188,6 +188,59 @@
   }
 }
 
+/* Mouvement (specs/06 §4.4, §4.5) : tout style d'animation est sous
+   [data-motion="on"]. Sans cet attribut, les scènes ont leur hauteur
+   naturelle, tous les mots sont visibles et les images sont empilées. */
+@layer components {
+  [data-motion="on"] .motion-pin {
+    height: var(--pin-height);
+  }
+  [data-motion="on"] .motion-pin-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .motion-word {
+    transition: opacity 300ms ease;
+  }
+  [data-motion="on"] .motion-word {
+    opacity: 0.2;
+  }
+
+  .motion-frames {
+    @apply flex flex-col gap-6;
+  }
+  .motion-frame {
+    @apply overflow-hidden rounded-card;
+    transition: opacity 700ms ease;
+  }
+  .motion-caption {
+    transition: opacity 700ms ease;
+  }
+  [data-motion="on"] .motion-frames {
+    @apply grid gap-0 overflow-hidden rounded-card;
+  }
+  [data-motion="on"] .motion-frame {
+    grid-area: 1 / 1;
+  }
+  [data-motion="on"] .motion-frame:not(:first-child) {
+    opacity: 0;
+  }
+  [data-motion="on"] .motion-caption:not(:first-child) {
+    opacity: 0.4;
+  }
+
+  .motion-stack-card {
+    position: static;
+  }
+  [data-motion="on"] .motion-stack-card {
+    position: sticky;
+    top: var(--stack-top);
+  }
+}
+
 @layer utilities {
   /* Longs textes (specs/06 §3.4). */
   .text-long {
