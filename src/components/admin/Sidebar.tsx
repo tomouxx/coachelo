@@ -5,10 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 
-// Provisoire : l'entrée Blog suit feature.blog, branché par l'unité des écrans
-// de paramètres (specs/05 §1.1).
-const BLOG_ENABLED = false;
-
 type Entry = { label: string; href: string };
 
 const ENTRIES: Entry[] = [
@@ -22,8 +18,9 @@ const ENTRIES: Entry[] = [
   { label: "Contenu du site", href: "/admin/contenu" },
   { label: "Identité", href: "/admin/identite" },
   { label: "Paramètres", href: "/admin/parametres" },
-  ...(BLOG_ENABLED ? [{ label: "Blog", href: "/admin/blog" }] : []),
 ];
+
+const BLOG_ENTRY: Entry = { label: "Blog", href: "/admin/blog" };
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/admin") return pathname === "/admin";
@@ -33,10 +30,14 @@ function isActive(pathname: string, href: string): boolean {
 export default function Sidebar({
   userName,
   unreadMessages,
+  blogEnabled,
 }: {
   userName: string;
   unreadMessages: number;
+  /** Entrée Blog affichée quand `feature.blog` vaut `true` (specs/05 §1.1). */
+  blogEnabled: boolean;
 }) {
+  const entries = blogEnabled ? [...ENTRIES, BLOG_ENTRY] : ENTRIES;
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -76,7 +77,7 @@ export default function Sidebar({
       >
         <nav aria-label="Back-office" className="flex-1">
           <ul className="space-y-1">
-            {ENTRIES.map((entry) => {
+            {entries.map((entry) => {
               const active = isActive(pathname, entry.href);
               const badge = entry.href === "/admin/messages" && unreadMessages > 0;
               return (
