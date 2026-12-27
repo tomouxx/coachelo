@@ -47,6 +47,14 @@ describe("handle", () => {
     assert.equal(body.error, "Trop de demandes. Réessaie dans 3 minutes.");
   });
 
+  it("accorde « minute » au singulier sous 60 secondes", async () => {
+    const res = await handle(async () => {
+      throw new RateLimited(42);
+    })(jsonRequest("GET", "/api/x"), ctx);
+    assert.equal(res.headers.get("retry-after"), "42");
+    assert.equal((await readJson<{ error: string }>(res)).error, "Trop de demandes. Réessaie dans 1 minute.");
+  });
+
   it("rend UnknownSetting de setSettings en 400", async () => {
     const res = await handle(async () => {
       await setSettings({ inconnu: "x" }, "admin@test.ch");

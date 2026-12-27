@@ -1,5 +1,6 @@
 // Mots de passe du back-office : specs/07 §2.1.
 import bcrypt from "bcryptjs";
+import { WeakPassword } from "@/lib/http/errors";
 
 export const MIN_PASSWORD_LENGTH = 12;
 export const MAX_PASSWORD_LENGTH = 200;
@@ -18,4 +19,14 @@ export function verifyPassword(plain: string, hash: string): Promise<boolean> {
 
 export function isAcceptablePassword(plain: string): boolean {
   return plain.length >= MIN_PASSWORD_LENGTH && plain.length <= MAX_PASSWORD_LENGTH;
+}
+
+const TOO_SHORT = `Le mot de passe doit compter ${MIN_PASSWORD_LENGTH} caractères au moins.`;
+const TOO_LONG = `Le mot de passe doit compter ${MAX_PASSWORD_LENGTH} caractères au plus.`;
+
+/** Lève `WeakPassword` sur `field`, avec le message de la cause (trop court ou trop long). */
+export function assertAcceptablePassword(plain: string, field: string): void {
+  if (isAcceptablePassword(plain)) return;
+  const message = plain.length < MIN_PASSWORD_LENGTH ? TOO_SHORT : TOO_LONG;
+  throw new WeakPassword({ [field]: message }, message);
 }

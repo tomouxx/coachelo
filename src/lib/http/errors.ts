@@ -38,7 +38,7 @@ export class RateLimited extends ApiError {
     super(
       429,
       "RateLimited",
-      `Trop de demandes. Réessaie dans ${minutes} minutes.`,
+      `Trop de demandes. Réessaie dans ${minutes} minute${minutes > 1 ? "s" : ""}.`,
       undefined,
       { "Retry-After": String(seconds) },
     );
@@ -64,8 +64,11 @@ export class AccountLocked extends ApiError {
 }
 
 export class WeakPassword extends ApiError {
-  constructor(fields?: Record<string, string>) {
-    super(400, "WeakPassword", "Le mot de passe doit compter 12 caractères au moins.", fields);
+  constructor(
+    fields?: Record<string, string>,
+    message = "Le mot de passe doit compter 12 caractères au moins.",
+  ) {
+    super(400, "WeakPassword", message, fields);
   }
 }
 

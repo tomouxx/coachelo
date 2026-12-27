@@ -1,10 +1,10 @@
 // Changement de mot de passe : specs/07 §2.7.
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { hashPassword, isAcceptablePassword, verifyPassword } from "@/lib/auth/password";
+import { assertAcceptablePassword, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, requireAdminApi } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
-import { ValidationFailed, WeakPassword } from "@/lib/http/errors";
+import { ValidationFailed } from "@/lib/http/errors";
 import { handle, parseJson } from "@/lib/http/handler";
 import { key, rateLimit } from "@/lib/security/rate-limit";
 
@@ -18,9 +18,7 @@ export const POST = handle(async (req) => {
   await rateLimit(key("password", session.userId), 5, 900);
   const { currentPassword, newPassword } = await parseJson(req, passwordInput);
 
-  if (!isAcceptablePassword(newPassword)) {
-    throw new WeakPassword({ newPassword: "Le mot de passe doit compter 12 caractères au moins." });
-  }
+  assertAcceptablePassword(newPassword, "newPassword");
   const user = await prisma.user.findUniqueOrThrow({ where: { id: session.userId } });
   if (!(await verifyPassword(currentPassword, user.passwordHash))) {
     throw new ValidationFailed({ currentPassword: "Mot de passe actuel incorrect." });

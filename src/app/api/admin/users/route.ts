@@ -1,10 +1,10 @@
 // Comptes du back-office : specs/07 §2.7.
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { hashPassword, isAcceptablePassword } from "@/lib/auth/password";
+import { assertAcceptablePassword, hashPassword } from "@/lib/auth/password";
 import { requireAdminApi } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
-import { ValidationFailed, WeakPassword } from "@/lib/http/errors";
+import { ValidationFailed } from "@/lib/http/errors";
 import { handle, json, parseJson } from "@/lib/http/handler";
 
 const PUBLIC_FIELDS = { id: true, email: true, name: true, createdAt: true } as const;
@@ -25,9 +25,7 @@ export const GET = handle(async (req) => {
 export const POST = handle(async (req) => {
   await requireAdminApi(req);
   const { email, name, password } = await parseJson(req, userInput);
-  if (!isAcceptablePassword(password)) {
-    throw new WeakPassword({ password: "Le mot de passe doit compter 12 caractères au moins." });
-  }
+  assertAcceptablePassword(password, "password");
   if (await prisma.user.findUnique({ where: { email } })) throw new ValidationFailed(EMAIL_TAKEN);
 
   try {

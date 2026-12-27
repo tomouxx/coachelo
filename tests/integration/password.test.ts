@@ -11,7 +11,7 @@ import { makeAdmin, TEST_PASSWORD } from "../helpers/seed";
 const SITE = process.env.SITE_URL!;
 const NEW_PASSWORD = "nouveau-mot-de-passe";
 
-type Body = { code: string; fields?: Record<string, string> };
+type Body = { code: string; error: string; fields?: Record<string, string> };
 
 describe("POST /api/admin/account/password", () => {
   beforeEach(resetDb);
@@ -24,6 +24,19 @@ describe("POST /api/admin/account/password", () => {
     const res = await changePassword(req, ctx());
     assert.equal(res.status, 400);
     assert.equal((await readJson<Body>(res)).code, "WeakPassword");
+  });
+
+  it("plus de 200 caractères : WeakPassword avec le bon message", async () => {
+    const req = await adminRequest("POST", "/api/admin/account/password", {
+      currentPassword: TEST_PASSWORD,
+      newPassword: "a".repeat(201),
+    });
+    const res = await changePassword(req, ctx());
+    assert.equal(res.status, 400);
+    const body = await readJson<Body>(res);
+    assert.equal(body.code, "WeakPassword");
+    assert.equal(body.error, "Le mot de passe doit compter 200 caractères au plus.");
+    assert.equal(body.fields?.newPassword, "Le mot de passe doit compter 200 caractères au plus.");
   });
 
   it("mot de passe actuel faux : signalé sur le champ", async () => {
@@ -107,7 +120,9 @@ describe("comptes du back-office", () => {
       await adminRequest("POST", "/api/admin/users", { email: "c@test.ch", name: "C", password: "court" }),
       ctx(),
     );
-    assert.equal((await readJson<Body>(weak)).code, "WeakPassword");
+    const weakBody = await readJson<Body>(weak);
+    assert.equal(weakBody.code, "WeakPassword");
+    assert.equal(weakBody.fields?.password, "Le mot de passe doit compter 12 caractères au moins.");
 
     const taken = await createUser(
       await adminRequest("POST", "/api/admin/users", {
