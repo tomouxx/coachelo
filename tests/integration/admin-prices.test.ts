@@ -107,6 +107,30 @@ describe("prix en lot", () => {
     assert.equal(missing.status, 404);
   });
 
+  it("deux enregistrements simultanés de la même ligne : un seul passe, l'autre en StaleData", async () => {
+    const { slot: created } = await makeCatalog();
+    // updatedAt au passé : l'écriture suivante le change forcément, même dans la même milliseconde.
+    const slot = await prisma.formula.update({ where: { id: created.id }, data: { updatedAt: new Date("2026-01-01T00:00:00Z") } });
+    const first = await adminRequest("PUT", "/api/admin/prices", { rows: [row(slot, { launchPriceCents: 13000, fullPriceCents: 16000 })] });
+    const second = await adminRequest("PUT", "/api/admin/prices", { rows: [row(slot, { launchPriceCents: 14000, fullPriceCents: 17000 })] });
+    const [a, b] = await Promise.all([PUT(first, ctx()), PUT(second, ctx())]);
+    assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+    const history = await prisma.priceHistory.findMany();
+    assert.equal(history.length, 1);
+    assert.deepEqual([history[0].launchPriceCents, history[0].fullPriceCents], [12000, 15000]);
+  });
+
+  it("refuse une ligne modifiée depuis l'écran Offres entre la lecture et l'enregistrement", async () => {
+    const { slot } = await makeCatalog();
+    await prisma.formula.update({
+      where: { id: slot.id },
+      data: { label: "Renommée", updatedAt: new Date(slot.updatedAt.getTime() + 1000) },
+    });
+    const res = await put({ rows: [row(slot, { launchPriceCents: 13000, fullPriceCents: 16000 })] });
+    assert.equal(res.status, 409);
+    assert.equal(await prisma.priceHistory.count(), 0);
+  });
+
   it("écrit la date et les prix ensemble, ou rien", async () => {
     const { slot } = await makeCatalog();
     const res = await put({ launchUntil: "2027-05-31", rows: [row(slot, { fullPriceCents: 17000 })] });

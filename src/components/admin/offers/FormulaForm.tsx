@@ -94,7 +94,7 @@ export default function FormulaForm({
     form.setPending(true);
     try {
       const saved = formula
-        ? await apiFetch<AdminFormula>("PATCH", `/api/admin/formulas/${formula.id}`, body)
+        ? await apiFetch<AdminFormula>("PATCH", `/api/admin/formulas/${formula.id}`, { ...body, updatedAt: formula.updatedAt })
         : await apiFetch<AdminFormula>("POST", "/api/admin/formulas", { ...body, offerId });
       replaceFormula(saved);
       form.commit(draftOf(saved));

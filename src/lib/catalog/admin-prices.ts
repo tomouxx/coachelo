@@ -2,7 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { NotFound, PriceInvalid, StaleData } from "@/lib/http/errors";
 import { getSettings, setSettings } from "@/lib/settings/store";
-import { cents, priceErrors } from "./admin";
+import { cents, priceErrors, recordPriceChange, updateFormulaIfFresh } from "./admin";
 import { toAdminFormula, type AdminFormula } from "./admin-views";
 
 // Prix en lot, historique et restauration (specs/05 §4.4 et §4.6).
@@ -30,13 +30,16 @@ export interface PricesResult {
   rows: AdminFormula[];
 }
 
-/** Enregistrement tout ou rien de la date et des lignes (specs/05 §4.4). */
+/**
+ * Enregistrement tout ou rien de la date et des lignes (specs/05 §4.4). Le
+ * contrôle `updatedAt` et les prix d'avant se lisent dans la transaction, et
+ * l'écriture repose sur `updatedAt` : deux enregistrements simultanés ne
+ * passent pas tous les deux.
+ */
 export async function savePrices(input: z.infer<typeof pricesInput>, by: string): Promise<PricesResult> {
   const ids = input.rows.map((r) => r.id);
-  const current = new Map(
-    (await prisma.formula.findMany({ where: { id: { in: ids } } })).map((f) => [f.id, f]),
-  );
-  if (ids.some((id) => !current.has(id))) throw new NotFound();
+  const found = await prisma.formula.count({ where: { id: { in: ids } } });
+  if (found !== new Set(ids).size) throw new NotFound();
 
   const fields: Record<string, string> = {};
   for (const row of input.rows) {
@@ -45,28 +48,18 @@ export async function savePrices(input: z.infer<typeof pricesInput>, by: string)
     }
   }
   if (Object.keys(fields).length > 0) throw new PriceInvalid(fields);
-  if (input.rows.some((r) => current.get(r.id)!.updatedAt.toISOString() !== r.updatedAt)) {
-    throw new StaleData();
-  }
 
   const rows = await prisma.$transaction(async (tx) => {
     if (input.launchUntil !== undefined) {
       await setSettings({ "pricing.launchUntil": input.launchUntil }, by, tx);
     }
     const saved: AdminFormula[] = [];
-    for (const { id, updatedAt: _updatedAt, ...data } of input.rows) {
-      const before = current.get(id)!;
-      if (before.launchPriceCents !== data.launchPriceCents || before.fullPriceCents !== data.fullPriceCents) {
-        await tx.priceHistory.create({
-          data: {
-            formulaId: id,
-            launchPriceCents: before.launchPriceCents,
-            fullPriceCents: before.fullPriceCents,
-            changedBy: by,
-          },
-        });
-      }
-      saved.push(toAdminFormula(await tx.formula.update({ where: { id }, data })));
+    for (const { id, updatedAt, ...data } of input.rows) {
+      const before = await tx.formula.findUnique({ where: { id } });
+      if (!before) throw new NotFound();
+      if (before.updatedAt.toISOString() !== updatedAt) throw new StaleData();
+      await recordPriceChange(tx, before, data, by);
+      saved.push(await updateFormulaIfFresh(tx, id, before.updatedAt, data));
     }
     return saved;
   });

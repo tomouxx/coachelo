@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { CatalogItemInUse, NotFound, PriceInvalid, ValidationFailed } from "@/lib/http/errors";
+import { CatalogItemInUse, NotFound, PriceInvalid, StaleData, ValidationFailed } from "@/lib/http/errors";
 import { normalizeRichText } from "@/lib/richtext/schema";
 import {
   loadOffer,
@@ -69,7 +69,8 @@ const formulaFields = z.object({
   adminNote: z.string().max(500),
   visible: z.boolean(),
 });
-export const formulaPatch = formulaFields.partial();
+/** `updatedAt` facultatif : envoyé, il refuse une formule modifiée entre-temps (`StaleData`). */
+export const formulaPatch = formulaFields.partial().extend({ updatedAt: z.string().optional() });
 export const formulaCreate = formulaFields.partial().extend({
   offerId: z.string(),
   label: z.string().trim().min(1).max(120),
@@ -114,6 +115,46 @@ function checkFormula(f: PriceFields & { bookingMode: string; durationMin: numbe
   }
   const errors = priceErrors(f);
   if (Object.keys(errors).length > 0) throw new PriceInvalid(errors);
+}
+
+interface Prices {
+  launchPriceCents: number | null;
+  fullPriceCents: number | null;
+}
+
+/** Garde les prix d'avant dans `PriceHistory` quand l'un des deux tarifs change (specs/05 §4.6). */
+export async function recordPriceChange(
+  db: Db,
+  before: Prices & { id: string },
+  next: Partial<Prices>,
+  by: string,
+): Promise<void> {
+  const launch = next.launchPriceCents === undefined ? before.launchPriceCents : next.launchPriceCents;
+  const full = next.fullPriceCents === undefined ? before.fullPriceCents : next.fullPriceCents;
+  if (launch === before.launchPriceCents && full === before.fullPriceCents) return;
+  await db.priceHistory.create({
+    data: {
+      formulaId: before.id,
+      launchPriceCents: before.launchPriceCents,
+      fullPriceCents: before.fullPriceCents,
+      changedBy: by,
+    },
+  });
+}
+
+/**
+ * Écrit une formule si elle n'a pas changé depuis `updatedAt` (lu dans la même
+ * transaction), sinon `StaleData`.
+ */
+export async function updateFormulaIfFresh(
+  db: Db,
+  id: string,
+  updatedAt: Date,
+  data: Prisma.FormulaUpdateManyMutationInput,
+): Promise<AdminFormula> {
+  const { count } = await db.formula.updateMany({ where: { id, updatedAt }, data });
+  if (count === 0) throw new StaleData();
+  return toAdminFormula(await db.formula.findUniqueOrThrow({ where: { id } }));
 }
 
 async function checkMedia(id: string | null | undefined, field: string): Promise<void> {
@@ -240,11 +281,17 @@ export async function createFormula(input: z.infer<typeof formulaCreate>): Promi
   return toAdminFormula(created);
 }
 
-export async function updateFormula(id: string, input: z.infer<typeof formulaPatch>): Promise<AdminFormula> {
-  const current = await prisma.formula.findUnique({ where: { id } });
-  if (!current) throw new NotFound();
-  checkFormula({ ...current, ...input });
-  return toAdminFormula(await prisma.formula.update({ where: { id }, data: input }));
+/** Un changement de tarif passe par l'historique, comme depuis l'écran Tarifs. */
+export async function updateFormula(id: string, input: z.infer<typeof formulaPatch>, by: string): Promise<AdminFormula> {
+  const { updatedAt, ...data } = input;
+  return prisma.$transaction(async (tx) => {
+    const current = await tx.formula.findUnique({ where: { id } });
+    if (!current) throw new NotFound();
+    if (updatedAt !== undefined && current.updatedAt.toISOString() !== updatedAt) throw new StaleData();
+    checkFormula({ ...current, ...data });
+    await recordPriceChange(tx, current, data, by);
+    return updateFormulaIfFresh(tx, id, current.updatedAt, data);
+  });
 }
 
 export async function deleteFormula(id: string): Promise<void> {

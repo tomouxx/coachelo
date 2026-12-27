@@ -156,6 +156,27 @@ describe("API du catalogue", () => {
       ctx({ id: request.id }),
     );
     assert.equal((await readJson<{ adminNote: string }>(note)).adminNote, "À revoir");
+    assert.equal(await prisma.priceHistory.count(), 0);
+  });
+
+  it("un prix modifié depuis l'écran Offres passe par l'historique, garde updatedAt", async () => {
+    const { slot } = await makeCatalog();
+    const patch = (body: unknown) =>
+      adminRequest("PATCH", `/api/admin/formulas/${slot.id}`, body).then((req) => patchFormula(req, ctx({ id: slot.id })));
+
+    const res = await patch({ launchPriceCents: 13000, fullPriceCents: 16000, updatedAt: slot.updatedAt.toISOString() });
+    assert.equal(res.status, 200);
+    const history = await prisma.priceHistory.findMany();
+    assert.equal(history.length, 1);
+    assert.deepEqual(
+      [history[0].formulaId, history[0].launchPriceCents, history[0].fullPriceCents, history[0].changedBy],
+      [slot.id, 12000, 15000, "admin@test.ch"],
+    );
+
+    const stale = await patch({ fullPriceCents: 18000, updatedAt: "2026-01-01T00:00:00.000Z" });
+    assert.equal(stale.status, 409);
+    assert.equal((await readJson<{ code: string }>(stale)).code, "StaleData");
+    assert.equal(await prisma.priceHistory.count(), 1);
   });
 
   it("refuse de supprimer une formule ou une offre réservée", async () => {
