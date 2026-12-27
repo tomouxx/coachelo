@@ -1,6 +1,11 @@
+import type { User } from "@prisma/client";
 import { NextRequest } from "next/server";
+import { SESSION_COOKIE, signSession } from "@/lib/auth/session";
+import { prisma } from "./db";
+import { makeAdmin } from "./seed";
 
 const BASE = process.env.SITE_URL ?? "http://localhost:3000";
+const ADMIN_EMAIL = "admin@test.ch";
 
 export function jsonRequest(
   method: string,
@@ -19,16 +24,35 @@ export function jsonRequest(
   return new NextRequest(new URL(path, BASE), init);
 }
 
-/** Pose le cookie de session d'un compte de makeAdmin() et l'en-tête Origin = SITE_URL. */
+/** Cookie de session d'un compte, sous la forme d'un en-tête Cookie. */
+export async function sessionCookie(user: User): Promise<string> {
+  return `${SESSION_COOKIE}=${await signSession(user)}`;
+}
+
+/**
+ * Pose le cookie de session d'un compte de makeAdmin() (créé au premier appel
+ * après resetDb) et l'en-tête Origin = SITE_URL. `headers` les remplace au besoin.
+ */
 export async function adminRequest(
   method: string,
   path: string,
   body?: unknown,
+  headers: Record<string, string> = {},
 ): Promise<NextRequest> {
-  void method;
-  void path;
-  void body;
-  throw new Error("adminRequest : session non encore disponible (T1.3)");
+  const user =
+    (await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } })) ??
+    (await makeAdmin({ email: ADMIN_EMAIL }));
+  return jsonRequest(method, path, body, {
+    origin: BASE,
+    cookie: await sessionCookie(user),
+    ...headers,
+  });
+}
+
+export function ctx(params: Record<string, string> = {}): {
+  params: Promise<Record<string, string>>;
+} {
+  return { params: Promise.resolve(params) };
 }
 
 export async function readJson<T = Record<string, unknown>>(res: Response): Promise<T> {

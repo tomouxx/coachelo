@@ -20,17 +20,14 @@ function hasCode(err: unknown, code: string): boolean {
   return err instanceof Prisma.PrismaClientKnownRequestError && err.code === code;
 }
 
+// updateMany plutôt qu'update : une ligne absente est le cas courant d'une
+// nouvelle fenêtre, et update la signalerait par une erreur journalisée.
 async function increment(k: string, windowStart: Date): Promise<number | null> {
-  try {
-    const row = await prisma.rateLimit.update({
-      where: { key_windowStart: { key: k, windowStart } },
-      data: { count: { increment: 1 } },
-    });
-    return row.count;
-  } catch (err) {
-    if (hasCode(err, "P2025")) return null;
-    throw err;
-  }
+  const where = { key: k, windowStart };
+  const { count } = await prisma.rateLimit.updateMany({ where, data: { count: { increment: 1 } } });
+  if (count === 0) return null;
+  const row = await prisma.rateLimit.findUnique({ where: { key_windowStart: where } });
+  return row?.count ?? null;
 }
 
 export async function hit(k: string, windowSeconds: number, now: Date = new Date()): Promise<number> {

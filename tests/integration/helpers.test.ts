@@ -47,8 +47,12 @@ describe("fixtures de test", () => {
     assert.deepEqual(await readJson(new Response(JSON.stringify({ b: 2 }))), { b: 2 });
   });
 
-  it("adminRequest signale que la session n'existe pas encore", async () => {
-    await assert.rejects(adminRequest("GET", "/api/admin/settings"), /T1\.3/);
+  it("adminRequest pose le cookie de session et l'origine du site", async () => {
+    const req = await adminRequest("POST", "/api/admin/x", { a: 1 });
+    assert.equal(req.headers.get("origin"), process.env.SITE_URL);
+    assert.ok(req.cookies.get("coachelo_session")?.value);
+    await adminRequest("GET", "/api/admin/x");
+    assert.equal(await prisma.user.count(), 1);
   });
 
   it("readOutbox lit les messages du dossier de la boîte d'envoi", () => {
