@@ -1,3 +1,4 @@
+import { PriceInvalid } from "@/lib/http/errors";
 import type { FamilyView, PriceTier, PricingContext } from "./types";
 
 // Tarif en vigueur et écriture des prix (specs/03 §4 et §5). Aucun accès à la
@@ -101,4 +102,22 @@ export function entryPriceLabel(family: FamilyView, ctx: PricingContext): string
   const p = currentPrice(family.entryFormula, ctx);
   if (!p.amountCents) return null;
   return p.unit ? `dès ${p.text} ${p.unit}` : `dès ${p.text}`;
+}
+
+const PRICE_INPUT_RE = /^\d{1,6}(\.\d{1,2})?$/;
+const MAX_PRICE_CENTS = 10_000_000;
+
+/**
+ * Saisie d'un prix en francs (specs/05 §4.3). "" donne null. "1200", "1 200",
+ * "1'200", "1200.50", "1200,5", "1200 CHF" donnent des centimes. Tout autre
+ * texte, un montant négatif ou supérieur à 100 000 CHF : PriceInvalid.
+ */
+export function parsePriceInput(text: string): number | null {
+  const compact = text.replace(/[\s\u00A0\u202F'\u2019]/g, "").replace(/chf$/i, "");
+  if (compact === "") return null;
+  const decimal = compact.replace(",", ".");
+  if (!PRICE_INPUT_RE.test(decimal)) throw new PriceInvalid();
+  const cents = Math.round(Number(decimal) * 100);
+  if (cents > MAX_PRICE_CENTS) throw new PriceInvalid();
+  return cents;
 }
