@@ -94,6 +94,26 @@ describe("API admin des réservations", () => {
     assert.equal(cleared.notes, null);
   });
 
+  it("confirmer une formule offerte : « Offerte » dans l'e-mail et dans la fiche", async () => {
+    const { offer } = await makeCatalog();
+    const free = await prisma.formula.create({
+      data: { offerId: offer.id, label: "Séance découverte", priceText: "Offerte", bookingMode: "SLOT", durationMin: 45 },
+    });
+    await makeRule(1, 480, 720);
+    const booking = await createBooking({ kind: "SLOT", formulaId: free.id, day: nextMonday(), startMin: 540, ...person });
+    assert.equal(booking.priceCents, null);
+
+    const res = await patch(booking.id, { status: "CONFIRMED" });
+    assert.equal((await readJson<BookingView>(res)).priceText, "Offerte");
+    const mail = readOutbox<{ to: string; subject: string; html: string; text: string }>().find(
+      (m) => m.to === person.email && /confirmé/.test(m.subject),
+    );
+    assert.ok(mail);
+    assert.match(mail.html, /Offerte/);
+    assert.match(mail.text, /Prix : Offerte/);
+    assert.doesNotMatch(mail.text, /Sur demande/);
+  });
+
   it("statut inconnu refusé, réservation absente en 404", async () => {
     const { booking } = await bookedMonday();
     const bad = await patch(booking.id, { status: "PERDUE" });

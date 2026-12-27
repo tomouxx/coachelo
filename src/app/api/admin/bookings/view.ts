@@ -1,6 +1,7 @@
 import type { Booking, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { bookingKindSchema, bookingStatusSchema, type BookingKind, type BookingStatus, type PriceTier } from "@/lib/catalog/types";
+import { formulaPriceTexts, priceTextOf } from "@/lib/booking/price-text";
 import { prisma } from "@/lib/db";
 import { addDays, isDay, zurichToUtc } from "@/lib/time/zurich";
 
@@ -46,6 +47,8 @@ export interface BookingView {
   offerName: string;
   formulaLabel: string;
   priceCents: number | null;
+  /** Texte affiché quand `priceCents` est nul (« Offerte », « Sur demande »), vide sinon. */
+  priceText: string;
   priceTier: PriceTier;
   day: string | null;
   startMin: number | null;
@@ -61,7 +64,7 @@ export interface BookingView {
   createdAt: string;
 }
 
-export function toBookingView(b: Booking): BookingView {
+export function toBookingView(b: Booking, texts: Map<string, string> = new Map()): BookingView {
   return {
     id: b.id,
     kind: bookingKindSchema.catch("REQUEST").parse(b.kind),
@@ -69,6 +72,7 @@ export function toBookingView(b: Booking): BookingView {
     offerName: b.offerName,
     formulaLabel: b.formulaLabel,
     priceCents: b.priceCents,
+    priceText: priceTextOf(b, texts),
     priceTier: b.priceTier === "LAUNCH" || b.priceTier === "FULL" ? b.priceTier : "NONE",
     day: b.day,
     startMin: b.startMin,
@@ -108,5 +112,11 @@ export async function listBookings(f: BookingFilters = {}): Promise<BookingView[
   const orderBy: Prisma.BookingOrderByWithRelationInput[] =
     f.kind === "SLOT" ? [{ startsAt: "asc" }, { id: "asc" }] : [{ createdAt: "desc" }, { id: "desc" }];
   const rows = await prisma.booking.findMany({ where, orderBy, take: MAX_BOOKINGS });
-  return rows.map(toBookingView);
+  return toBookingViews(rows);
+}
+
+/** Vues de réservations, avec le texte de prix de leur formule quand le montant est nul. */
+export async function toBookingViews(rows: Booking[]): Promise<BookingView[]> {
+  const texts = await formulaPriceTexts(rows);
+  return rows.map((b) => toBookingView(b, texts));
 }

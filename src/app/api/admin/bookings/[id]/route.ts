@@ -5,7 +5,7 @@ import { sendBookingConfirmed } from "@/lib/booking/notify";
 import { prisma } from "@/lib/db";
 import { NotFound } from "@/lib/http/errors";
 import { handle, json, parseJson } from "@/lib/http/handler";
-import { bookingPatch, toBookingView } from "../view";
+import { bookingPatch, toBookingViews } from "../view";
 
 export const PATCH = handle(async (req, ctx) => {
   await requireAdminApi(req);
@@ -16,7 +16,7 @@ export const PATCH = handle(async (req, ctx) => {
     notes: notes === undefined ? undefined : notes || null,
   });
   if (becameConfirmed) await sendBookingConfirmed(booking);
-  return json(toBookingView(booking));
+  return json((await toBookingViews([booking]))[0]);
 });
 
 export const DELETE = handle(async (req, ctx) => {

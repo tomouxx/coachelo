@@ -94,7 +94,7 @@ export default async function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {latest.map(toBookingView).map((b) => (
+                {latest.map((row) => toBookingView(row)).map((b) => (
                   <tr key={b.id}>
                     <td className="whitespace-nowrap px-4 py-3">{formatInstant(b.createdAt)}</td>
                     <td className="px-4 py-3">

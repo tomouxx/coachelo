@@ -74,7 +74,7 @@ export default function BookingDetail({
   }
 
   const name = `${booking.firstName} ${booking.lastName}`.trim();
-  const price = booking.priceCents === null ? "Sur demande" : formatPrice(booking.priceCents);
+  const price = booking.priceCents === null ? booking.priceText : formatPrice(booking.priceCents);
 
   return (
     <section aria-labelledby="booking-title" className="rounded-card bg-ivory p-6 shadow-card">

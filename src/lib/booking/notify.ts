@@ -5,6 +5,7 @@ import { bookingKindSchema } from "@/lib/catalog/types";
 import { sendMail } from "@/lib/mail";
 import { adminRecipients, getMailBrand } from "@/lib/mail/brand";
 import { bookingConfirmed, bookingNotifyAdmin, bookingReceived, type BookingMail } from "@/lib/mail/templates";
+import { bookingPriceText } from "./price-text";
 
 export function toBookingMail(b: Booking, priceText?: string): BookingMail {
   return {
@@ -36,7 +37,8 @@ export async function sendBookingReceived(b: Booking, priceText?: string): Promi
   }
 }
 
-/** À appeler quand `updateBooking` renvoie `becameConfirmed`. */
+/** À appeler quand `updateBooking` renvoie `becameConfirmed`. Sans montant, le texte de prix vient de la formule. */
 export async function sendBookingConfirmed(b: Booking): Promise<void> {
-  await sendMail({ to: b.email, ...bookingConfirmed(toBookingMail(b), await getMailBrand()) });
+  const data = toBookingMail(b, await bookingPriceText(b));
+  await sendMail({ to: b.email, ...bookingConfirmed(data, await getMailBrand()) });
 }
