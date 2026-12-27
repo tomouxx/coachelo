@@ -7,7 +7,7 @@ import { toAdminFormula, type AdminFormula } from "./admin-views";
 
 // Prix en lot, historique et restauration (specs/05 §4.4 et §4.6).
 
-const priceRow = z.object({
+const priceRow = z.strictObject({
   id: z.string(),
   updatedAt: z.string(),
   label: z.string().trim().min(1).max(120),
@@ -20,7 +20,7 @@ const priceRow = z.object({
   adminNote: z.string().max(500),
 });
 export type PriceRow = z.infer<typeof priceRow>;
-export const pricesInput = z.object({
+export const pricesInput = z.strictObject({
   launchUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   rows: z.array(priceRow).max(200),
 });

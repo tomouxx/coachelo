@@ -26,7 +26,7 @@ export const cents = z.number().int().min(0).max(10_000_000).nullable();
 const optionalId = z.string().max(191).nullable();
 
 export const familyPatch = z
-  .object({
+  .strictObject({
     name: z.string().trim().min(1).max(60),
     tagline: z.string().trim().max(300),
     accent: familyAccentSchema,
@@ -36,7 +36,7 @@ export const familyPatch = z
   })
   .partial();
 
-const offerFields = z.object({
+const offerFields = z.strictObject({
   name: z.string().trim().min(1).max(80),
   format: z.string().trim().max(300),
   includes: z
@@ -57,7 +57,7 @@ export const offerCreate = offerFields.partial().extend({
   name: z.string().trim().min(1).max(80),
 });
 
-const formulaFields = z.object({
+const formulaFields = z.strictObject({
   label: z.string().trim().min(1).max(120),
   detail: z.string().trim().max(120),
   launchPriceCents: cents,
@@ -77,7 +77,7 @@ export const formulaCreate = formulaFields.partial().extend({
   label: z.string().trim().min(1).max(120),
 });
 
-export const reorderInput = z.object({
+export const reorderInput = z.strictObject({
   kind: z.enum(["family", "offer", "formula", "testimonial"]),
   id: z.string(),
   direction: z.enum(["up", "down"]),

@@ -5,7 +5,7 @@ import { handle, json, parseJson } from "@/lib/http/handler";
 import { REGISTRY } from "@/lib/settings/registry";
 import { getSettings, setSettings } from "@/lib/settings/store";
 
-const settingsInput = z.object({
+const settingsInput = z.strictObject({
   values: z.record(z.string(), z.string()),
 });
 

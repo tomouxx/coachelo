@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const MAX_ALT_LENGTH = 190;
 
-export const altInput = z.object({
+export const altInput = z.strictObject({
   alt: z.string().trim().max(MAX_ALT_LENGTH),
 });
 

@@ -44,7 +44,6 @@ describe("API du catalogue", () => {
         name: "Coaching en salle",
         includes: ["Bilan", " ", "Programme"],
         places: ["ONLINE", "GYM"],
-        slug: "ignore",
       }),
       ctx(),
     );
@@ -62,6 +61,22 @@ describe("API du catalogue", () => {
       ),
     );
     assert.equal(third.slug, "coaching-en-salle-3");
+  });
+
+  it("clé inconnue ou non modifiable (slug) : 400 ValidationFailed, rien n'est écrit", async () => {
+    const { offer, family } = await makeCatalog();
+    const res = await patchOffer(
+      await adminRequest("PATCH", `/api/admin/offers/${offer.id}`, { slug: "autre", name: "Renommée" }),
+      ctx({ id: offer.id }),
+    );
+    assert.equal(res.status, 400);
+    assert.equal((await readJson<{ code: string }>(res)).code, "ValidationFailed");
+    assert.equal((await prisma.offer.findUniqueOrThrow({ where: { id: offer.id } })).slug, "coaching-en-salle");
+    const fam = await patchFamily(
+      await adminRequest("PATCH", `/api/admin/families/${family.id}`, { slug: "autre" }),
+      ctx({ id: family.id }),
+    );
+    assert.equal(fam.status, 400);
   });
 
   it("refuse une description qui n'est pas un document de texte riche", async () => {
@@ -95,13 +110,14 @@ describe("API du catalogue", () => {
         entryFormulaId: slot.id,
         accent: "sage",
         visible: false,
-        kind: "CARTE",
       }),
       ctx({ id: family.id }),
     );
     const body = await readJson<{ entryFormulaId: string; accent: string; visible: boolean; kind: string }>(ok);
     assert.equal(ok.status, 200);
     assert.deepEqual([body.entryFormulaId, body.accent, body.visible, body.kind], [slot.id, "sage", false, "FAMILY"]);
+    const kind = await patchFamily(await adminRequest("PATCH", `/api/admin/families/${family.id}`, { kind: "CARTE" }), ctx({ id: family.id }));
+    assert.equal(kind.status, 400);
 
     const foreign = await prisma.offer.create({
       data: { familyId: other.id, slug: "bilan", name: "Bilan", format: "", includes: "" },

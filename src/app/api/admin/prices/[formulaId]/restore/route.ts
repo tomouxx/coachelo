@@ -4,7 +4,7 @@ import { requireAdminApi } from "@/lib/auth/session";
 import { restorePrice } from "@/lib/catalog/admin-prices";
 import { handle, json, parseJson } from "@/lib/http/handler";
 
-const restoreInput = z.object({ historyId: z.string() });
+const restoreInput = z.strictObject({ historyId: z.string() });
 
 export const POST = handle(async (req, ctx) => {
   const session = await requireAdminApi(req);
