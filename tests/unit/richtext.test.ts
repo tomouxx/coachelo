@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { describe, it, mock } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { RichText, renderNode } from "@/lib/richtext/render";
+import { RichText } from "@/lib/richtext/render";
 import {
   faqSchema,
   normalizeRichText,
@@ -95,12 +95,15 @@ describe("richtext, schéma", () => {
 });
 
 describe("richtext, rendu", () => {
-  it("un nœud inconnu ne rend rien", () => {
-    assert.equal(renderNode({ type: "image", attrs: { src: "x" } }, 0), null);
-    const markup = renderToStaticMarkup(
-      createElement("div", null, renderNode({ type: "paragraph", content: [{ type: "text", text: "a" }, { type: "iframe" }] }, 0)),
-    );
-    assert.equal(markup, "<div><p>a</p></div>");
+  it("un document illisible ou dont un lien est refusé est ignoré", () => {
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      assert.equal(render("{"), "");
+      assert.equal(render(linked("javascript:alert(1)")), "");
+      assert.equal(warn.mock.callCount(), 2);
+    } finally {
+      warn.mock.restore();
+    }
   });
 
   it("un document qui contient un nœud inconnu est ignoré et journalisé sans contenu", () => {

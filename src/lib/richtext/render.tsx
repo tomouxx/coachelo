@@ -1,20 +1,27 @@
 import { Fragment, type ReactElement, type ReactNode } from "react";
-import { richDocSchema, type RichMark } from "./schema";
+import {
+  parseRichText,
+  type RichBlock,
+  type RichDoc,
+  type RichInline,
+  type RichListItem,
+  type RichMark,
+} from "./schema";
 
 // Rendu serveur d'un document de texte riche (specs/05 §7.3). Aucun HTML
-// n'est interprété : chaque nœud devient un élément React.
+// n'est interprété : chaque nœud, déjà validé par parseRichText, devient un
+// élément React.
 
-type Node = { type?: unknown; text?: unknown; attrs?: Record<string, unknown>; content?: unknown; marks?: unknown };
+type RichNode = RichBlock | RichListItem | RichInline;
 
-function alignClass(node: Node): string | undefined {
-  const align = node.attrs?.textAlign;
+function alignClass(align: string | null | undefined): string | undefined {
   if (align === "center") return "text-center";
   if (align === "justify") return "rt-justify";
   return undefined;
 }
 
-function children(node: Node): ReactNode[] {
-  return Array.isArray(node.content) ? node.content.map((child, i) => renderNode(child as Node, i)) : [];
+function list(nodes: RichNode[] | undefined): ReactNode[] {
+  return (nodes ?? []).map((child, i) => renderNode(child, i));
 }
 
 function applyMark(content: ReactNode, mark: RichMark, key: number): ReactNode {
@@ -37,25 +44,23 @@ function applyMark(content: ReactNode, mark: RichMark, key: number): ReactNode {
   }
 }
 
-/** Rend un nœud. Un type absent de la table de specs/05 §7.3 ne rend rien. */
-export function renderNode(node: Node, key: number): ReactNode {
+/** Rend un nœud validé. Un type absent de la table de specs/05 §7.3 ne rend rien. */
+function renderNode(node: RichNode, key: number): ReactNode {
   switch (node.type) {
     case "paragraph":
-      return <p key={key} className={alignClass(node)}>{children(node)}</p>;
+      return <p key={key} className={alignClass(node.attrs?.textAlign)}>{list(node.content)}</p>;
     case "heading":
-      return <h3 key={key} className={alignClass(node)}>{children(node)}</h3>;
+      return <h3 key={key} className={alignClass(node.attrs.textAlign)}>{list(node.content)}</h3>;
     case "bulletList":
-      return <ul key={key}>{children(node)}</ul>;
+      return <ul key={key}>{list(node.content)}</ul>;
     case "orderedList":
-      return <ol key={key}>{children(node)}</ol>;
+      return <ol key={key}>{list(node.content)}</ol>;
     case "listItem":
-      return <li key={key}>{children(node)}</li>;
+      return <li key={key}>{list(node.content)}</li>;
     case "hardBreak":
       return <br key={key} />;
     case "text": {
-      if (typeof node.text !== "string") return null;
-      const marks = Array.isArray(node.marks) ? (node.marks as RichMark[]) : [];
-      const content = marks.reduce<ReactNode>((acc, mark, i) => applyMark(acc, mark, i), node.text);
+      const content = (node.marks ?? []).reduce<ReactNode>((acc, mark, i) => applyMark(acc, mark, i), node.text);
       return <Fragment key={key}>{content}</Fragment>;
     }
     default:
@@ -63,18 +68,15 @@ export function renderNode(node: Node, key: number): ReactNode {
   }
 }
 
+/** Document stocké rendu, ou rien : un document refusé par le schéma est ignoré et journalisé. */
 export function RichText(props: { raw: string; className?: string }): ReactElement | null {
-  if (props.raw === "") return null;
-  let data: unknown;
+  let doc: RichDoc | null;
   try {
-    data = JSON.parse(props.raw);
+    doc = parseRichText(props.raw);
   } catch {
-    data = undefined;
-  }
-  const result = richDocSchema.safeParse(data);
-  if (!result.success) {
     console.warn("richtext: document ignoré");
     return null;
   }
-  return <div className={props.className}>{result.data.content.map((n, i) => renderNode(n as Node, i))}</div>;
+  if (!doc) return null;
+  return <div className={props.className}>{list(doc.content)}</div>;
 }
