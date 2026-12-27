@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { normalizeFaq, normalizeRichText } from "@/lib/richtext/schema";
 import { isDay } from "@/lib/time/zurich";
@@ -9,14 +10,17 @@ import { findSetting, REGISTRY, type SettingDef, type Settings } from "./registr
 
 type Db = Prisma.TransactionClient;
 
-/** Défauts du registre, remplacés par les lignes de `Setting`, même vides. */
-export async function getSettings(): Promise<Settings> {
+/**
+ * Défauts du registre, remplacés par les lignes de `Setting`, même vides.
+ * Lecture dédupliquée par requête (specs/00 §4.7), sans effet hors rendu React.
+ */
+export const getSettings = cache(async (): Promise<Settings> => {
   const rows = await prisma.setting.findMany({ select: { key: true, value: true } });
   const stored = new Map(rows.map((r) => [r.key, r.value]));
   const settings: Settings = {};
   for (const d of REGISTRY) settings[d.key] = stored.get(d.key) ?? d.default;
   return settings;
-}
+});
 
 /** Valeur nettoyée à stocker, ou `InvalidSettingValue`. */
 async function validate(d: SettingDef, value: unknown, db: Db): Promise<string> {
