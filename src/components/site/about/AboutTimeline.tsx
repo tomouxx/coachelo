@@ -1,5 +1,5 @@
 import type { Settings } from "@/lib/settings/types";
-import { TimelineRail } from "./TimelineRail";
+import { RevealLine } from "@/components/motion/RevealLine";
 
 // Parcours en quatre étapes : titre collant à gauche, texte à droite
 // (specs/06 §6.3, bloc 2).
@@ -20,18 +20,20 @@ export function AboutTimeline({ settings }: { settings: Settings }) {
         <h2 id="parcours" className="type-h2">
           Mon parcours
         </h2>
-        <ol className="relative mt-12 pl-8 lg:mt-16 lg:pl-12">
-          <TimelineRail />
-          {steps.map((s) => (
-            <li key={s.n} className="grid gap-4 pb-16 last:pb-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-              <div className="lg:sticky lg:top-24 lg:self-start">
-                <p className="type-label text-terracotta-deep">{String(s.n).padStart(2, "0")}</p>
-                <h3 className="type-h3 mt-2">{s.title}</h3>
-              </div>
-              {s.text && <p className="type-body-lg text-long text-ink/80">{s.text}</p>}
-            </li>
-          ))}
-        </ol>
+        <div className="relative mt-12 pl-8 lg:mt-16 lg:pl-12">
+          <RevealLine axis="y" className="absolute bottom-0 left-0 top-0 w-px" />
+          <ol>
+            {steps.map((s) => (
+              <li key={s.n} className="grid gap-4 pb-16 last:pb-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+                <div className="lg:sticky lg:top-24 lg:self-start">
+                  <p className="type-label text-terracotta-deep">{String(s.n).padStart(2, "0")}</p>
+                  <h3 className="type-h3 mt-2">{s.title}</h3>
+                </div>
+                {s.text && <p className="type-body-lg text-long text-ink/80">{s.text}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
+import { RevealLine } from "@/components/motion/RevealLine";
 import type { Settings } from "@/lib/settings/types";
 import { stepNumber, steps } from "./content";
 import { Eyebrow } from "./parts";
-import { StepsLine } from "./StepsLine";
 
 // Scène 8, parcours (specs/06 §5) : quatre étapes numérotées sous un filet
 // qui s'étire à l'entrée de la scène.
@@ -15,7 +15,7 @@ export function StepsScene({ s }: { s: Settings }) {
           <h2 className="type-h2 mt-4">{s["home.steps.title"]}</h2>
         </header>
         <div className="mt-14 lg:mt-20">
-          <StepsLine />
+          <RevealLine axis="x" className="h-px w-full" />
           <ol className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
             {steps(s, "home.steps", 4).map((step, i) => (
               <li key={i}>

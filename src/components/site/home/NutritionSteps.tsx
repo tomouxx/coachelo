@@ -1,32 +1,13 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { activeIndex } from "@/components/motion/math";
-import { useSceneProgress } from "@/components/motion/PinnedScene";
+import { StepHighlight } from "@/components/motion/StepHighlight";
 import { stepNumber, type Step } from "./content";
 
-// Étapes de la méthode nutrition : l'étape i est pleinement visible quand
-// i <= activeIndex(progression, 3), atténuée à 0,6 sinon (specs/06 §5).
-// Sans mouvement, toutes les étapes restent à l'opacité 1.
+// Étapes de la méthode nutrition, mises en avant une à une par StepHighlight
+// (specs/06 §5). Les étapes suivant la première partent atténuées quand le
+// mouvement est actif.
 
 export function NutritionSteps({ steps }: { steps: Step[] }) {
-  const scene = useSceneProgress();
-  const ref = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    if (!scene) return;
-    return scene.subscribe((progress) => {
-      const items = ref.current?.querySelectorAll<HTMLElement>("[data-step]");
-      if (!items) return;
-      const active = progress === null ? 0 : activeIndex(progress, items.length);
-      items.forEach((el, i) => {
-        el.style.opacity = progress === null ? "" : i <= active ? "1" : "0.6";
-      });
-    });
-  }, [scene]);
-
   return (
-    <ol ref={ref} className="grid gap-3 md:grid-cols-3 md:gap-6">
+    <StepHighlight className="grid gap-3 md:grid-cols-3 md:gap-6">
       {steps.map((step, i) => (
         <li
           key={i}
@@ -42,6 +23,6 @@ export function NutritionSteps({ steps }: { steps: Step[] }) {
           {step.text && <p className="type-small mt-2 text-ivory/80 md:mt-3">{step.text}</p>}
         </li>
       ))}
-    </ol>
+    </StepHighlight>
   );
 }
