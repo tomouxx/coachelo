@@ -5,6 +5,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import type { MediaView } from "@/app/api/admin/media/view";
 import { apiFetch, errorMessage } from "@/components/admin/api";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
+import MediaThumb from "@/components/admin/ui/MediaThumb";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
 import { ACCEPTED_TYPES, RESIZE_MODES, ResizeError, resizeImage, type ImageMode } from "./resize";
 
@@ -41,18 +42,14 @@ function Preview({ media, mode }: { media: MediaView | undefined; mode: ImageMod
           { label: "Sur fond sombre", tile: "bg-ink text-ivory" },
         ].map(({ label, tile }) => (
           <figure key={label} className={`flex h-32 flex-col items-center justify-center gap-3 rounded-field ${tile}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={media.url} alt={media.alt} className="h-10 w-auto max-w-[80%] object-contain" />
+            <MediaThumb src={media.url} alt={media.alt} className="h-10 w-auto max-w-[80%] object-contain" />
             <figcaption className="type-label">{label}</figcaption>
           </figure>
         ))}
       </div>
     );
   }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={media.url} alt={media.alt} className="max-h-56 w-full rounded-field bg-nude object-contain" />
-  );
+  return <MediaThumb src={media.url} alt={media.alt} className="max-h-56 w-full rounded-field bg-nude object-contain" />;
 }
 
 function AltEditor({ media, onSaved }: { media: MediaView; onSaved: (m: MediaView, status: Status) => void }) {
@@ -210,8 +207,7 @@ export default function ImageField({ id, mode, value, onChange, library, onLibra
                       m.id === value ? "border-terracotta" : "border-transparent"
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    <MediaThumb src={m.url} alt="" className="h-full w-full object-cover" lazy />
                   </button>
                   <button
                     type="button"

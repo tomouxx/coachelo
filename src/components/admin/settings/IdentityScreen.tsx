@@ -4,8 +4,10 @@ import { useState, type ReactNode } from "react";
 import type { MediaView } from "@/app/api/admin/media/view";
 import SaveBar from "@/components/admin/ui/SaveBar";
 import StatusRegion from "@/components/admin/ui/StatusRegion";
+import MediaThumb from "@/components/admin/ui/MediaThumb";
+import { HeaderView } from "@/components/site/HeaderView";
+import { buildNav } from "@/components/site/nav";
 import type { SettingDef, Settings } from "@/lib/settings/registry";
-import HeaderPreview from "./HeaderPreview";
 import ScreenHeader from "./ScreenHeader";
 import SettingInput from "./SettingInput";
 import { useSettingsForm } from "./useSettingsForm";
@@ -76,9 +78,26 @@ export default function IdentityScreen({
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div>
       <div className="min-w-0 max-w-3xl">
         <ScreenHeader title="Identité" intro="Ton logo, ton intitulé et tes coordonnées, partout sur le site." />
+        <aside className="mb-6">
+          <div className="rounded-card bg-ivory p-6 shadow-card">
+            <h2 className="mb-4 text-sm font-medium text-ink">Aperçu de l&apos;en-tête</h2>
+            <div className="overflow-x-auto rounded-field border border-line" role="group" aria-label="Aperçu de l'en-tête">
+              <div inert className="min-w-[64rem]">
+                <HeaderView
+                  name={v["brand.name"] || "Ton nom"}
+                  title={v["brand.title"] ?? ""}
+                  logo={logo ? <MediaThumb src={logo.url} alt={v["brand.name"] ?? ""} className="h-10 w-auto" /> : null}
+                  nav={buildNav({ "feature.blog": blogEnabled ? "true" : "false" })}
+                  sticky={false}
+                />
+              </div>
+            </div>
+            <p className="mt-4 text-sm text-taupe">Cet en-tête s&apos;affiche en haut de toutes les pages publiques.</p>
+          </div>
+        </aside>
         <div className="space-y-6">
           {SECTIONS.map((s) => (
             <Card key={s.title} title={s.title}>
@@ -91,14 +110,6 @@ export default function IdentityScreen({
         <StatusRegion status={form.status} className="mt-4" />
         <SaveBar dirty={form.dirty} pending={form.pending} onSave={save} onCancel={form.cancel} />
       </div>
-
-      <aside className="xl:sticky xl:top-8 xl:self-start">
-        <div className="rounded-card bg-ivory p-6 shadow-card">
-          <h2 className="mb-4 text-sm font-medium text-ink">Aperçu de l&apos;en-tête</h2>
-          <HeaderPreview name={v["brand.name"] ?? ""} title={v["brand.title"] ?? ""} logo={logo} blogEnabled={blogEnabled} />
-          <p className="mt-4 text-sm text-taupe">Cet en-tête s&apos;affiche en haut de toutes les pages publiques.</p>
-        </div>
-      </aside>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { Eye, EyeOff, ImageIcon, Pencil } from "lucide-react";
 import { useState } from "react";
 import { apiFetch } from "@/components/admin/api";
+import MediaThumb from "@/components/admin/ui/MediaThumb";
 import MoveButtons from "@/components/admin/ui/MoveButtons";
 import { SAVED } from "@/components/admin/ui/StatusRegion";
 import type { AdminOffer } from "@/lib/catalog/admin-views";
@@ -54,8 +55,7 @@ export default function OfferRow({
     <li className={`flex flex-wrap items-center gap-4 px-5 py-3 ${offer.visible ? "" : "bg-nude/40"}`}>
       <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-field border border-line bg-nude">
         {offer.imageId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/media/${offer.imageId}`} alt="" className="h-full w-full object-cover" />
+          <MediaThumb src={`/media/${offer.imageId}`} alt="" className="h-full w-full object-cover" />
         ) : (
           <ImageIcon aria-hidden className="h-5 w-5 text-taupe" />
         )}

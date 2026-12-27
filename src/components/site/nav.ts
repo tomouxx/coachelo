@@ -1,7 +1,7 @@
-import { flag } from "@/lib/settings/store";
 import type { Settings } from "@/lib/settings/types";
 
-// Menu du site public (specs/06 §2.3).
+// Menu du site public (specs/06 §2.3). Sans accès à la base : l'aperçu de
+// l'en-tête du back-office (composant client) l'appelle aussi.
 
 export interface NavItem {
   href: string;
@@ -15,7 +15,7 @@ export function buildNav(s: Settings): NavItem[] {
     { href: "/a-propos", label: "À propos" },
     { href: "/contact", label: "Contact" },
   ];
-  if (flag(s, "feature.blog")) items.push({ href: "/blog", label: "Blog" });
+  if (s["feature.blog"] === "true") items.push({ href: "/blog", label: "Blog" });
   return items;
 }
 
