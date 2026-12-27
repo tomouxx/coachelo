@@ -4,11 +4,10 @@
 export const ZONE = "Europe/Zurich";
 export type Day = string;
 
+/** Erreur interne (500, specs/04 §7) : l'entrée publique est déjà validée par zod. */
 export class InvalidDay extends Error {
-  readonly status = 400;
-  readonly code = "InvalidDay";
-  constructor() {
-    super("Jour ou heure invalide.");
+  constructor(value: string) {
+    super(`Jour invalide : ${value}`);
     this.name = "InvalidDay";
   }
 }
@@ -67,7 +66,7 @@ function offset(t: number): number {
  */
 export function zurichToUtc(day: Day, minutes: number): Date {
   if (!isDay(day) || !Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
-    throw new InvalidDay();
+    throw new InvalidDay(isDay(day) ? `${day} ${minutes}` : day);
   }
   const [y, m, d] = parts(day);
   const guess = Date.UTC(y, m - 1, d, 0, minutes);

@@ -40,7 +40,8 @@ describe("zurich", () => {
   }
 
   it("zurichToUtc refuse un jour ou une minute invalide", () => {
-    assert.throws(() => zurichToUtc("2027-02-30", 600), InvalidDay);
+    assert.throws(() => zurichToUtc("2027-02-30", 600), { name: "InvalidDay", message: "Jour invalide : 2027-02-30" });
+    assert.ok(!("status" in new InvalidDay("x")));
     assert.throws(() => zurichToUtc("2027-03-01", -1), InvalidDay);
     assert.throws(() => zurichToUtc("2027-03-01", 1441), InvalidDay);
     assert.throws(() => zurichToUtc("2027-03-01", 10.5), InvalidDay);
