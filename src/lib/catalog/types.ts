@@ -9,7 +9,7 @@ export type FamilyKind = z.infer<typeof familyKindSchema>;
 export const familyAccentSchema = z.enum(["dark", "sage", "rose"]);
 export type FamilyAccent = z.infer<typeof familyAccentSchema>;
 
-/** Ordre d'affichage fixe des lieux. Il n'existe pas de valeur pour le domicile. */
+/** Ordre d'affichage fixe des lieux, liste fermée (specs/03). */
 export const PLACES = ["GYM", "OUTDOOR", "ONLINE"] as const;
 export const placeSchema = z.enum(PLACES);
 export type Place = z.infer<typeof placeSchema>;
