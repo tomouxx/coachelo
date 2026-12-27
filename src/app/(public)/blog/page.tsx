@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { BLOG_ENABLED } from "@/lib/blog";
+import { isBlogEnabled } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
 import { formatDateFR } from "@/lib/utils";
@@ -9,7 +9,7 @@ export const metadata = { title: "Blog · Conseils sport & nutrition" };
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
-  if (!BLOG_ENABLED) notFound();
+  if (!(await isBlogEnabled())) notFound();
   const posts = await prisma.blogPost.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
 
   const pageTitle = "Conseils sport & nutrition";

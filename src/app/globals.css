@@ -201,4 +201,16 @@
       -webkit-hyphens: auto;
     }
   }
+
+  /* Paragraphe justifié du texte riche (specs/05 §7.3). */
+  .rt-justify {
+    text-align: left;
+  }
+  @media (min-width: 768px) {
+    .rt-justify {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+  }
 }
