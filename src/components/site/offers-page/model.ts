@@ -5,8 +5,6 @@ import type { FamilyTab } from "@/components/offers/FamilyTabs";
 
 // Calculs purs des pages Offres et détail d'une famille (specs/06 §6.1, §6.2).
 
-const DISCOVERY_LABEL = "appel découverte";
-
 /** Familles de type FAMILY, déjà filtrées et triées par getCatalog. */
 export function offerFamilies(families: FamilyView[]): FamilyView[] {
   return families.filter((f) => f.kind === "FAMILY");
@@ -15,23 +13,6 @@ export function offerFamilies(families: FamilyView[]): FamilyView[] {
 /** Familles de type CARTE (liste à la carte de /offres). */
 export function carteFamilies(families: FamilyView[]): FamilyView[] {
   return families.filter((f) => f.kind === "CARTE");
-}
-
-/**
- * Réservation de l'appel découverte (specs/06 §6.5) : la formule d'une famille
- * CARTE dont le libellé commence par « Appel découverte », réservable. Sans
- * elle, la réservation sans présélection.
- */
-export function discoveryHref(families: FamilyView[]): string {
-  for (const family of carteFamilies(families)) {
-    for (const offer of family.offers) {
-      const formula = offer.formulas.find(
-        (f) => f.bookingMode !== "NONE" && f.label.trim().toLowerCase().startsWith(DISCOVERY_LABEL),
-      );
-      if (formula) return `/reservation?formule=${encodeURIComponent(formula.id)}`;
-    }
-  }
-  return "/reservation";
 }
 
 /** Onglets d'ancre de /offres : une famille par lien, puis la liste à la carte. */

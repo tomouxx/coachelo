@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BookingAside } from "@/components/booking/BookingAside";
 import { BookingFlow } from "@/components/booking/BookingFlow";
-import { bookableFamilies, findDiscoveryFormula } from "@/components/booking/families";
 import { getClosedDays, HORIZON_DAYS } from "@/lib/booking/slots";
+import { bookableFamilies, findDiscoveryFormula } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings } from "@/lib/settings/store";
 import { addDays } from "@/lib/time/zurich";

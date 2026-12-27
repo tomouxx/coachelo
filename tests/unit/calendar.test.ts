@@ -14,10 +14,8 @@ import {
   moveFocus,
   type CalendarBounds,
 } from "@/components/booking/calendar";
-import { bookableFamilies, findDiscoveryFormula } from "@/components/booking/families";
 import { availabilityUrl } from "@/components/booking/requests";
 import { StepDay } from "@/components/booking/StepDay";
-import type { FamilyView, FormulaView } from "@/lib/catalog/types";
 
 const ZONES = ["America/Los_Angeles", "Pacific/Auckland", "Europe/Zurich"];
 const initialTz = process.env.TZ;
@@ -125,75 +123,5 @@ describe("calendar", () => {
     assert.equal(moveFocus("2026-12-28", "PageUp", bounds), null);
     assert.equal(moveFocus("2027-03-28", "PageDown", bounds), null);
     assert.equal(moveFocus("2027-02-01", "PageUp", bounds), "2027-01-02");
-  });
-});
-
-function formula(id: string, label: string, bookingMode: FormulaView["bookingMode"], durationMin: number | null): FormulaView {
-  return {
-    id,
-    label,
-    detail: "",
-    launchPriceCents: null,
-    fullPriceCents: null,
-    installments: 1,
-    unit: "",
-    priceText: "Offert",
-    bookingMode,
-    durationMin,
-    sortOrder: 0,
-    visible: true,
-  };
-}
-
-function family(id: string, formulas: FormulaView[]): FamilyView {
-  return {
-    id,
-    slug: id,
-    kind: "FAMILY",
-    name: id,
-    tagline: "",
-    accent: "dark",
-    imageId: null,
-    entryFormula: null,
-    sortOrder: 0,
-    visible: true,
-    offers: [
-      {
-        id: `${id}-o`,
-        slug: `${id}-o`,
-        name: "Offre",
-        format: "",
-        includes: [],
-        description: null,
-        audience: "",
-        tag: "",
-        places: [],
-        imageId: null,
-        featuredFormula: null,
-        formulas,
-        sortOrder: 0,
-        visible: true,
-      },
-    ],
-  };
-}
-
-describe("formules du parcours", () => {
-  it("bookableFamilies retire les formules NONE et les familles devenues vides", () => {
-    const result = bookableFamilies([
-      family("a", [formula("a1", "Séance", "SLOT", 60), formula("a2", "Bon cadeau", "NONE", null)]),
-      family("b", [formula("b1", "Sur devis", "NONE", null)]),
-      family("c", [formula("c1", "Pack", "REQUEST", null), formula("c2", "Sans durée", "SLOT", null)]),
-    ]);
-    assert.deepEqual(
-      result.map((f) => [f.id, f.offers[0].formulas.map((x) => x.id)]),
-      [["a", ["a1"]], ["c", ["c1"]]],
-    );
-  });
-
-  it("findDiscoveryFormula repère l'appel découverte par son libellé", () => {
-    const families = [family("carte", [formula("x", "Mesures", "REQUEST", null), formula("y", "Appel découverte", "SLOT", 20)])];
-    assert.equal(findDiscoveryFormula(families)?.id, "y");
-    assert.equal(findDiscoveryFormula([family("z", [formula("z1", "Séance", "SLOT", 60)])]), null);
   });
 });

@@ -8,11 +8,11 @@ import { FinalCta } from "@/components/site/offers-page/FinalCta";
 import {
   anchorTabs,
   carteFamilies,
-  discoveryHref,
   launchNote,
   offerFamilies,
 } from "@/components/site/offers-page/model";
 import { OffersHero } from "@/components/site/offers-page/OffersHero";
+import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
 

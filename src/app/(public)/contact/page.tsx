@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { contactLinks } from "@/components/site/contact-links";
 import { ContactForm, ContactMap } from "@/components/site/ContactForm";
-import { discoveryHref, initialTopic, mapEmbedUrl } from "@/components/site/page-links";
+import { initialTopic, mapEmbedUrl } from "@/components/site/page-links";
+import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
 
@@ -60,7 +61,7 @@ export default async function Page({
             {settings["contactPage.discoveryText"] && (
               <p className="type-body mt-4 text-ivory/80">{settings["contactPage.discoveryText"]}</p>
             )}
-            <Link href={discoveryHref(catalog)} className="btn-primary mt-6 w-full">
+            <Link href={discoveryHref(catalog.families)} className="btn-primary mt-6 w-full">
               {settings["contactPage.discoveryCta"]}
             </Link>
           </section>

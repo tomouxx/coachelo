@@ -1,24 +1,7 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { discoveryHref, initialTopic, mapEmbedUrl, publicPaths } from "@/components/site/page-links";
+import { initialTopic, mapEmbedUrl, publicPaths } from "@/components/site/page-links";
 import type { Catalog, FamilyView, FormulaView } from "@/lib/catalog/types";
-
-function formula(id: string, label: string, bookingMode: FormulaView["bookingMode"]): FormulaView {
-  return {
-    id,
-    label,
-    detail: "",
-    launchPriceCents: null,
-    fullPriceCents: null,
-    installments: 1,
-    unit: "",
-    priceText: "Offert",
-    bookingMode,
-    durationMin: bookingMode === "SLOT" ? 20 : null,
-    sortOrder: 0,
-    visible: true,
-  };
-}
 
 function family(slug: string, kind: FamilyView["kind"], formulas: FormulaView[]): FamilyView {
   return {
@@ -56,21 +39,6 @@ function family(slug: string, kind: FamilyView["kind"], formulas: FormulaView[])
 const catalog = (families: FamilyView[]): Catalog => ({
   families,
   pricing: { today: "2027-01-10", launchUntil: "" },
-});
-
-describe("discoveryHref", () => {
-  it("présélectionne la formule SLOT « Appel découverte »", () => {
-    const c = catalog([
-      family("sport", "FAMILY", [formula("f1", "Séance découverte", "SLOT")]),
-      family("a-la-carte", "CARTE", [formula("f2", "Appel découverte", "SLOT")]),
-    ]);
-    assert.equal(discoveryHref(c), "/reservation?formule=f2");
-  });
-
-  it("sans formule d'appel en SLOT, mène à /reservation", () => {
-    const c = catalog([family("a-la-carte", "CARTE", [formula("f2", "Appel découverte", "REQUEST")])]);
-    assert.equal(discoveryHref(c), "/reservation");
-  });
 });
 
 describe("mapEmbedUrl", () => {

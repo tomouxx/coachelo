@@ -11,3 +11,12 @@ export function slugify(text: string): string {
     .slice(0, 80)
     .replace(/-+$/, "");
 }
+
+/** Texte comparable : sans accents, en minuscules, sans espaces de bord. */
+export function plainText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+}

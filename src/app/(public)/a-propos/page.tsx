@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { AboutGallery } from "@/components/site/about/AboutGallery";
 import { AboutTimeline } from "@/components/site/about/AboutTimeline";
-import { discoveryHref } from "@/components/site/page-links";
+import { discoveryHref } from "@/lib/catalog/bookable";
 import { SiteImage } from "@/components/site/SiteImage";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
@@ -102,7 +102,7 @@ export default async function Page() {
             {settings["about.cta.title"]}
           </h2>
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href={discoveryHref(catalog)} className="btn-primary">
+            <Link href={discoveryHref(catalog.families)} className="btn-primary">
               Appel découverte offert
             </Link>
             <Link href="/offres" className="btn-secondary-light">

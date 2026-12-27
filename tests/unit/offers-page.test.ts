@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   anchorTabs,
   bridgeFamily,
-  discoveryHref,
   launchNote,
   pageTabs,
 } from "@/components/site/offers-page/model";
@@ -87,11 +86,6 @@ describe("page Offres", () => {
 
   it("onglets de page : familles seules, sans À la carte", () => {
     assert.deepEqual(pageTabs([sport, carte, hybride]).map((t) => t.href), ["/offres/sport", "/offres/hybride"]);
-  });
-
-  it("appel découverte présélectionné, réservation simple sans lui", () => {
-    assert.equal(discoveryHref([sport, carte]), "/reservation?formule=appel");
-    assert.equal(discoveryHref([sport, hybride]), "/reservation");
   });
 
   it("note de lancement : date en toutes lettres, seulement avec un prix barré", () => {
