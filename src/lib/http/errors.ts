@@ -108,6 +108,25 @@ export class FormulaNotBookable extends ApiError {
   }
 }
 
+export class FormulaNotFound extends ApiError {
+  constructor() {
+    super(404, "FormulaNotFound", "Cette formule n'existe plus.");
+  }
+}
+
+export class BookingKindMismatch extends ApiError {
+  constructor(mode: "SLOT" | "REQUEST") {
+    const how = mode === "SLOT" ? "sur un créneau" : "sur demande";
+    super(422, "BookingKindMismatch", `Cette formule se réserve ${how}.`);
+  }
+}
+
+export class BookingNotFound extends ApiError {
+  constructor() {
+    super(404, "BookingNotFound", "Réservation introuvable.");
+  }
+}
+
 export class PriceInvalid extends ApiError {
   constructor(fields?: Record<string, string>) {
     super(400, "PriceInvalid", "Certains prix sont invalides.", fields);
