@@ -79,6 +79,10 @@ for path in /offres/a-la-carte /offres/inconnu /offres/inconnue /blog; do
   expect "$path" 404
 done
 
+expect /rien 404
+contains /rien "Page introuvable</h1>"
+contains /rien "Aller au contenu"
+
 redirect /services 308 /offres
 redirect /tarifs 308 /offres
 redirect /nutrition 308 /offres/nutrition
