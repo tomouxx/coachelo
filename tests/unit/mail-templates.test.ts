@@ -144,4 +144,20 @@ describe("modèles d'e-mails", () => {
     assert.ok(mail.text.includes("http://localhost:3000/admin/reservations"));
     assert.ok(mail.html.includes("http://localhost:3000/admin/reservations"));
   });
+
+  for (const [name, render] of [
+    ["bookingReceived", bookingReceived],
+    ["bookingNotifyAdmin", bookingNotifyAdmin],
+    ["bookingConfirmed", bookingConfirmed],
+  ] as const) {
+    it(`${name} porte les coordonnées, l'objectif et le message (specs/04 §6)`, () => {
+      const mail = render(booking(), brand);
+      for (const part of [mail.html, mail.text]) {
+        assert.ok(part.includes("+41 79 000 00 00"));
+        assert.ok(part.includes("lea@exemple.ch"));
+        assert.ok(part.includes("Reprendre le sport"));
+        assert.ok(part.includes("Ligne 2"));
+      }
+    });
+  }
 });

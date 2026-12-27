@@ -154,7 +154,7 @@ export function bookingReceived(b: BookingMail, brand: MailBrand): MailContent {
       ? `Merci pour ta demande. ${brand.name} confirme ton rendez-vous par e-mail.`
       : `Merci pour ta demande. ${brand.name} te répond par e-mail pour convenir de la suite.`,
   ];
-  return compose(brand, subject, intro, [...bookingRows(b), ...freeTextRows(b)], []);
+  return compose(brand, subject, intro, [...bookingRows(b), ...personRows(b), ...freeTextRows(b)], []);
 }
 
 /** Aux administratrices, avec `replyTo` = e-mail de la cliente. */
@@ -173,7 +173,7 @@ export function bookingConfirmed(b: BookingMail, brand: MailBrand): MailContent 
     `Bonjour ${b.firstName},`,
     slot ? "Ton rendez-vous est confirmé. À bientôt !" : `Ta demande est confirmée. ${brand.name} revient vers toi pour la suite.`,
   ];
-  return compose(brand, subject, intro, bookingRows(b), []);
+  return compose(brand, subject, intro, [...bookingRows(b), ...personRows(b), ...freeTextRows(b)], []);
 }
 
 /** Aux administratrices, après un `POST /api/contact` réussi. */
