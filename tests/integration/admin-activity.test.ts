@@ -121,6 +121,7 @@ describe("API admin des réservations", () => {
     assert.equal((await readJson(bad)).code, "ValidationFailed");
     const missing = await patch("absente", { status: "CONFIRMED" });
     assert.equal(missing.status, 404);
+    assert.equal((await readJson<{ code: string }>(missing)).code, "BookingNotFound");
   });
 
   it("la suppression retire la réservation et ses buckets", async () => {
@@ -132,6 +133,7 @@ describe("API admin des réservations", () => {
     assert.equal(await prisma.bookingBucket.count(), 0);
     const again = await deleteBooking(await adminRequest("DELETE", "/api/admin/bookings/x"), ctx({ id: booking.id }));
     assert.equal(again.status, 404);
+    assert.equal((await readJson<{ code: string }>(again)).code, "BookingNotFound");
   });
 
   it("la liste filtre par onglet, statut et période", async () => {

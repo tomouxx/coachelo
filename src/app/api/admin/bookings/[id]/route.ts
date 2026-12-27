@@ -3,7 +3,7 @@ import { requireAdminApi } from "@/lib/auth/session";
 import { updateBooking } from "@/lib/booking/create";
 import { sendBookingConfirmed } from "@/lib/booking/notify";
 import { prisma } from "@/lib/db";
-import { NotFound } from "@/lib/http/errors";
+import { BookingNotFound } from "@/lib/http/errors";
 import { handle, json, parseJson } from "@/lib/http/handler";
 import { bookingPatch, toBookingViews } from "../view";
 
@@ -22,7 +22,7 @@ export const PATCH = handle(async (req, ctx) => {
 export const DELETE = handle(async (req, ctx) => {
   await requireAdminApi(req);
   const { id } = await ctx.params;
-  if (!(await prisma.booking.findUnique({ where: { id }, select: { id: true } }))) throw new NotFound();
+  if (!(await prisma.booking.findUnique({ where: { id }, select: { id: true } }))) throw new BookingNotFound();
   await prisma.booking.delete({ where: { id } });
   return json({ ok: true });
 });
