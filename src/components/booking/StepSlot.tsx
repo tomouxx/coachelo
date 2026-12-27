@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDay, type Day } from "@/lib/time/zurich";
+import { MSG } from "./messages";
 import type { Slot } from "./requests";
 
 // Étape Créneau (specs/04 §5) : un groupe de boutons radio, un par heure.
@@ -19,7 +20,7 @@ export function StepSlot({ day, slots, selected, onSelect }: StepSlotProps) {
         Créneaux disponibles le {formatDay(day, "short")}
       </legend>
       {slots.length === 0 ? (
-        <p className="type-small text-ink">Aucun créneau ce jour-là. Choisis une autre date.</p>
+        <p className="type-small text-ink">{MSG.noSlot}</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {slots.map((slot) => (

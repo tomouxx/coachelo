@@ -6,6 +6,7 @@ import type { FamilyView, PricingContext } from "@/lib/catalog/types";
 import type { Day } from "@/lib/time/zurich";
 import type { CalendarBounds } from "./calendar";
 import { Confirmation } from "./Confirmation";
+import { bookingSteps, failureEffect, initialStep, MSG, networkMessage, slotCount } from "./messages";
 import { fetchSlots, findChoice, postBooking, type ApiFailure, type Slot } from "./requests";
 import { StepDay } from "./StepDay";
 import { DETAILS_FORM_ID, EMPTY_PERSON, StepDetails, type Person } from "./StepDetails";
@@ -33,26 +34,12 @@ export interface BookingFlowProps {
   texts: BookingTexts;
 }
 
-const MSG = {
-  formulaGone: "Cette formule n'est plus disponible. Choisis-en une autre.",
-  noSlot: "Aucun créneau ce jour-là. Choisis une autre date.",
-  slotTaken: "Ce créneau vient d'être pris. Choisis-en un autre.",
-  slotGone: "Ce créneau n'est plus proposé. Choisis-en un autre.",
-  rateLimited: "Trop de demandes depuis cette connexion. Réessaie dans une heure.",
-  consent: "Coche cette case pour envoyer ta demande.",
-};
-
-function slotCount(n: number): string {
-  if (n === 0) return MSG.noSlot;
-  return n === 1 ? "1 créneau disponible ce jour-là." : `${n} créneaux disponibles ce jour-là.`;
-}
-
 export function BookingFlow(props: BookingFlowProps) {
   const { families, preselectedFormulaId, calendar, pricing, contactEmail, texts } = props;
   const preselected = findChoice(families, preselectedFormulaId);
 
   const [formulaId, setFormulaId] = useState<string | null>(preselected?.formula.id ?? null);
-  const [step, setStep] = useState<Step>(preselected ? (preselected.formula.bookingMode === "SLOT" ? "day" : "details") : "formula");
+  const [step, setStep] = useState<Step>(initialStep(preselected));
   const [notice, setNotice] = useState<string | null>(preselectedFormulaId && !preselected ? MSG.formulaGone : null);
   const [day, setDay] = useState<Day | null>(null);
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -77,11 +64,9 @@ export function BookingFlow(props: BookingFlowProps) {
 
   const choice = findChoice(families, formulaId);
   const mode = choice?.formula.bookingMode ?? null;
-  const steps: Step[] = mode === "REQUEST" ? ["formula", "details"] : ["formula", "day", "slot", "details"];
+  const steps = bookingSteps(mode);
   const complete = isSummaryComplete(choice, day, startMin);
-  const networkMessage = contactEmail
-    ? `L'envoi n'a pas abouti. Réessaie, ou écris à ${contactEmail}.`
-    : "L'envoi n'a pas abouti. Réessaie.";
+  const network = networkMessage(contactEmail);
 
   function goTo(next: Step) {
     moved.current = true;
@@ -126,7 +111,7 @@ export function BookingFlow(props: BookingFlowProps) {
       formulaGone();
     } else {
       setSlots(null);
-      setAnnouncement(networkMessage);
+      setAnnouncement(network);
     }
   }
 
@@ -141,21 +126,24 @@ export function BookingFlow(props: BookingFlowProps) {
   }
 
   function onFailure(error: ApiFailure) {
-    if (error.code === "SlotTaken" || error.code === "SlotUnavailable") {
-      setAlert(error.code === "SlotTaken" ? MSG.slotTaken : MSG.slotGone);
-      setStartMin(null);
-      goTo("slot");
-      if (day && formulaId) void loadSlots(day, formulaId);
-    } else if (error.code === "FormulaNotFound") {
-      formulaGone();
-    } else if (error.status === 429) {
-      setAlert(MSG.rateLimited);
-    } else if (error.status === 400 && error.fields && Object.keys(error.fields).length > 0) {
-      setErrors(error.fields);
-    } else if (error.status >= 400 && error.status < 500 && error.message) {
-      setAlert(error.message);
-    } else {
-      setAlert(networkMessage);
+    const effect = failureEffect(error, network);
+    switch (effect.kind) {
+      case "slot":
+        setAlert(effect.alert);
+        setStartMin(null);
+        goTo("slot");
+        if (day && formulaId) void loadSlots(day, formulaId);
+        break;
+      case "formulaGone":
+        formulaGone();
+        break;
+      case "fields":
+        setErrors(effect.fields);
+        setAlert(effect.alert);
+        break;
+      case "alert":
+        setAlert(effect.alert);
+        break;
     }
   }
 
