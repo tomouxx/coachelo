@@ -1,0 +1,66 @@
+import { strict as assert } from "node:assert";
+import { describe, it } from "node:test";
+import {
+  activeIndex,
+  clamp01,
+  effectiveSpeed,
+  enterProgress,
+  heroScale,
+  parallaxOffset,
+  pinProgress,
+  revealedCount,
+  round2,
+} from "@/components/motion/math";
+
+// Cas chiffrés de specs/06 §4.6, écart toléré 1e-9.
+
+const close = (actual: number, expected: number) =>
+  assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} au lieu de ${expected}`);
+
+describe("motion-math", () => {
+  it("parallaxOffset", () => {
+    close(parallaxOffset(400, 200, 800, 0.15), 15);
+    close(parallaxOffset(500, 200, 800, -0.12), -24);
+  });
+
+  it("pinProgress", () => {
+    close(pinProgress(0, 1600, 800), 0);
+    close(pinProgress(-400, 1600, 800), 0.5);
+    close(pinProgress(-2000, 1600, 800), 1);
+    close(pinProgress(0, 800, 800), 1);
+  });
+
+  it("enterProgress", () => {
+    close(enterProgress(720, 800), 0);
+    close(enterProgress(320, 800), 1);
+  });
+
+  it("heroScale", () => {
+    close(heroScale(0, 800), 1.15);
+    close(heroScale(320, 800), 1.075);
+    close(heroScale(2000, 800), 1);
+  });
+
+  it("activeIndex", () => {
+    assert.equal(activeIndex(0.999, 3), 2);
+    assert.equal(activeIndex(1, 3), 2);
+    assert.equal(activeIndex(0.34, 3), 1);
+  });
+
+  it("revealedCount", () => {
+    assert.equal(revealedCount(0.5, 18), 9);
+  });
+
+  it("effectiveSpeed", () => {
+    close(effectiveSpeed(0.12, 390), 0.06);
+    close(effectiveSpeed(0.12, 1024), 0.12);
+  });
+
+  it("clamp01 et round2", () => {
+    assert.equal(clamp01(-1), 0);
+    assert.equal(clamp01(2), 1);
+    assert.equal(clamp01(0.3), 0.3);
+    assert.equal(round2(1.23456), 1.23);
+    assert.equal(round2(-24.005), -24);
+  });
+});

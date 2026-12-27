@@ -1,3 +1,4 @@
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 
@@ -13,7 +14,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         Aller au contenu
       </a>
       <Header />
-      <main id="contenu">{children}</main>
+      <MotionRoot>
+        <main id="contenu">{children}</main>
+      </MotionRoot>
       <Footer />
     </>
   );
