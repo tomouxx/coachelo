@@ -1,0 +1,41 @@
+import type { ContactMessage } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "@/lib/db";
+
+// Messages du formulaire de contact (specs/05 §5.3).
+
+export const messagePatch = z.strictObject({ handled: z.boolean() });
+
+export interface MessageView {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  topic: string;
+  message: string;
+  handled: boolean;
+  createdAt: string;
+}
+
+export function toMessageView(m: ContactMessage): MessageView {
+  return {
+    id: m.id,
+    firstName: m.firstName,
+    lastName: m.lastName,
+    email: m.email,
+    phone: m.phone,
+    topic: m.topic,
+    message: m.message,
+    handled: m.handled,
+    createdAt: m.createdAt.toISOString(),
+  };
+}
+
+/** Non traités d'abord, puis du plus récent au plus ancien (`US-38`). */
+export async function listMessages(): Promise<MessageView[]> {
+  const rows = await prisma.contactMessage.findMany({
+    orderBy: [{ handled: "asc" }, { createdAt: "desc" }, { id: "desc" }],
+  });
+  return rows.map(toMessageView);
+}
