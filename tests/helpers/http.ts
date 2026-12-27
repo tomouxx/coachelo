@@ -24,6 +24,16 @@ export function jsonRequest(
   return new NextRequest(new URL(path, BASE), init);
 }
 
+/** Requête d'une visiteuse (specs/07 §8) : `jsonRequest` avec Origin = SITE_URL. */
+export function publicRequest(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): NextRequest {
+  return jsonRequest(method, path, body, { origin: BASE, ...headers });
+}
+
 /** Cookie de session d'un compte, sous la forme d'un en-tête Cookie. */
 export async function sessionCookie(user: User): Promise<string> {
   return `${SESSION_COOKIE}=${await signSession(user)}`;

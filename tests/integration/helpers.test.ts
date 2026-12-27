@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, it } from "node:test";
 import bcrypt from "bcryptjs";
 import { prisma, resetDb } from "../helpers/db";
-import { adminRequest, jsonRequest, readJson } from "../helpers/http";
+import { adminRequest, jsonRequest, publicRequest, readJson } from "../helpers/http";
 import { clearOutbox, readOutbox } from "../helpers/outbox";
 import { makeAdmin, makeCatalog, makeRule, TEST_PASSWORD } from "../helpers/seed";
 
@@ -45,6 +45,13 @@ describe("fixtures de test", () => {
     assert.equal(req.headers.get("origin"), "http://localhost:3000");
     assert.deepEqual(await req.json(), { a: 1 });
     assert.deepEqual(await readJson(new Response(JSON.stringify({ b: 2 }))), { b: 2 });
+  });
+
+  it("publicRequest pose l'origine du site, sans cookie", async () => {
+    const req = publicRequest("POST", "/api/contact", { a: 1 });
+    assert.equal(req.headers.get("origin"), process.env.SITE_URL);
+    assert.equal(req.headers.get("cookie"), null);
+    assert.equal(publicRequest("GET", "/x", undefined, { origin: "https://autre.ch" }).headers.get("origin"), "https://autre.ch");
   });
 
   it("adminRequest pose le cookie de session et l'origine du site", async () => {
