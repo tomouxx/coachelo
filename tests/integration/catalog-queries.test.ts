@@ -7,7 +7,8 @@ import {
   getPricingContext,
 } from "@/lib/catalog/queries";
 import { prisma, resetDb } from "../helpers/db";
-import { makeCatalog } from "../helpers/seed";
+import { currentPrice, entryPriceLabel } from "@/lib/catalog/pricing";
+import { makeCatalog, runSeedScript, SEED_ADMIN } from "../helpers/seed";
 
 /** Vrai si un objet de l'arbre porte la propriété `adminNote`. */
 function hasAdminNote(value: unknown): boolean {
@@ -196,5 +197,51 @@ describe("lecture du catalogue", () => {
     });
     const catalog = await getCatalog();
     assert.equal(catalog.pricing.launchUntil, "2027-04-30");
+  });
+});
+
+describe("lecture du catalogue chargé par le script", () => {
+  beforeEach(async () => {
+    await resetDb();
+    const run = runSeedScript(SEED_ADMIN);
+    assert.equal(run.code, 0, run.stderr);
+  });
+
+  it("la portée publique n'a ni salle-unite ni salle-pack-5, la portée admin les a", async () => {
+    const labels = (c: Awaited<ReturnType<typeof getCatalog>>) =>
+      c.families.flatMap((f) => f.offers).flatMap((o) => o.formulas.map((x) => x.label));
+    const pub = await getCatalog();
+    const salle = pub.families[0].offers[0];
+    assert.equal(salle.slug, "coaching-en-salle");
+    assert.deepEqual(salle.formulas.map((f) => f.label), ["Séance découverte", "Pack de 10 séances"]);
+    assert.equal(labels(pub).length, 31);
+    assert.equal(hasAdminNote(pub), false);
+
+    const admin = await getCatalog("admin");
+    assert.equal(labels(admin).length, 33);
+    const adminSalle = admin.families[0].offers[0].formulas.map((f) => f.label);
+    assert.deepEqual(adminSalle, ["Séance découverte", "Séance à l'unité", "Pack de 5 séances", "Pack de 10 séances"]);
+  });
+
+  it("prix d'appel de départ, puis après le 30 avril 2027", async () => {
+    const { families } = await getCatalog();
+    const during = { today: "2027-04-30", launchUntil: "2027-04-30" };
+    const after = { today: "2027-05-01", launchUntil: "2027-04-30" };
+    const nb = (s: string | null) => s?.replace(/[\u00A0\u202F]/g, " ") ?? null;
+    assert.deepEqual(families.map((f) => nb(entryPriceLabel(f, during))), [
+      "dès 28 CHF la séance",
+      "dès 120 CHF",
+      "dès 680 CHF",
+      null,
+    ]);
+    assert.deepEqual(families.map((f) => nb(entryPriceLabel(f, after))), [
+      "dès 30 CHF la séance",
+      "dès 150 CHF",
+      "dès 720 CHF",
+      null,
+    ]);
+    const transformation = families[2].offers[1];
+    assert.equal(transformation.tag, "Offre phare");
+    assert.equal(nb(currentPrice(transformation.featuredFormula!, during).text), "1 390 CHF");
   });
 });

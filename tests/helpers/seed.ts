@@ -1,4 +1,5 @@
 import type { AvailabilityRule, Formula, Offer, OfferFamily, User } from "@prisma/client";
+import { spawnSync } from "node:child_process";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 
@@ -71,3 +72,25 @@ export async function makeRule(
 ): Promise<AvailabilityRule> {
   return prisma.availabilityRule.create({ data: { weekday, startMin, endMin } });
 }
+
+export interface SeedRun {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/** Lance `prisma/seed.ts` dans un processus fils, sur la base de test. */
+export function runSeedScript(env: Record<string, string> = {}): SeedRun {
+  const result = spawnSync(process.execPath, ["--import", "tsx", "prisma/seed.ts"], {
+    cwd: process.cwd(),
+    env: { ...process.env, ...env },
+    encoding: "utf8",
+  });
+  return { code: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+export const SEED_ADMIN = {
+  SEED_ADMIN_EMAIL: "Elodie@Exemple.ch",
+  SEED_ADMIN_NAME: "Élodie",
+  SEED_ADMIN_PASSWORD: "motdepasse-long",
+};

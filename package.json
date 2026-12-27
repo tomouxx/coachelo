@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "db:dev": "node scripts/make-dev-schema.mjs && prisma generate --schema prisma/schema.dev.prisma && prisma db push --schema prisma/schema.dev.prisma",
+    "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint .",
     "test": "node scripts/run-tests.mjs",
