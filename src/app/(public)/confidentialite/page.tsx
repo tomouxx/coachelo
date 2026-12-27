@@ -1,5 +1,12 @@
-export const dynamic = "force-dynamic";
+import { LegalPage } from "@/components/site/LegalPage";
+import { getSettings } from "@/lib/settings/store";
 
-export default function Page() {
-  return <h1>Confidentialité</h1>;
+// Politique de confidentialité (specs/06 §6.6).
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Politique de confidentialité" };
+
+export default async function Page() {
+  const settings = await getSettings();
+  return <LegalPage title="Politique de confidentialité" raw={settings["legal.privacy"]} />;
 }
