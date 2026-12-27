@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import type { Settings } from "@/lib/settings/types";
 import { SiteImage } from "../SiteImage";
-import { AccentTitle } from "./parts";
+import { AccentTitle } from "../AccentTitle";
 
 // Scène 10, appel final (specs/06 §5) : photo plein cadre en parallaxe,
 // titre au jeton display (en <h2>, le seul <h1> étant celui de l'ouverture).

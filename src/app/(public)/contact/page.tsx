@@ -2,6 +2,7 @@ import Link from "next/link";
 import { contactLinks } from "@/components/site/contact-links";
 import { ContactForm, ContactMap } from "@/components/site/ContactForm";
 import { initialTopic, mapEmbedUrl } from "@/components/site/page-links";
+import { AccentTitle } from "@/components/site/AccentTitle";
 import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
@@ -27,7 +28,7 @@ export default async function Page({
     <>
       <section className="container-site pb-12 pt-16 lg:pb-16 lg:pt-24">
         <h1 className="type-display accent-on-light">
-          {settings["contactPage.title"]} <em>{settings["contactPage.titleAccent"]}</em>
+          <AccentTitle title={settings["contactPage.title"] ?? ""} accent={settings["contactPage.titleAccent"] ?? ""} />
         </h1>
         {settings["contactPage.intro"] && (
           <p className="type-body-lg text-long mt-6 text-taupe">{settings["contactPage.intro"]}</p>

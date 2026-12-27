@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { AboutGallery } from "@/components/site/about/AboutGallery";
 import { AboutTimeline } from "@/components/site/about/AboutTimeline";
+import { AccentTitle } from "@/components/site/AccentTitle";
 import { discoveryHref } from "@/lib/catalog/bookable";
 import { SiteImage } from "@/components/site/SiteImage";
 import { getCatalog } from "@/lib/catalog/queries";
@@ -31,7 +32,7 @@ export default async function Page() {
             <p className="type-label text-terracotta-deep">{settings["about.hero.eyebrow"]}</p>
           )}
           <h1 className="type-display accent-on-light mt-4">
-            {settings["about.hero.title"]} <em>{settings["about.hero.titleAccent"]}</em>
+            <AccentTitle title={settings["about.hero.title"] ?? ""} accent={settings["about.hero.titleAccent"] ?? ""} />
           </h1>
         </div>
         <div className="overflow-hidden rounded-card shadow-card">

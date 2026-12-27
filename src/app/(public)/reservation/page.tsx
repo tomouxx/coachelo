@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookingAside } from "@/components/booking/BookingAside";
 import { BookingFlow } from "@/components/booking/BookingFlow";
+import { AccentTitle } from "@/components/site/AccentTitle";
 import { getClosedDays, HORIZON_DAYS } from "@/lib/booking/slots";
 import { bookableFamilies, findDiscoveryFormula } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
@@ -19,7 +20,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   const families = bookableFamilies(catalog.families);
   const raw = Array.isArray(params.formule) ? params.formule[0] : params.formule;
   const preselected = raw?.trim() ? raw.trim() : null;
-  const accent = settings["booking.titleAccent"];
 
   return (
     <>
@@ -27,13 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
         <div className="container-site py-20 text-center lg:py-28">
           <p className="type-label text-rose-light">Réservation</p>
           <h1 className="type-display accent-on-dark mt-4">
-            {settings["booking.title"]}
-            {accent && (
-              <>
-                {" "}
-                <em>{accent}</em>
-              </>
-            )}
+            <AccentTitle title={settings["booking.title"] ?? ""} accent={settings["booking.titleAccent"] ?? ""} />
           </h1>
           {settings["booking.subtitle"] && (
             <p className="type-body-lg mx-auto mt-6 max-w-2xl text-ivory/80">{settings["booking.subtitle"]}</p>

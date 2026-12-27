@@ -3,7 +3,8 @@ import { Parallax } from "@/components/motion/Parallax";
 import { PinnedScene } from "@/components/motion/PinnedScene";
 import type { Settings } from "@/lib/settings/types";
 import { SiteImage } from "../SiteImage";
-import { AccentTitle, Eyebrow, PIN_FIT } from "./parts";
+import { AccentTitle } from "../AccentTitle";
+import { Eyebrow, PIN_FIT } from "./parts";
 
 // Scène 1, ouverture (specs/06 §5) : photo plein cadre zoomée au défilement,
 // texte en léger contre-mouvement. Seul <h1> de la page. Le second bouton
