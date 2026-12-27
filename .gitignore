@@ -12,3 +12,4 @@ out
 /prisma/*.db-journal
 .vercel
 credentials.txt
+next-env.d.ts

@@ -1,19 +1,26 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db";
+import { BLOG_ENABLED } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { formatDateFR } from "@/lib/utils";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const post = await prisma.blogPost.findUnique({ where: { slug: params.slug } }).catch(() => null);
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  if (!BLOG_ENABLED) return {};
+  const { slug } = await params;
+  const post = await prisma.blogPost.findUnique({ where: { slug } });
   if (!post) return { title: "Article introuvable" };
   return { title: post.title, description: post.excerpt };
 }
 
-export default async function BlogArticle({ params }: { params: { slug: string } }) {
-  const post = await prisma.blogPost.findUnique({ where: { slug: params.slug } }).catch(() => null);
+export default async function BlogArticle({ params }: Props) {
+  if (!BLOG_ENABLED) notFound();
+  const { slug } = await params;
+  const post = await prisma.blogPost.findUnique({ where: { slug } });
   if (!post || !post.published) return notFound();
 
   return (
@@ -36,6 +43,8 @@ export default async function BlogArticle({ params }: { params: { slug: string }
         </div>
       )}
 
+      {/* Seule exception à l'interdiction du HTML brut (specs/07 §6) : contenu saisi
+          par un compte du back-office. À convertir en texte riche avant de réactiver le blog. */}
       <div
         className="prose-editorial mt-12"
         dangerouslySetInnerHTML={{ __html: post.content }}

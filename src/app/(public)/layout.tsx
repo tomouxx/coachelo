@@ -1,14 +1,10 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CookieBanner from "@/components/CookieBanner";
-
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <CookieBanner />
+      <a href="#contenu" className="sr-only focus:not-sr-only">
+        Aller au contenu
+      </a>
+      <main id="contenu">{children}</main>
     </>
   );
 }

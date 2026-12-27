@@ -43,7 +43,8 @@ describe("fixtures de test", () => {
     assert.equal(req.nextUrl.pathname, "/api/x");
     assert.equal(req.headers.get("content-type"), "application/json");
     assert.equal(req.headers.get("origin"), "http://localhost:3000");
-    assert.deepEqual(await readJson(req), { a: 1 });
+    assert.deepEqual(await req.json(), { a: 1 });
+    assert.deepEqual(await readJson(new Response(JSON.stringify({ b: 2 }))), { b: 2 });
   });
 
   it("adminRequest signale que la session n'existe pas encore", async () => {
