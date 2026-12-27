@@ -86,6 +86,12 @@ describe("rendu public sans mots retirés", () => {
     assert.ok((rendered.get("accueil") ?? "").includes("Coach sportive"));
   });
 
+  it("le bouton d'appel découverte de l'accueil mène à la réservation présélectionnée", () => {
+    const html = rendered.get("accueil") ?? "";
+    const href = html.match(/<a[^>]*href="([^"]*)"[^>]*>Appel découverte offert/)?.[1];
+    assert.match(href ?? "", /^\/reservation\?formule=/);
+  });
+
   it("la formule masquée est absente du catalogue public", async () => {
     const catalog = await getCatalog();
     const labels = catalog.families.flatMap((f) =>

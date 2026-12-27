@@ -9,6 +9,7 @@ import { NutritionScene } from "@/components/site/home/NutritionScene";
 import { PlacesScene } from "@/components/site/home/PlacesScene";
 import { StepsScene } from "@/components/site/home/StepsScene";
 import { TestimonialsScene } from "@/components/site/home/TestimonialsScene";
+import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings/store";
@@ -33,7 +34,7 @@ export default async function Page() {
 
   return (
     <>
-      <HeroScene s={s} />
+      <HeroScene s={s} discoveryHref={discoveryHref(catalog.families)} />
       <ManifestoScene text={s["home.manifesto"] ?? ""} />
       <PlacesScene s={s} />
       <FamiliesScene s={s} families={familyCards(catalog)} />

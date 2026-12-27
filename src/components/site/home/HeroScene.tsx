@@ -6,11 +6,12 @@ import { SiteImage } from "../SiteImage";
 import { AccentTitle, Eyebrow, PIN_FIT } from "./parts";
 
 // Scène 1, ouverture (specs/06 §5) : photo plein cadre zoomée au défilement,
-// texte en léger contre-mouvement. Seul <h1> de la page.
+// texte en léger contre-mouvement. Seul <h1> de la page. Le second bouton
+// mène à la réservation de l'appel découverte (specs/06 §1, règle 4).
 
 const HERO_ZOOM = { from: 1.15, to: 1, overVh: 0.8 };
 
-export function HeroScene({ s }: { s: Settings }) {
+export function HeroScene({ s, discoveryHref }: { s: Settings; discoveryHref: string }) {
   return (
     <PinnedScene heightVh={200} id="accueil" className={`bg-ink text-ivory ${PIN_FIT}`}>
       <div className="relative flex min-h-screen items-center overflow-hidden">
@@ -39,7 +40,7 @@ export function HeroScene({ s }: { s: Settings }) {
             <Link href="/reservation" className="btn-primary">
               {s["home.hero.ctaPrimary"]}
             </Link>
-            <Link href="/contact" className="btn-secondary-dark">
+            <Link href={discoveryHref} className="btn-secondary-dark">
               {s["home.hero.ctaSecondary"]}
             </Link>
           </div>
