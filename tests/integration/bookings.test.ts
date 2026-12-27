@@ -135,6 +135,14 @@ describe("routes publiques de réservation", () => {
     assert.equal(client?.subject, "Ta demande est bien reçue");
   });
 
+  it("e-mail saisi avec une espace finale et des majuscules : 201, adresse normalisée", async () => {
+    const { request } = await makeCatalog();
+    const res = await post({ kind: "REQUEST", formulaId: request.id, ...person, email: " Lea@Exemple.CH " });
+    assert.equal(res.status, 201);
+    const booking = await prisma.booking.findUniqueOrThrow({ where: { id: (await readJson<BookingResponse>(res)).id } });
+    assert.equal(booking.email, "lea@exemple.ch");
+  });
+
   it("clé inconnue (endsAt) : 400", async () => {
     const { slot } = await makeCatalog();
     const res = await post({

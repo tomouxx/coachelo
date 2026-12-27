@@ -16,7 +16,7 @@ export interface AvailabilityResponse {
 const person = {
   firstName: z.string().trim().min(2).max(80),
   lastName: z.string().trim().min(2).max(80),
-  email: z.email().max(190),
+  email: z.string().trim().toLowerCase().email().max(190),
   phone: z.string().trim().min(6).max(30),
   goal: z.string().trim().max(500).optional(),
   message: z.string().trim().max(2000).optional(),
