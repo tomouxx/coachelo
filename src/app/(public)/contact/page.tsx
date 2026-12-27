@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { contactLinks } from "@/components/site/contact-links";
 import { ContactForm, ContactMap } from "@/components/site/ContactForm";
+import { ContactLinkText } from "@/components/site/ContactLinkText";
 import { initialTopic, mapEmbedUrl } from "@/components/site/page-links";
 import { AccentTitle } from "@/components/site/AccentTitle";
 import { discoveryHref } from "@/lib/catalog/bookable";
@@ -73,17 +74,7 @@ export default async function Page({
               <ul className="mt-6 space-y-3">
                 {contacts.map((c) => (
                   <li key={c.kind} className="type-body">
-                    {c.href ? (
-                      <a
-                        href={c.href}
-                        className="text-terracotta-deep underline-offset-2 hover:underline"
-                        {...(c.kind === "instagram" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      >
-                        {c.label}
-                      </a>
-                    ) : (
-                      c.label
-                    )}
+                    <ContactLinkText link={c} linkClassName="text-terracotta-deep underline-offset-2 hover:underline" />
                   </li>
                 ))}
               </ul>

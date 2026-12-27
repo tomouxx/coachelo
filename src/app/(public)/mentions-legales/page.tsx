@@ -1,4 +1,5 @@
 import { contactLinks } from "@/components/site/contact-links";
+import { ContactLinkText } from "@/components/site/ContactLinkText";
 import { LegalPage } from "@/components/site/LegalPage";
 import { getSettings } from "@/lib/settings/store";
 
@@ -21,13 +22,7 @@ export default async function Page() {
           <ul className="mt-4 space-y-2">
             {contacts.map((c) => (
               <li key={c.kind}>
-                {c.href ? (
-                  <a href={c.href} className="text-terracotta-deep underline-offset-2 hover:underline">
-                    {c.label}
-                  </a>
-                ) : (
-                  c.label
-                )}
+                <ContactLinkText link={c} linkClassName="text-terracotta-deep underline-offset-2 hover:underline" />
               </li>
             ))}
           </ul>

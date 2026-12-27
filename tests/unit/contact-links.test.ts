@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { contactLinks } from "@/components/site/contact-links";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { contactLinks, type ContactLink } from "@/components/site/contact-links";
+import { ContactLinkText } from "@/components/site/ContactLinkText";
 
 const settings = (over: Record<string, string> = {}) => ({
   "contact.address": "",
@@ -48,5 +51,22 @@ describe("contactLinks", () => {
     assert.deepEqual(links.map((l) => l.kind), ["address", "email", "hours"]);
     assert.equal(links[0].href, undefined);
     assert.equal(links[2].href, undefined);
+  });
+});
+
+describe("ContactLinkText", () => {
+  const render = (link: ContactLink) =>
+    renderToStaticMarkup(createElement(ContactLinkText, { link, linkClassName: "l", textClassName: "t" }));
+
+  it("Instagram s'ouvre dans un nouvel onglet, l'e-mail non", () => {
+    assert.equal(
+      render({ kind: "instagram", label: "@elo", href: "https://instagram.com/elo" }),
+      '<a href="https://instagram.com/elo" class="l" target="_blank" rel="noopener noreferrer">@elo</a>',
+    );
+    assert.equal(render({ kind: "email", label: "a@b.ch", href: "mailto:a@b.ch" }), '<a href="mailto:a@b.ch" class="l">a@b.ch</a>');
+  });
+
+  it("une coordonnée sans lien rend son texte", () => {
+    assert.equal(render({ kind: "hours", label: "Lundi" }), '<span class="t">Lundi</span>');
   });
 });

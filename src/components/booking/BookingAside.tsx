@@ -1,6 +1,7 @@
 import { AtSign, Clock, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { contactLinks, type ContactLink } from "@/components/site/contact-links";
+import { ContactLinkText } from "@/components/site/ContactLinkText";
 import type { Settings } from "@/lib/settings/types";
 
 // Sous le parcours (specs/06 §6.5) : carte de l'appel découverte et coordonnées.
@@ -49,17 +50,11 @@ export function BookingAside({ settings, discoveryFormulaId }: BookingAsideProps
             return (
               <li key={c.kind} className="type-body flex items-start gap-3">
                 <Icon aria-hidden="true" size={20} className="mt-1 shrink-0 text-rose-light" />
-                {c.href ? (
-                  <a
-                    href={c.href}
-                    className="text-ivory transition-colors hover:text-rose-light"
-                    {...(c.kind === "instagram" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  >
-                    {c.label}
-                  </a>
-                ) : (
-                  <span className="whitespace-pre-line">{c.label}</span>
-                )}
+                <ContactLinkText
+                  link={c}
+                  linkClassName="text-ivory transition-colors hover:text-rose-light"
+                  textClassName="whitespace-pre-line"
+                />
               </li>
             );
           })}

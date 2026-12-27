@@ -2,6 +2,7 @@ import Link from "next/link";
 import { flag, getSettings } from "@/lib/settings/store";
 import { todayInZurich } from "@/lib/time/zurich";
 import { contactLinks } from "./contact-links";
+import { ContactLinkText } from "./ContactLinkText";
 import { CookieNotice } from "./CookieNotice";
 import { buildNav } from "./nav";
 import { NewsletterForm } from "./NewsletterForm";
@@ -51,17 +52,7 @@ export async function Footer() {
             <ul className="space-y-2">
               {contacts.map((c) => (
                 <li key={c.kind} className="type-small">
-                  {c.href ? (
-                    <a
-                      href={c.href}
-                      className={linkClass}
-                      {...(c.kind === "instagram" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    >
-                      {c.label}
-                    </a>
-                  ) : (
-                    <span className="text-ivory/80">{c.label}</span>
-                  )}
+                  <ContactLinkText link={c} linkClassName={linkClass} textClassName="text-ivory/80" />
                 </li>
               ))}
             </ul>
