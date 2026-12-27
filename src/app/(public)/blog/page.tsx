@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { isBlogEnabled } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
-import { formatDateFR } from "@/lib/utils";
+import { formatDay, utcToZurich } from "@/lib/time/zurich";
 
 export const metadata = { title: "Blog · Conseils sport & nutrition" };
 export const dynamic = "force-dynamic";
@@ -24,11 +24,11 @@ export default async function BlogPage() {
 
       <section className="container-editorial pb-24">
         {posts.length === 0 ? (
-          <p className="text-center text-brand-taupe py-20">{emptyText}</p>
+          <p className="text-center text-taupe py-20">{emptyText}</p>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => (
-              <Link key={p.id} href={`/blog/${p.slug}`} className="group block bg-white rounded-xl2 overflow-hidden shadow-card">
+              <Link key={p.id} href={`/blog/${p.slug}`} className="group block bg-white rounded-card overflow-hidden shadow-card">
                 {p.coverUrl && (
                   <div className="relative aspect-video">
                     <Image src={p.coverUrl} alt={p.title} fill className="object-cover" />
@@ -36,10 +36,10 @@ export default async function BlogPage() {
                 )}
                 <div className="p-6">
                   {p.category && <p className="eyebrow">{p.category}</p>}
-                  <h3 className="mt-2 font-serif text-xl font-semibold group-hover:text-brand-terracotta transition">{p.title}</h3>
-                  <p className="mt-2 text-sm text-brand-taupe line-clamp-3">{p.excerpt}</p>
+                  <h3 className="mt-2 font-display text-xl font-semibold group-hover:text-terracotta-deep transition">{p.title}</h3>
+                  <p className="mt-2 text-sm text-taupe line-clamp-3">{p.excerpt}</p>
                   {p.publishedAt && (
-                    <p className="mt-4 text-xs text-brand-taupe">{formatDateFR(p.publishedAt)} · {p.readingMin} min</p>
+                    <p className="mt-4 text-xs text-taupe">{formatDay(utcToZurich(p.publishedAt).day, "long")} · {p.readingMin} min</p>
                   )}
                 </div>
               </Link>
