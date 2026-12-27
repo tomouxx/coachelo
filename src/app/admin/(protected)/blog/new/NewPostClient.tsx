@@ -41,21 +41,21 @@ export default function NewPostClient() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="font-serif text-3xl text-brand-dark mb-6">Nouvel article</h1>
+      <h1 className="font-display text-3xl text-ink mb-6">Nouvel article</h1>
       <div className="space-y-4">
         <input
           type="text"
           placeholder="Titre"
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          className="w-full px-4 py-3 text-xl border border-brand-divider rounded-lg"
+          className="w-full px-4 py-3 text-xl border border-line rounded-lg"
         />
         <textarea
           placeholder="Résumé (affiché sur la liste des articles)"
           value={form.excerpt}
           onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
           rows={2}
-          className="w-full px-4 py-2 border border-brand-divider rounded-lg text-sm"
+          className="w-full px-4 py-2 border border-line rounded-lg text-sm"
         />
         <div className="grid md:grid-cols-3 gap-3">
           <input
@@ -63,14 +63,14 @@ export default function NewPostClient() {
             placeholder="URL image de couverture"
             value={form.coverUrl}
             onChange={(e) => setForm({ ...form, coverUrl: e.target.value })}
-            className="md:col-span-2 px-4 py-2 border border-brand-divider rounded-lg text-sm"
+            className="md:col-span-2 px-4 py-2 border border-line rounded-lg text-sm"
           />
           <input
             type="text"
             placeholder="Catégorie (ex: Nutrition)"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="px-4 py-2 border border-brand-divider rounded-lg text-sm"
+            className="px-4 py-2 border border-line rounded-lg text-sm"
           />
         </div>
 
@@ -80,14 +80,14 @@ export default function NewPostClient() {
           <button
             disabled={loading || !form.title}
             onClick={() => save(false)}
-            className="px-5 py-2.5 bg-white border border-brand-divider rounded-lg text-sm flex items-center gap-2"
+            className="px-5 py-2.5 bg-white border border-line rounded-lg text-sm flex items-center gap-2"
           >
             <Save className="w-4 h-4" /> Enregistrer en brouillon
           </button>
           <button
             disabled={loading || !form.title}
             onClick={() => save(true)}
-            className="px-5 py-2.5 bg-brand-rose text-white rounded-lg hover:bg-brand-terracotta text-sm"
+            className="px-5 py-2.5 bg-terracotta-deep text-ivory rounded-lg hover:bg-ink text-sm"
           >
             Publier
           </button>

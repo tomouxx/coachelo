@@ -16,12 +16,12 @@ export default async function BlogAdminPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-brand-dark mb-1">Blog</h1>
-          <p className="text-brand-taupe">Rédige et publie tes articles.</p>
+          <h1 className="font-display text-3xl text-ink mb-1">Blog</h1>
+          <p className="text-taupe">Rédige et publie tes articles.</p>
         </div>
         <Link
           href="/admin/blog/new"
-          className="px-5 py-2.5 bg-brand-rose text-white rounded-lg hover:bg-brand-terracotta flex items-center gap-2 text-sm"
+          className="px-5 py-2.5 bg-terracotta-deep text-ivory rounded-lg hover:bg-ink flex items-center gap-2 text-sm"
         >
           <Plus className="w-4 h-4" /> Nouvel article
         </Link>
@@ -29,7 +29,7 @@ export default async function BlogAdminPage() {
 
       <div className="bg-white rounded-xl shadow-soft overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-brand-nude/30 text-left">
+          <thead className="bg-nude/30 text-left">
             <tr>
               <th className="p-4">Titre</th>
               <th>Catégorie</th>
@@ -40,10 +40,10 @@ export default async function BlogAdminPage() {
           </thead>
           <tbody>
             {posts.map((p) => (
-              <tr key={p.id} className="border-t border-brand-divider/50">
+              <tr key={p.id} className="border-t border-line/50">
                 <td className="p-4">
                   <div className="font-medium">{p.title}</div>
-                  <div className="text-xs text-brand-taupe">/blog/{p.slug}</div>
+                  <div className="text-xs text-taupe">/blog/{p.slug}</div>
                 </td>
                 <td>{p.category || "—"}</td>
                 <td>
@@ -65,7 +65,7 @@ export default async function BlogAdminPage() {
                 <td className="text-right pr-4">
                   <Link
                     href={`/admin/blog/${p.id}`}
-                    className="text-brand-rose text-sm hover:underline"
+                    className="text-terracotta-deep text-sm hover:underline"
                   >
                     Modifier
                   </Link>
@@ -74,7 +74,7 @@ export default async function BlogAdminPage() {
             ))}
             {posts.length === 0 && (
               <tr>
-                <td colSpan={5} className="p-10 text-center text-brand-taupe">
+                <td colSpan={5} className="p-10 text-center text-taupe">
                   Aucun article pour le moment.
                 </td>
               </tr>
