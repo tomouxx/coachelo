@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // `next dev` n'écrit pas de AGENTS.md à la racine (fichier non suivi).
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     unoptimized: true,
   },

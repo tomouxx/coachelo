@@ -43,7 +43,7 @@ Ne lancez pas `npm run build` sur le poste local. Ce script génère le client P
 | `npm run build` | build de production (client MySQL), sur le serveur uniquement |
 | `npm run start` | serveur de production |
 
-Pour la fumée HTTP en local : base initialisée, `npx next dev -p 3100` dans un terminal, puis `npm run smoke` dans un autre. Chaque contrôle affiche une ligne `ok`. Le script s'arrête en code 1 au premier `ÉCHEC`.
+Pour la fumée HTTP en local : base initialisée, `npx next dev -p 3100` dans un terminal, puis `npm run smoke` dans un autre. Chaque contrôle affiche une ligne `ok`. Le script s'arrête en code 1 au premier `ÉCHEC`. `next.config.mjs` coupe l'écriture d'un `AGENTS.md` par `next dev` (`agentRules`, `experimental.agentUpgrade`), et `.gitignore` l'exclut au cas où.
 
 ## Variables d'environnement
 

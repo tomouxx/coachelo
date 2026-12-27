@@ -13,3 +13,4 @@ out
 .vercel
 credentials.txt
 next-env.d.ts
+/AGENTS.md
