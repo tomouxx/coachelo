@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { BLOG_ENABLED } from "@/lib/blog";
+import { isBlogEnabled } from "@/lib/blog";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function BlogAdminPage() {
-  if (!BLOG_ENABLED) notFound();
+  if (!(await isBlogEnabled())) notFound();
   const posts = await prisma.blogPost.findMany({
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }]
   });

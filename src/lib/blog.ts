@@ -1,3 +1,6 @@
-// Provisoire : interrupteur du blog figé à faux en attendant le registre des
-// réglages (T1.4). L'unité U1b le remplace par flag(settings, "feature.blog").
-export const BLOG_ENABLED: boolean = false;
+import { flag, getSettings } from "@/lib/settings/store";
+
+/** Interrupteur du blog masqué (specs/07 §6), lu dans le réglage `feature.blog`. */
+export async function isBlogEnabled(): Promise<boolean> {
+  return flag(await getSettings(), "feature.blog");
+}

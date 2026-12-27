@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { BLOG_ENABLED } from "@/lib/blog";
+import { isBlogEnabled } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  if (!BLOG_ENABLED) return {};
+  if (!(await isBlogEnabled())) return {};
   const { slug } = await params;
   const post = await prisma.blogPost.findUnique({ where: { slug } });
   if (!post) return { title: "Article introuvable" };
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function BlogArticle({ params }: Props) {
-  if (!BLOG_ENABLED) notFound();
+  if (!(await isBlogEnabled())) notFound();
   const { slug } = await params;
   const post = await prisma.blogPost.findUnique({ where: { slug } });
   if (!post || !post.published) return notFound();

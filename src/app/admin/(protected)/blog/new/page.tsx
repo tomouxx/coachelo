@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { BLOG_ENABLED } from "@/lib/blog";
+import { isBlogEnabled } from "@/lib/blog";
 import NewPostClient from "./NewPostClient";
 
-export default function NewPostPage() {
-  if (!BLOG_ENABLED) notFound();
+export default async function NewPostPage() {
+  if (!(await isBlogEnabled())) notFound();
   return <NewPostClient />;
 }
