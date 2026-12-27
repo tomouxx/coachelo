@@ -1,19 +1,20 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it, mock } from "node:test";
 import { GET } from "@/app/media/[id]/route";
 import { ApiError, MediaInUse, MediaTooLarge } from "@/lib/http/errors";
 import { deleteMedia, findMediaUsage, MAX_UPLOAD_BYTES, mediaUrl, saveUpload } from "@/lib/media/store";
 import { setSettings } from "@/lib/settings/store";
 import { prisma, resetDb } from "../helpers/db";
+import { jsonRequest, readJson } from "../helpers/http";
 import { makePng } from "../helpers/images";
 
 const BY = "admin@test.ch";
 const uploads = () => path.resolve(process.env.UPLOAD_DIR!);
 
 function get(id: string): Promise<Response> {
-  return GET(new Request(`http://localhost/media/${id}`), { params: Promise.resolve({ id }) });
+  return GET(jsonRequest("GET", `/media/${id}`), { params: Promise.resolve({ id }) });
 }
 
 describe("stockage des médias", () => {
@@ -53,6 +54,18 @@ describe("stockage des médias", () => {
       data: { id: "c".repeat(24), storedName: "../etc/passwd", mime: "image/png", size: 1, width: 1, height: 1, createdBy: BY },
     });
     assert.equal((await get("c".repeat(24))).status, 404);
+  });
+
+  it("rend une erreur inattendue en 500 journalisé, par handle()", async () => {
+    const error = mock.method(console, "error", () => {});
+    try {
+      const res = await GET(jsonRequest("GET", "/media/x"), { params: Promise.reject(new Error("panne")) });
+      assert.equal(res.status, 500);
+      assert.equal((await readJson(res)).code, "Internal");
+      assert.deepEqual(error.mock.calls[0].arguments, ["[api]", "GET", "/media/x", "Error"]);
+    } finally {
+      error.mock.restore();
+    }
   });
 
   it("refuse un fichier de plus de 4 Mo", async () => {

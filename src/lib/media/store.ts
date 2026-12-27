@@ -24,9 +24,17 @@ export interface SavedMedia {
   alt: string;
 }
 
-/** Dossier des fichiers, relu à chaque appel pour suivre `UPLOAD_DIR`. */
+/**
+ * Dossier des fichiers, lu dans `getEnv()` seul. Le commentaire `turbopackIgnore`
+ * évite que Turbopack trace tout le projet pour ce chemin dynamique.
+ */
 function uploadDir(): string {
-  return path.resolve(process.env.UPLOAD_DIR || getEnv().UPLOAD_DIR);
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), getEnv().UPLOAD_DIR);
+}
+
+/** Chemin d'un fichier stocké, même exclusion du traçage. */
+function storedPath(storedName: string): string {
+  return path.join(/* turbopackIgnore: true */ uploadDir(), storedName);
 }
 
 export function mediaUrl(id: string | null | undefined): string | null {
@@ -42,9 +50,8 @@ export async function saveUpload(input: { bytes: Uint8Array; alt?: string; by: s
 
   const id = randomBytes(12).toString("hex");
   const storedName = `${id}.${sniffed.ext}`;
-  const dir = uploadDir();
-  const target = path.join(dir, storedName);
-  await mkdir(dir, { recursive: true });
+  const target = storedPath(storedName);
+  await mkdir(uploadDir(), { recursive: true });
   await writeFile(`${target}.tmp`, bytes);
   await rename(`${target}.tmp`, target);
 
@@ -75,7 +82,7 @@ export async function readMedia(id: string): Promise<{ bytes: Uint8Array<ArrayBu
   const media = await prisma.mediaFile.findUnique({ where: { id } });
   if (!media || !STORED_NAME_RE.test(media.storedName)) return null;
   try {
-    const bytes = await readFile(path.join(uploadDir(), media.storedName));
+    const bytes = await readFile(storedPath(media.storedName));
     return { bytes: new Uint8Array(bytes), mime: media.mime };
   } catch {
     return null;
@@ -107,6 +114,6 @@ export async function deleteMedia(id: string): Promise<void> {
   if (usage.length > 0) throw new MediaInUse(usage);
   const media = await prisma.mediaFile.delete({ where: { id } });
   if (STORED_NAME_RE.test(media.storedName)) {
-    await rm(path.join(uploadDir(), media.storedName), { force: true });
+    await rm(storedPath(media.storedName), { force: true });
   }
 }
