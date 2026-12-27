@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import type { BookingView } from "@/app/api/admin/bookings/view";
 import { apiFetch, errorMessage } from "@/components/admin/api";
-import ScreenHeader from "@/components/admin/settings/ScreenHeader";
-import Tabs, { tabIds } from "@/components/admin/settings/Tabs";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
+import Tabs, { tabIds } from "@/components/admin/ui/Tabs";
 import StatusRegion, { type Status } from "@/components/admin/ui/StatusRegion";
 import type { BookingKind, BookingStatus } from "@/lib/catalog/types";
 import BookingDetail from "./BookingDetail";

@@ -3,11 +3,11 @@
 import { useState } from "react";
 import type { MediaView } from "@/app/api/admin/media/view";
 import SaveBar from "@/components/admin/ui/SaveBar";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import StatusRegion from "@/components/admin/ui/StatusRegion";
+import Tabs, { syncTabInUrl, tabIds, tabSlug, type Tab } from "@/components/admin/ui/Tabs";
 import type { SettingDef, Settings } from "@/lib/settings/registry";
-import ScreenHeader from "./ScreenHeader";
 import SettingInput from "./SettingInput";
-import Tabs, { syncTabInUrl, tabIds, tabSlug, type Tab } from "./Tabs";
 import { useSettingsForm } from "./useSettingsForm";
 
 // Écran Contenu du site : un onglet par groupe du registre (specs/05 §6).

@@ -2,13 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import type { MediaView } from "@/app/api/admin/media/view";
-import SaveBar from "@/components/admin/ui/SaveBar";
-import StatusRegion from "@/components/admin/ui/StatusRegion";
 import MediaThumb from "@/components/admin/ui/MediaThumb";
+import SaveBar from "@/components/admin/ui/SaveBar";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
+import StatusRegion from "@/components/admin/ui/StatusRegion";
 import { HeaderView } from "@/components/site/HeaderView";
 import { buildNav } from "@/components/site/nav";
 import type { SettingDef, Settings } from "@/lib/settings/registry";
-import ScreenHeader from "./ScreenHeader";
 import SettingInput from "./SettingInput";
 import { useSettingsForm } from "./useSettingsForm";
 

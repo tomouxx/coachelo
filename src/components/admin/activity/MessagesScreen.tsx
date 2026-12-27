@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { MessageView } from "@/app/api/admin/messages/view";
 import { apiFetch, errorMessage } from "@/components/admin/api";
-import ScreenHeader from "@/components/admin/settings/ScreenHeader";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
 import { formatInstant } from "./format";

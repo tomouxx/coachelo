@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { ExceptionView } from "@/app/api/admin/availability-exceptions/schema";
 import type { RuleView } from "@/app/api/admin/availability-rules/schema";
 import { apiFetch, errorMessage } from "@/components/admin/api";
-import ScreenHeader from "@/components/admin/settings/ScreenHeader";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
 import Switch from "@/components/admin/ui/Switch";

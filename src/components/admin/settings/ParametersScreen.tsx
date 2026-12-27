@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import SaveBar from "@/components/admin/ui/SaveBar";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import StatusRegion from "@/components/admin/ui/StatusRegion";
+import Tabs, { syncTabInUrl, tabIds, type Tab } from "@/components/admin/ui/Tabs";
 import type { SettingDef, Settings } from "@/lib/settings/registry";
 import AccountsPanel, { type AccountView } from "./AccountsPanel";
 import PasswordForm from "./PasswordForm";
-import ScreenHeader from "./ScreenHeader";
 import SettingInput from "./SettingInput";
-import Tabs, { syncTabInUrl, tabIds, type Tab } from "./Tabs";
 import { useSettingsForm } from "./useSettingsForm";
 
 // Écran Paramètres : Rubriques, Mon compte, Comptes (specs/05 §2 et §6).

@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { TestimonialView } from "@/app/api/admin/testimonials/view";
 import { apiFetch, errorMessage } from "@/components/admin/api";
-import ScreenHeader from "@/components/admin/settings/ScreenHeader";
+import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import MoveButtons from "@/components/admin/ui/MoveButtons";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
