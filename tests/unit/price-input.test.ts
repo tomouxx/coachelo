@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
+import { PRICE_ERROR, parsePriceField } from "@/components/admin/ui/price-field";
 import { parsePriceInput } from "@/lib/catalog/pricing";
 import { PriceInvalid } from "@/lib/http/errors";
 
@@ -28,5 +29,13 @@ describe("saisie d'un prix en francs", () => {
     for (const text of ["abc", "-5", "1200.555", "12.", "1.2.3", "100000.01", "1000000"]) {
       assert.throws(() => parsePriceInput(text), PriceInvalid, text);
     }
+  });
+});
+
+describe("parsePriceField", () => {
+  it("centimes, null pour un champ vide, message pour une saisie invalide", () => {
+    assert.deepEqual(parsePriceField("1 200"), { cents: 120000 });
+    assert.deepEqual(parsePriceField(""), { cents: null });
+    assert.deepEqual(parsePriceField("douze"), { error: PRICE_ERROR });
   });
 });

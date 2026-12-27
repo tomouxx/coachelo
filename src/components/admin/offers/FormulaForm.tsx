@@ -3,11 +3,11 @@
 import { Trash2 } from "lucide-react";
 import { apiFetch } from "@/components/admin/api";
 import Field, { describedBy } from "@/components/admin/ui/Field";
+import { parsePriceField } from "@/components/admin/ui/price-field";
 import SaveBar from "@/components/admin/ui/SaveBar";
 import { SAVED } from "@/components/admin/ui/StatusRegion";
 import Switch from "@/components/admin/ui/Switch";
 import type { AdminFormula } from "@/lib/catalog/admin-views";
-import { parsePriceInput } from "@/lib/catalog/pricing";
 import type { BookingMode } from "@/lib/catalog/types";
 import { useOffers } from "./context";
 import { centsToInput, failureStatus, fieldErrors, focusFirst, inputClass, textareaClass, useDraft } from "./form";
@@ -21,7 +21,6 @@ const MODES: { value: BookingMode; label: string }[] = [
   { value: "NONE", label: "Non réservable" },
 ];
 const PRICE_HELP = "Exemple : 1 200 ou 22,50";
-const PRICE_ERROR = "Montant invalide. Exemple : 1 200 ou 22,50.";
 
 function draftOf(f: AdminFormula | null) {
   return {
@@ -44,12 +43,9 @@ type Draft = ReturnType<typeof draftOf>;
 function toBody(v: Draft): { body?: Record<string, unknown>; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   const price = (text: string, key: string) => {
-    try {
-      return parsePriceInput(text);
-    } catch {
-      errors[key] = PRICE_ERROR;
-      return null;
-    }
+    const parsed = parsePriceField(text);
+    if ("error" in parsed) errors[key] = parsed.error;
+    return "cents" in parsed ? parsed.cents : null;
   };
   const launchPriceCents = price(v.launchPrice, "launchPriceCents");
   const fullPriceCents = price(v.fullPrice, "fullPriceCents");

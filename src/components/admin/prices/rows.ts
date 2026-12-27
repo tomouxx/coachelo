@@ -1,6 +1,7 @@
 import { centsToInput } from "@/components/admin/offers/form";
+import { PRICE_ERROR, parsePriceField } from "@/components/admin/ui/price-field";
 import type { AdminFamily, AdminFormula } from "@/lib/catalog/admin-views";
-import { parsePriceInput, type PriceInput } from "@/lib/catalog/pricing";
+import type { PriceInput } from "@/lib/catalog/pricing";
 import type { FormulaView, OfferView } from "@/lib/catalog/types";
 
 // Lignes du tableau des tarifs : saisie en cours, comparaison avec la version
@@ -18,8 +19,6 @@ export interface RowDraft {
 }
 
 export type Drafts = Record<string, RowDraft>;
-
-export const PRICE_ERROR = "Montant invalide. Exemple : 1 200 ou 22,50.";
 
 export function draftOf(f: AdminFormula): RowDraft {
   return {
@@ -42,12 +41,10 @@ export function rowChanged(a: RowDraft, b: RowDraft): boolean {
   return (Object.keys(a) as (keyof RowDraft)[]).some((k) => a[k] !== b[k]);
 }
 
+/** Centimes, `null` pour un champ vide, `undefined` pour une saisie invalide. */
 function safePrice(text: string): number | null | undefined {
-  try {
-    return parsePriceInput(text);
-  } catch {
-    return undefined;
-  }
+  const parsed = parsePriceField(text);
+  return "cents" in parsed ? parsed.cents : undefined;
 }
 
 /** Valeurs de prix d'une ligne en cours de saisie, pour l'aperçu. Une saisie invalide compte comme vide. */
