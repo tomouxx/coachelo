@@ -40,6 +40,11 @@ const rules: Array<{ name: string; pattern: RegExp; allowed: (path: string) => b
     allowed: (path) => path.startsWith("src/app/(public)/blog/"),
   },
   { name: "Personal Trainer", pattern: /Personal Trainer/, allowed: () => false },
+  {
+    name: "tiret cadratin (textes d'interface)",
+    pattern: /\u2014/,
+    allowed: (path) => !path.startsWith("src/app/") && !path.startsWith("src/components/"),
+  },
 ];
 
 describe("règles du code source", () => {

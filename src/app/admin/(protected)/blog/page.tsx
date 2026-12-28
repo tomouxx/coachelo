@@ -45,7 +45,7 @@ export default async function BlogAdminPage() {
                   <div className="font-medium">{p.title}</div>
                   <div className="text-xs text-taupe">/blog/{p.slug}</div>
                 </td>
-                <td>{p.category || "—"}</td>
+                <td>{p.category || "-"}</td>
                 <td>
                   {p.published ? (
                     <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
@@ -60,7 +60,7 @@ export default async function BlogAdminPage() {
                 <td>
                   {p.publishedAt
                     ? new Intl.DateTimeFormat("fr-CH").format(p.publishedAt)
-                    : "—"}
+                    : "-"}
                 </td>
                 <td className="text-right pr-4">
                   <Link
