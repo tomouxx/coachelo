@@ -69,7 +69,7 @@ Le guide pas à pas est `deploy/README.md` : savoir quel hébergement on possèd
 
 Deux contrôles servent au déploiement :
 
-- `node --env-file=.env scripts/predeploy-check.mjs` (ou `npm run predeploy` quand les variables sont déjà dans l'environnement) vérifie la version de Node, les variables obligatoires, la longueur de `SESSION_SECRET`, la connexion à la base et l'écriture dans `UPLOAD_DIR`. Il sort en code 1 au premier manque.
+- `node --env-file=.env scripts/predeploy-check.mjs` (ou `npm run predeploy` quand les variables sont déjà dans l'environnement) vérifie la version de Node, les variables obligatoires, la longueur de `SESSION_SECRET`, `SITE_URL` (https, sans barre finale) et `MAIL_TRANSPORT` (`smtp`), la connexion à la base et l'écriture dans `UPLOAD_DIR`. Il sort en code 1 au premier manque.
 - `GET /api/health` répond `{ "ok": true }` quand la base répond, sans autre information.
 
 `prisma/mysql-init.sql` est le SQL de création des tables MySQL, produit par `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`. Il se régénère après toute modification du schéma.

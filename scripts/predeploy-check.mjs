@@ -37,9 +37,32 @@ function neutral(err) {
   return (useful ?? "erreur inconnue").replace(/\/\/[^@\s/]*@/g, "//***@");
 }
 
-async function checkDatabase() {
+/**
+ * Règles de `parseEnv` (src/lib/env.ts) en production, plus celles du guide
+ * (deploy/README.md) : SITE_URL en https sans barre finale, MAIL_TRANSPORT
+ * parmi smtp et fake, et jamais fake, qui n'enverrait aucune notification.
+ * Renvoie le premier problème, ou null.
+ */
+export function invalidValue(env) {
+  let url;
+  try {
+    url = new URL(env.SITE_URL);
+  } catch {
+    return `SITE_URL n'est pas une adresse valide (${env.SITE_URL})`;
+  }
+  if (url.protocol !== "https:") return `SITE_URL doit commencer par https:// (${env.SITE_URL})`;
+  if (env.SITE_URL.endsWith("/")) return `SITE_URL ne doit pas finir par une barre (${env.SITE_URL})`;
+  const mail = env.MAIL_TRANSPORT;
+  if (mail !== undefined && mail !== "" && mail !== "smtp" && mail !== "fake") {
+    return `MAIL_TRANSPORT vaut « ${mail} », il faut smtp`;
+  }
+  if (mail === "fake") return "MAIL_TRANSPORT vaut fake : aucune notification ne partirait, il faut smtp";
+  return null;
+}
+
+async function checkDatabase(url) {
   const { PrismaClient } = await import("@prisma/client");
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ datasources: { db: { url } } });
   try {
     await prisma.$queryRaw`SELECT 1`;
   } finally {
@@ -81,8 +104,12 @@ export async function main(env = process.env, log = console.log) {
   }
   ok(`SESSION_SECRET de ${env.SESSION_SECRET.length} caractères`);
 
+  const invalid = invalidValue(env);
+  if (invalid) return fail(invalid);
+  ok(`SITE_URL ${env.SITE_URL}, envoi des e-mails par SMTP`);
+
   try {
-    await checkDatabase();
+    await checkDatabase(env.DATABASE_URL);
   } catch (err) {
     return fail(`connexion à la base impossible : ${neutral(err)}`);
   }

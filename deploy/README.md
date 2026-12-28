@@ -161,7 +161,7 @@ Sur le serveur, dans le dossier d'exécution :
 node --env-file=.env scripts/predeploy-check.mjs
 ```
 
-Le script lit l'environnement du processus, d'où l'option `--env-file=.env`. Il affiche une ligne `ok` par contrôle : version de Node, variables obligatoires, longueur de `SESSION_SECRET`, connexion à la base, écriture dans `UPLOAD_DIR`. Au premier manque, il affiche une ligne `MANQUE` qui nomme le problème et s'arrête en code 1. `npm run predeploy` lance le même script sans lire `.env`, pour le cas où les variables sont déjà dans l'environnement.
+Le script lit l'environnement du processus, d'où l'option `--env-file=.env`. Il affiche une ligne `ok` par contrôle : version de Node, variables obligatoires, longueur de `SESSION_SECRET`, `SITE_URL` en `https://` sans barre finale et `MAIL_TRANSPORT` à `smtp`, connexion à la base, écriture dans `UPLOAD_DIR`. Au premier manque, il affiche une ligne `MANQUE` qui nomme le problème et s'arrête en code 1. `npm run predeploy` lance le même script sans lire `.env`, pour le cas où les variables sont déjà dans l'environnement.
 
 Depuis n'importe quel poste :
 
