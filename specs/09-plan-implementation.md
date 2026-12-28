@@ -401,6 +401,143 @@ Fichiers : aucun, sauf correctifs.
 Terminé quand : tous les contrôles de fin de parcours de `specs/08 §5`
 donnent le résultat attendu.
 
+## Lot 8 : finitions avant mise en ligne
+
+Lot ajouté le 28 décembre 2026, après la recette. Il traite les points
+laissés ouverts par les jalons J2 et J3 et prépare un premier déploiement sur
+une adresse de test chez Infomaniak. Décisions du 28 décembre 2026 : première
+mise en ligne sur une adresse de test et non sur `coachelo.ch`, photos de la
+branche `origin/updt-design` reprises comme images de départ.
+
+### T8.1 Page 404 rendue par le serveur
+
+Constat `J3-conformite-01` : un `notFound()` levé par une page publique
+répond 404 avec un HTML vide, la page à la charte n'apparaît qu'après
+exécution du JavaScript.
+
+Fichiers : les pages qui appellent `notFound()` (`src/app/(public)/offres/[famille]/page.tsx`,
+`src/app/(public)/blog/*`), `src/app/not-found.tsx`, `next.config.mjs` si
+nécessaire, `scripts/smoke.sh`. Toujours ni `middleware.ts` ni `proxy.ts`
+(`specs/00 §4.4`). Pistes à vérifier dans `node_modules/next/dist/docs/` :
+`generateStaticParams` avec `dynamicParams = false` pour les trois familles,
+frontière `not-found.tsx` dans le groupe `(public)`, absence de frontière de
+suspension autour de la page, `global-not-found`.
+
+Terminé quand : sur un serveur `next start` après `npm run build:local`,
+`curl -s http://localhost:3100/offres/inconnu` répond 404 et son HTML
+contient `Page introuvable` sans exécuter de JavaScript, de même pour
+`/blog`, et `npm run smoke` porte ces deux contrôles.
+
+### T8.2 Compteurs du tableau de bord
+
+Constat `J2-qualite-06` : un compteur n'affiche pas le nombre de lignes de la
+liste ouverte par son lien.
+
+Décision : chaque compteur et la liste qu'il ouvre appellent la même fonction
+de `src/lib`, avec le même filtre. Le lien porte ce filtre dans l'URL.
+
+Fichiers : `src/app/admin/(protected)/page.tsx`, les modules de lecture
+concernés, `specs/05-back-office.md §1.3` (mise à jour),
+`tests/integration/admin-dashboard.test.ts`.
+
+Terminé quand : `npm test -- admin-dashboard` passe en vérifiant, pour chaque
+compteur, qu'il vaut le nombre de lignes renvoyé par la lecture de la liste
+liée.
+
+### T8.3 Hauteur des scènes épinglées
+
+Constat `J3-conformite-06` : les scènes épinglées de l'accueil grandissent
+avec leur contenu (`PIN_FIT`) au lieu de rester à `100vh`.
+
+Décision : l'écart est validé. Un contenu coupé sur un petit téléphone est
+pire qu'une scène plus haute que l'écran. La spec est alignée sur le code.
+
+Fichiers : `specs/06-site-public-et-parallax.md §4.4`, `specs/journal.md`,
+`specs/revues/J3.md` (statut du constat).
+
+Terminé quand : `grep -n "PIN_FIT" specs/06-site-public-et-parallax.md`
+renvoie au moins une ligne, et `specs/revues/J3.md` ne contient plus
+`reporté` sur ce constat.
+
+### T8.4 Pages légales complètes
+
+Fichiers : les valeurs par défaut `legal.*` du registre
+(`src/lib/settings/registry.ts` ou le module où elles vivent), leurs tests.
+
+Règles de rédaction :
+
+- Aucune section ne renvoie à un texte « à rédiger ».
+- Aucun fait inventé : ni numéro d'entreprise, ni adresse postale, ni
+  téléphone. Les coordonnées affichées viennent des réglages `brand.*` et
+  `contact.*`, lus par la page.
+- Mentions légales : éditrice (réglage `brand.name`), hébergeur Infomaniak
+  Network SA à Genève, propriété intellectuelle, responsabilité, droit suisse.
+- Confidentialité : données collectées par les formulaires de réservation et
+  de contact, finalités, durée de conservation, hébergement en Suisse,
+  mesure d'audience sans cookie si elle est activée, droits d'accès, de
+  rectification et d'effacement selon la loi fédérale sur la protection des
+  données, moyen de contact.
+- CGV, reprises des règles publiques de la grille 2027 : paiement d'avance
+  pour tout pack, carte et accompagnement, annulation gratuite jusqu'à 24
+  heures avant, validité datée des packs et des cartes, tarif de lancement
+  acquis pour la durée de l'accompagnement, séance de circuit training
+  confirmée à partir de 4 inscrits et reportée en cas de pluie forte ou
+  d'orage, absence de prise en charge par les assurances complémentaires,
+  contre-indications médicales, prix en francs suisses sans TVA facturée.
+- L'aide du champ, dans le back-office, rappelle que ces textes doivent être
+  relus par une personne compétente en droit suisse avant la mise en ligne
+  publique.
+
+Terminé quand : `grep -rn "à rédiger" src` ne renvoie rien, `npm run check`
+est vert, et `npm test -- public-content` passe toujours.
+
+### T8.5 Photos de départ
+
+Fichiers : `public/photos/*` (extraites de `origin/updt-design:public/photo-elo/`),
+le module des images de repli (`src/components/site/SiteImage.tsx` ou sa
+table), les textes alternatifs, suppression des images de remplacement
+devenues inutiles.
+
+Règles : regarder chaque photo avant de l'affecter. Une photo par
+emplacement (hero, portrait d'À propos, trois lieux, trois familles, méthode
+nutrition, appel final), sans répéter la même image sur une même page quand
+le choix le permet. Redimensionnement par `sips` à 2 000 px de large au plus
+(1 200 px pour les portraits), JPEG qualité 72. Texte alternatif descriptif
+et sobre. Une image téléversée dans le back-office reste prioritaire.
+
+Terminé quand : `du -sk public/photos` affiche moins de 6000, aucun fichier
+n'y dépasse 600 Ko, le HTML de l'accueil contient `/photos/`, et
+`npm test -- public-content` passe.
+
+### T8.6 Préparation du déploiement chez Infomaniak
+
+Fichiers : `deploy/README.md` (guide pas à pas), `deploy/env.production.example`,
+`prisma/mysql-init.sql` (produit par
+`npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`),
+`scripts/predeploy-check.mjs`, `src/app/api/health/route.ts` et son test.
+
+Contenu du guide, à partir de la documentation officielle d'Infomaniak
+consultée le jour même et citée avec ses adresses : comment reconnaître dans
+le manager si l'hébergement accepte un site Node.js, versions de Node
+proposées, création du site Node.js sur une adresse de test (sous-domaine ou
+adresse provisoire), création de la base MySQL, variables d'environnement de
+`specs/01 §4`, commandes d'installation, de build et de démarrage, port
+d'écoute, dossier persistant pour `UPLOAD_DIR`, premier compte par
+`npm run seed`, sauvegardes, puis la bascule de `coachelo.ch` comme étape
+séparée. Ce que la documentation ne dit pas est écrit comme une inconnue à
+vérifier, jamais supposé.
+
+`scripts/predeploy-check.mjs` vérifie les variables obligatoires, la
+longueur de `SESSION_SECRET`, la connexion à la base, l'écriture dans
+`UPLOAD_DIR` et la version de Node. Il affiche une ligne par contrôle et sort
+en code 1 au premier manque. `GET /api/health` répond `{ ok: true }` avec un
+accès à la base, sans aucune autre information.
+
+Terminé quand : `npx prisma validate --schema prisma/schema.prisma` réussit,
+`grep -c "CREATE TABLE" prisma/mysql-init.sql` égale le nombre de modèles du
+schéma, `env -i PATH="$PATH" node scripts/predeploy-check.mjs` sort en code
+1 en nommant les variables manquantes, et `npm test -- health` passe.
+
 ## Unités d'agent et ordre de dépendance
 
 | Unité | Tâches | Dépend de |
