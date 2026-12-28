@@ -75,11 +75,14 @@ for path in /offres /offres/sport /offres/nutrition /offres/hybride; do
   expect "$path" 200
 done
 
-for path in /offres/a-la-carte /offres/inconnu /offres/inconnue /blog; do
+for path in /offres/inconnue /blog; do
   expect "$path" 404
 done
 
-# Page 404 rendue par le serveur, lisible sans JavaScript.
+# Page 404 rendue par le serveur, lisible sans JavaScript (specs/06 §1,
+# règle 1). `contains` lit la réponse du dernier `expect`.
+expect /offres/a-la-carte 404
+contains /offres/a-la-carte "Page introuvable</h1>"
 expect /offres/inconnu 404
 contains /offres/inconnu "Page introuvable</h1>"
 contains /offres/inconnu "Retour à l&#x27;accueil"
