@@ -15,6 +15,7 @@ export function FinalCtaScene({ s }: { s: Settings }) {
           <SiteImage
             mediaId={s["home.cta.image"]}
             fallback="scene-dark"
+            photo="cta"
             alt=""
             className="h-full w-full object-cover opacity-[0.45]"
           />

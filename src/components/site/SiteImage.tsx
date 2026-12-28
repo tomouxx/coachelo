@@ -1,13 +1,17 @@
 /* eslint-disable @next/next/no-img-element -- images servies sans optimisation (specs/06 §7) */
 import { prisma } from "@/lib/db";
+import { PHOTOS, type PhotoSlot } from "./photos";
 
-// Image d'un emplacement du site, ou image de repli du dépôt (specs/06 §7).
+// Image d'un emplacement du site (specs/06 §7). Par ordre de priorité :
+// l'image téléversée, la photo de départ de l'emplacement, l'image de repli.
 
 export type SiteImageFallback = "scene-dark" | "scene-light" | "portrait";
 
 export interface SiteImageProps {
   mediaId: string | null | undefined;
   fallback: SiteImageFallback;
+  /** Photo de départ affichée tant qu'aucune image n'est téléversée. */
+  photo?: PhotoSlot;
   alt?: string;
   priority?: boolean;
   className?: string;
@@ -19,7 +23,7 @@ const FALLBACK_SIZE: Record<SiteImageFallback, { width: number; height: number }
   portrait: { width: 900, height: 1200 },
 };
 
-export async function SiteImage({ mediaId, fallback, alt, priority = false, className }: SiteImageProps) {
+export async function SiteImage({ mediaId, fallback, photo, alt, priority = false, className }: SiteImageProps) {
   const loading = priority
     ? ({ loading: "eager", fetchPriority: "high" } as const)
     : ({ loading: "lazy" } as const);
@@ -38,6 +42,21 @@ export async function SiteImage({ mediaId, fallback, alt, priority = false, clas
         width={media.width}
         height={media.height}
         alt={alt ?? media.alt}
+        decoding="async"
+        className={className}
+        {...loading}
+      />
+    );
+  }
+
+  if (photo) {
+    const p = PHOTOS[photo];
+    return (
+      <img
+        src={p.src}
+        width={p.width}
+        height={p.height}
+        alt={alt ?? p.alt}
         decoding="async"
         className={className}
         {...loading}

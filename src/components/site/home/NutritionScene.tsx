@@ -20,6 +20,7 @@ export function NutritionScene({ s }: { s: Settings }) {
             <SiteImage
               mediaId={s["home.nutrition.image"]}
               fallback="scene-dark"
+              photo="nutrition"
               alt=""
               className="h-full w-full object-cover opacity-30"
             />
