@@ -7,8 +7,9 @@ import { CookieNotice } from "./CookieNotice";
 import { BrandMark } from "./BrandMark";
 import { buildNav } from "./nav";
 import { NewsletterForm } from "./NewsletterForm";
+import { SiteImage } from "./SiteImage";
 
-// Pied de page sur fond brun chaud, avec le monogramme (specs/06 §2.4).
+// Pied de page sur fond brun chaud, avec le logo ou le monogramme (specs/06 §2.4).
 
 const LEGAL = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -24,12 +25,18 @@ export async function Footer() {
   const contacts = contactLinks(s);
   const newsletter = flag(s, "feature.newsletter");
   const year = todayInZurich().slice(0, 4);
+  // Même image que l'en-tête : le logo téléversé dans Identité, sinon le monogramme du dépôt.
+  const logo = s["brand.logo"].trim();
 
   return (
     <footer className="bg-ink text-ivory [&_*:focus-visible]:outline-rose-light">
       <div className="container-site grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:py-20">
         <div className="space-y-3">
-          <BrandMark className="mb-5 h-16" />
+          {logo ? (
+            <SiteImage mediaId={logo} fallback="portrait" alt="" className="mb-5 h-16 w-auto" />
+          ) : (
+            <BrandMark className="mb-5 h-16" />
+          )}
           <p className="font-display text-2xl">{s["brand.name"]}</p>
           {s["brand.title"] && <p className="type-label text-rose-light">{s["brand.title"]}</p>}
           {s["brand.credential"] && <p className="type-small text-ivory/80">{s["brand.credential"]}</p>}
