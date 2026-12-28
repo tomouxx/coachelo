@@ -99,8 +99,9 @@ describe("routes publiques de réservation", () => {
     const client = mails.find((m) => m.to === "lea@exemple.ch");
     const admin = mails.find((m) => Array.isArray(m.to));
     assert.equal(client?.subject, "Ta demande de rendez-vous est bien reçue");
-    assert.equal(client?.replyTo, undefined);
-    assert.deepEqual(admin?.to, ["elodie@exemple.ch", "admin@exemple.ch"]);
+    // La cliente répond à l'adresse de contact, pas à la boîte d'envoi.
+    assert.equal(client?.replyTo, "contact@coachelo.ch");
+    assert.deepEqual(admin?.to, ["contact@coachelo.ch", "elodie@exemple.ch", "admin@exemple.ch"]);
     assert.equal(admin?.replyTo, "lea@exemple.ch");
     assert.equal(admin?.subject, "Nouvelle demande : Léa Martin");
 

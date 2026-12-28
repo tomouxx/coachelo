@@ -62,6 +62,7 @@ Le modèle est `.env.example`. `src/lib/env.ts` valide les variables au premier 
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` | premier compte, lu par `npm run seed` quand aucun compte n'existe. Mot de passe de 12 caractères au moins. |
 | `BREVO_API_KEY`, `BREVO_LIST_ID` | facultatives, inscription à la newsletter quand la rubrique est activée |
 | `PLAUSIBLE_DOMAIN` | facultative, mesure d'audience sans cookie |
+| `TRUSTED_PROXY_HOPS` | facultative, nombre de mandataires de l'hébergeur devant l'application. Renseignée, l'adresse de la visiteuse est lue en partant de la fin de `x-forwarded-for` |
 
 ## Déploiement chez Infomaniak
 

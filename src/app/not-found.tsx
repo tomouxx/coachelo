@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Backdrop } from "@/components/motion/Backdrop";
+import { Parallax } from "@/components/motion/Parallax";
 import { PublicShell } from "@/components/site/PublicShell";
 
 // Page 404 (specs/06 §6.7, US-41), dans le gabarit public. Rendue par le
@@ -11,9 +13,12 @@ export const metadata = { title: "Page introuvable" };
 export default function NotFound() {
   return (
     <PublicShell>
-      <section className="flex min-h-[70vh] items-center justify-center bg-ivory px-4 py-16">
-        <div className="max-w-xl text-center">
-          <p className="type-display text-terracotta-deep">404</p>
+      <section className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-ivory px-4 py-16">
+        <Backdrop />
+        <div className="relative max-w-xl text-center">
+          <Parallax speed={0.2}>
+            <p className="type-display text-terracotta-deep">404</p>
+          </Parallax>
           <h1 className="type-h3 mt-4">Page introuvable</h1>
           <p className="type-body-lg mt-4 text-taupe">
             La page que tu cherches n&apos;existe pas ou a été déplacée.

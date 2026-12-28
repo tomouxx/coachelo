@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { isBlogEnabled } from "@/lib/blog";
 import Link from "next/link";
 import Image from "next/image";
+import { Backdrop } from "@/components/motion/Backdrop";
+import { Parallax } from "@/components/motion/Parallax";
 import { formatDay, utcToZurich } from "@/lib/time/zurich";
 
 export const metadata = { title: "Blog · Conseils sport & nutrition" };
@@ -17,9 +19,12 @@ export default async function BlogPage() {
 
   return (
     <>
-      <section className="container-editorial pt-20 pb-12 text-center">
-        <p className="eyebrow">Journal</p>
-        <h1 className="section-title mt-3">{pageTitle}</h1>
+      <section className="relative overflow-hidden">
+        <Backdrop />
+        <Parallax speed={-0.08} className="container-editorial relative pt-20 pb-12 text-center">
+          <p className="eyebrow">Journal</p>
+          <h1 className="section-title mt-3">{pageTitle}</h1>
+        </Parallax>
       </section>
 
       <section className="container-editorial pb-24">

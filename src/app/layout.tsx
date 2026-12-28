@@ -24,6 +24,8 @@ const text = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   const image = mediaUrl(s["home.hero.image"]);
+  // Icône de l'onglet : le logo téléversé dans Identité, sinon l'icône du dépôt.
+  const logo = mediaUrl(s["brand.logo"]?.trim());
   return {
     metadataBase: new URL(getEnv().SITE_URL),
     title: { default: s["seo.title"], template: `%s · ${s["brand.name"]}` },
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: `${s["brand.name"]} · ${s["brand.title"]}`,
       ...(image ? { images: [image] } : {}),
     },
-    icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+    icons: logo ? { icon: logo, apple: logo } : { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
     robots: { index: true, follow: true },
   };
 }

@@ -1,4 +1,6 @@
 import { getPublishedPost, isBlogEnabled } from "@/lib/blog";
+import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +28,7 @@ export default async function BlogArticle({ params }: Props) {
     <article className="container-editorial py-20">
       <Link href="/blog" className="text-sm text-terracotta-deep">← Retour au blog</Link>
 
-      <header className="mt-8 text-center max-w-3xl mx-auto">
+      <Parallax as="header" speed={-0.06} className="mt-8 text-center max-w-3xl mx-auto">
         {post.category && <p className="eyebrow">{post.category}</p>}
         <h1 className="mt-3 type-display font-display text-ink">
           {post.title}
@@ -34,12 +36,14 @@ export default async function BlogArticle({ params }: Props) {
         <p className="mt-5 text-taupe">
           {post.publishedAt && formatDay(utcToZurich(post.publishedAt).day, "long")} · {post.readingMin} min de lecture
         </p>
-      </header>
+      </Parallax>
 
       {post.coverUrl && (
-        <div className="relative aspect-video max-w-4xl mx-auto mt-10 rounded-card overflow-hidden">
-          <Image src={post.coverUrl} alt={post.title} fill className="object-cover" />
-        </div>
+        <RevealBlock from="scale">
+          <div className="relative aspect-video max-w-4xl mx-auto mt-10 rounded-card overflow-hidden">
+            <Image src={post.coverUrl} alt={post.title} fill className="object-cover" />
+          </div>
+        </RevealBlock>
       )}
 
       {/* Seule exception à l'interdiction du HTML brut (specs/07 §6) : contenu saisi

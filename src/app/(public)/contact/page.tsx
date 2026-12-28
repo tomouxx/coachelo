@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Backdrop } from "@/components/motion/Backdrop";
+import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import { contactLinks } from "@/components/site/contact-links";
 import { ContactForm, ContactMap } from "@/components/site/ContactForm";
 import { ContactLinkText } from "@/components/site/ContactLinkText";
@@ -27,17 +30,20 @@ export default async function Page({
 
   return (
     <>
-      <section className="container-site pb-12 pt-16 lg:pb-16 lg:pt-24">
+      <section className="relative overflow-hidden">
+        <Backdrop />
+        <Parallax speed={-0.08} className="container-site relative pb-12 pt-16 lg:pb-16 lg:pt-24">
         <h1 className="type-display accent-on-light">
           <AccentTitle title={settings["contactPage.title"] ?? ""} accent={settings["contactPage.titleAccent"] ?? ""} />
         </h1>
         {settings["contactPage.intro"] && (
           <p className="type-body-lg text-long mt-6 text-taupe">{settings["contactPage.intro"]}</p>
         )}
+        </Parallax>
       </section>
 
       <div className="container-site grid gap-8 pb-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
-        <div>
+        <RevealBlock from="left">
           <h2 className="sr-only">Écris-moi</h2>
           <ContactForm
             topics={topics}
@@ -55,8 +61,9 @@ export default async function Page({
               </p>
             </noscript>
           )}
-        </div>
+        </RevealBlock>
 
+        <RevealBlock from="right">
         <aside className="flex flex-col gap-8">
           <section className="rounded-card bg-ink p-8 text-ivory shadow-card [&_*:focus-visible]:outline-rose-light">
             <h2 className="type-h4">{settings["contactPage.discoveryTitle"]}</h2>
@@ -83,6 +90,7 @@ export default async function Page({
 
           {map && <ContactMap src={map} />}
         </aside>
+        </RevealBlock>
       </div>
     </>
   );

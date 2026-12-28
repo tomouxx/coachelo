@@ -19,14 +19,14 @@ const ACCENTS: Record<FamilyAccent, { card: string; label: string; muted: string
   sage: {
     card: "family-sage",
     label: "text-ink",
-    muted: "text-ink/80",
+    muted: "text-ink",
     price: "text-ink",
     button: "btn bg-ink text-ivory hover:bg-ink/90",
   },
   rose: {
     card: "family-rose",
     label: "text-ink",
-    muted: "text-ink/80",
+    muted: "text-ink",
     price: "text-ink",
     button: "btn bg-ivory text-ink hover:bg-nude",
   },

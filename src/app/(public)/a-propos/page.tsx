@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Backdrop } from "@/components/motion/Backdrop";
 import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import { AboutGallery } from "@/components/site/about/AboutGallery";
 import { AboutTimeline } from "@/components/site/about/AboutTimeline";
 import { AccentTitle } from "@/components/site/AccentTitle";
@@ -27,14 +29,14 @@ export default async function Page() {
   return (
     <>
       <section className="container-site grid items-center gap-12 pb-20 pt-16 lg:grid-cols-2 lg:gap-16 lg:pb-28 lg:pt-24">
-        <div>
+        <Parallax speed={-0.08}>
           {settings["about.hero.eyebrow"] && (
             <p className="type-label text-terracotta-deep">{settings["about.hero.eyebrow"]}</p>
           )}
           <h1 className="type-display accent-on-light mt-4">
             <AccentTitle title={settings["about.hero.title"] ?? ""} accent={settings["about.hero.titleAccent"] ?? ""} />
           </h1>
-        </div>
+        </Parallax>
         <div className="overflow-hidden rounded-card shadow-card">
           <Parallax speed={0.08}>
             <SiteImage
@@ -51,8 +53,9 @@ export default async function Page() {
       <AboutTimeline settings={settings} />
 
       {settings["about.quote"] && (
-        <section className="bg-ink py-24 text-ivory lg:py-40">
-          <figure className="container-site text-center">
+        <section className="relative overflow-hidden bg-ink py-24 text-ivory lg:py-40">
+          <Backdrop tone="dark" />
+          <figure className="container-site relative text-center">
             <blockquote className="type-h2 mx-auto max-w-4xl">
               <p>« {settings["about.quote"]} »</p>
             </blockquote>
@@ -66,13 +69,15 @@ export default async function Page() {
             Mes valeurs
           </h2>
           <ol className="mt-12 grid gap-12 md:grid-cols-3 lg:mt-16">
-            {values.map((v) => (
+            {values.map((v, i) => (
               <li key={v.n}>
-                <p className="type-h2 text-terracotta-deep" aria-hidden="true">
-                  {String(v.n).padStart(2, "0")}
-                </p>
-                <h3 className="type-h4 mt-4">{v.title}</h3>
-                {v.text && <p className="type-body mt-3 text-taupe">{v.text}</p>}
+                <RevealBlock start={0.94 - i * 0.06}>
+                  <p className="type-h2 text-terracotta-deep" aria-hidden="true">
+                    {String(v.n).padStart(2, "0")}
+                  </p>
+                  <h3 className="type-h4 mt-4">{v.title}</h3>
+                  {v.text && <p className="type-body mt-3 text-taupe">{v.text}</p>}
+                </RevealBlock>
               </li>
             ))}
           </ol>
@@ -86,9 +91,9 @@ export default async function Page() {
               Diplômes et formations
             </h2>
             <ul className="mt-10 divide-y divide-line border-y border-line">
-              {credentials.map((c) => (
+              {credentials.map((c, i) => (
                 <li key={c} className="type-h4 py-6">
-                  {c}
+                  <RevealBlock from={i % 2 === 0 ? "left" : "right"}>{c}</RevealBlock>
                 </li>
               ))}
             </ul>
@@ -99,7 +104,7 @@ export default async function Page() {
       <AboutGallery settings={settings} />
 
       <section aria-labelledby="rencontre" className="bg-nude py-24 text-center lg:py-32">
-        <div className="container-site">
+        <RevealBlock from="scale" className="container-site">
           <h2 id="rencontre" className="type-h2">
             {settings["about.cta.title"]}
           </h2>
@@ -111,7 +116,7 @@ export default async function Page() {
               Voir les offres
             </Link>
           </div>
-        </div>
+        </RevealBlock>
       </section>
     </>
   );

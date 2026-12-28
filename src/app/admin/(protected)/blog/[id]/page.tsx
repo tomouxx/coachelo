@@ -3,6 +3,8 @@ import { isBlogEnabled } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import EditPostClient from "./EditPostClient";
 
+export const metadata = { title: "Modifier l'article" };
+
 export const dynamic = "force-dynamic";
 
 export default async function EditPost({ params }: { params: Promise<{ id: string }> }) {

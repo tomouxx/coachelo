@@ -10,14 +10,16 @@ import { Eyebrow, PIN_FIT } from "./parts";
 // Scène 1, ouverture (specs/06 §5) : photo plein cadre zoomée au défilement,
 // texte en léger contre-mouvement, qui s'élève et s'efface sur la seconde
 // moitié de la scène. Seul <h1> de la page. Le second bouton
-// mène à la réservation de l'appel découverte (specs/06 §1, règle 4).
+// mène à la réservation de l'appel découverte (specs/06 §1, règle 4). La scène
+// remonte sous l'en-tête (72 px) : elle est figée dès le premier pixel de
+// défilement, sans glisser d'abord de la hauteur de l'en-tête.
 
 const HERO_ZOOM = { from: 1.15, to: 1, overVh: 0.8 };
 
 export function HeroScene({ s, discoveryHref }: { s: Settings; discoveryHref: string }) {
   return (
-    <PinnedScene heightVh={175} id="accueil" className={`bg-ink text-ivory ${PIN_FIT}`}>
-      <div className="relative flex min-h-screen items-center overflow-hidden">
+    <PinnedScene heightVh={175} id="accueil" className={`-mt-[72px] bg-ink text-ivory ${PIN_FIT}`}>
+      <div className="relative flex min-h-screen items-center overflow-hidden pt-[72px]">
         <div className="absolute inset-0" aria-hidden="true">
           <Parallax zoom={HERO_ZOOM} className="h-full w-full">
             <SiteImage

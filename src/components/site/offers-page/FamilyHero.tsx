@@ -12,7 +12,7 @@ const HERO_ZOOM = { from: 1.15, to: 1, overVh: 0.8 };
 
 export function FamilyHero({ family }: { family: FamilyView }) {
   return (
-    <PinnedScene heightVh={150} className="bg-ink text-ivory">
+    <PinnedScene heightVh={150} className="-mt-[72px] bg-ink text-ivory">
       <div className="relative flex h-full min-h-[70vh] items-end overflow-hidden">
         <div aria-hidden="true" className="absolute inset-0">
           <Parallax zoom={HERO_ZOOM} className="h-full w-full">

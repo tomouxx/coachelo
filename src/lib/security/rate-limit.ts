@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { RateLimited } from "@/lib/http/errors";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -77,7 +78,22 @@ export async function resetLimit(k: string): Promise<void> {
   await prisma.rateLimit.deleteMany({ where: { key: k } });
 }
 
+/**
+ * Adresse de la visiteuse, lue dans `x-forwarded-for`.
+ *
+ * Un mandataire ajoute l'adresse qu'il voit à la fin de l'en-tête, après ce
+ * que le client a pu y écrire lui-même. Avec `TRUSTED_PROXY_HOPS` (nombre de
+ * mandataires de l'hébergeur), on lit donc l'adresse en partant de la fin :
+ * une valeur falsifiée par le client n'est jamais retenue. Sans ce réglage, on
+ * garde la première adresse (comportement d'origine, contournable).
+ */
+export function clientIpFrom(header: string | null, trustedHops: number | undefined): string {
+  const parts = (header ?? "").split(",").map((p) => p.replace(/\s+/g, "")).filter(Boolean);
+  if (parts.length === 0) return "unknown";
+  const picked = trustedHops === undefined ? parts[0] : parts[Math.max(0, parts.length - trustedHops)];
+  return picked.slice(0, 45);
+}
+
 export function clientIp(req: Request): string {
-  const first = req.headers.get("x-forwarded-for")?.split(",")[0]?.replace(/\s+/g, "");
-  return first ? first.slice(0, 45) : "unknown";
+  return clientIpFrom(req.headers.get("x-forwarded-for"), getEnv().TRUSTED_PROXY_HOPS);
 }

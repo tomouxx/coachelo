@@ -17,7 +17,7 @@ export const POST = handle(async (req) => {
 
   await prisma.contactMessage.create({ data: fields });
 
-  const admins = adminRecipients();
+  const admins = await adminRecipients();
   if (admins.length > 0) {
     const content = contactNotifyAdmin(fields, await getMailBrand());
     await sendMail({ to: admins, replyTo: fields.email, ...content });

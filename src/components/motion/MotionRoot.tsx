@@ -10,7 +10,8 @@ import { smoothToward } from "./math";
 // Avec une souris, le défilement avance par crans. Chaque composant mesure
 // alors sa valeur cible sur la page réelle, puis s'en approche par `ease` en
 // une fraction de seconde : c'est la valeur écrite qui est lissée, jamais la
-// mesure. Au doigt, le défilement est déjà continu et `ease` rend la cible.
+// mesure. Pendant un défilement continu au pavé tactile, le lissage est presque
+// nul pour que rien ne traîne. Au doigt, `ease` rend la cible.
 
 export interface FrameMetrics {
   scrollY: number;
@@ -39,8 +40,14 @@ const MotionContext = createContext<MotionRegistry | null>(null);
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
-/** Constante de temps du lissage, en ms. */
+/** Constante de temps du lissage après un cran de molette, en ms. */
 const SMOOTH_MS = 110;
+/** Constante de temps pendant un défilement continu (pavé tactile) : presque immédiat. */
+const SMOOTH_CONTINUOUS_MS = 35;
+/** Saut de défilement entre deux images, en px, au-delà duquel on reconnaît un cran de molette. */
+const NOTCH_PX = 45;
+/** Durée pendant laquelle le lissage de molette reste en place après un cran, en ms. */
+const NOTCH_HOLD_MS = 260;
 /** Durée d'image maximale prise en compte, pour un onglet resté en arrière-plan. */
 const MAX_FRAME_MS = 64;
 const NOMINAL_FRAME_MS = 16;
@@ -66,6 +73,8 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
     const fine = window.matchMedia(FINE_POINTER);
     let pending = 0;
     let last = 0;
+    let previousY = window.scrollY;
+    let notchUntil = 0;
 
     const request = () => {
       if (pending === 0) pending = window.requestAnimationFrame(frame);
@@ -75,14 +84,18 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
       // Première image d'une série : pas de mesure du temps écoulé, durée nominale.
       const dt = last === 0 ? NOMINAL_FRAME_MS : Math.min(MAX_FRAME_MS, now - last);
       const smoothing = fine.matches;
+      const y = window.scrollY;
+      if (Math.abs(y - previousY) > NOTCH_PX) notchUntil = now + NOTCH_HOLD_MS;
+      previousY = y;
+      const tau = now < notchUntil ? SMOOTH_MS : SMOOTH_CONTINUOUS_MS;
       let moving = false;
       const m: FrameMetrics = {
-        scrollY: window.scrollY,
+        scrollY: y,
         viewportW: window.innerWidth,
         viewportH: window.innerHeight,
         ease(current, target, epsilon) {
           if (!smoothing) return target;
-          const next = smoothToward(current, target, dt, SMOOTH_MS);
+          const next = smoothToward(current, target, dt, tau);
           if (Math.abs(target - next) < epsilon) return target;
           moving = true;
           return next;

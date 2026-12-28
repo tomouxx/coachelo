@@ -10,7 +10,7 @@ export function FaqScene({ title, items }: { title: string; items: FaqItem[] }) 
     <section id="faq" className="bg-nude py-24 text-ink lg:py-32">
       <div className="container-site max-w-3xl">
         <h2 className="type-h2 text-center">{title}</h2>
-        <RevealBlock className="mt-12">
+        <RevealBlock from="left" className="mt-12">
           <div className="divide-y divide-ink/15 border-y border-ink/15">
           {items.map((item, i) => (
             <details key={i} className="group">

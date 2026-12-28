@@ -76,14 +76,14 @@ export default function PriceTable({
       <table className="w-full min-w-[64rem] border-collapse text-sm">
         <thead>
           <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-taupe">
-            <th scope="col" className="px-3 py-3 font-medium">Formule</th>
-            <th scope="col" className="w-32 px-3 py-3 text-right font-medium">Tarif de lancement</th>
-            <th scope="col" className="w-32 px-3 py-3 text-right font-medium">Tarif plein</th>
-            <th scope="col" className="w-24 px-3 py-3 font-medium">Mensualités</th>
-            <th scope="col" className="w-32 px-3 py-3 font-medium">Unité</th>
-            <th scope="col" className="w-40 px-3 py-3 font-medium">Texte à la place du prix</th>
+            <th scope="col" className="min-w-[15rem] px-3 py-3 font-medium">Formule</th>
+            <th scope="col" className="w-28 px-3 py-3 text-right font-medium">Tarif de lancement</th>
+            <th scope="col" className="w-28 px-3 py-3 text-right font-medium">Tarif plein</th>
+            <th scope="col" className="w-20 px-3 py-3 font-medium">Mensualités</th>
+            <th scope="col" className="w-28 px-3 py-3 font-medium">Unité</th>
+            <th scope="col" className="w-36 px-3 py-3 font-medium">Texte à la place du prix</th>
             <th scope="col" className="w-20 px-3 py-3 font-medium">Visible</th>
-            <th scope="col" className="w-48 px-3 py-3 font-medium">Note interne</th>
+            <th scope="col" className="w-36 px-3 py-3 font-medium">Note interne</th>
             <th scope="col" className="w-16 px-3 py-3 font-medium"><span className="sr-only">Historique</span></th>
           </tr>
         </thead>

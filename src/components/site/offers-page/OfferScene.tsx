@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import type { PlaceLabels } from "@/components/offers/actions";
 import { FormulaTable } from "@/components/offers/FormulaTable";
 import { PriceTag } from "@/components/offers/PriceTag";
@@ -31,13 +32,15 @@ export function OfferScene({ offer, index, pricing, places }: OfferSceneProps) {
       className={`scroll-mt-36 py-20 sm:py-28 ${photoRight ? "bg-nude" : "bg-ivory"}`}
     >
       <div className="container-site grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={`overflow-hidden rounded-card ${photoRight ? "lg:order-2" : ""}`}>
-          <Parallax speed={0.08}>
-            <SiteImage mediaId={offer.imageId} fallback="scene-light" className="aspect-[4/5] w-full object-cover" />
-          </Parallax>
-        </div>
+        <RevealBlock from={photoRight ? "right" : "left"} className={photoRight ? "lg:order-2" : ""}>
+          <div className="overflow-hidden rounded-card">
+            <Parallax speed={0.08}>
+              <SiteImage mediaId={offer.imageId} fallback="scene-light" className="aspect-[4/5] w-full object-cover" />
+            </Parallax>
+          </div>
+        </RevealBlock>
 
-        <div className="space-y-6">
+        <RevealBlock from={photoRight ? "left" : "right"} innerClassName="space-y-6">
           <header className="space-y-3">
             {offer.tag && <p className="type-label inline-flex rounded-full bg-rose px-3 py-1 text-ink">{offer.tag}</p>}
             <h2 id={`${offer.slug}-titre`} className="type-h2">
@@ -88,7 +91,7 @@ export function OfferScene({ offer, index, pricing, places }: OfferSceneProps) {
           )}
 
           <FormulaTable formulas={offer.formulas} pricing={pricing} actions="book" className="border-t border-line pt-2" />
-        </div>
+        </RevealBlock>
       </div>
     </section>
   );

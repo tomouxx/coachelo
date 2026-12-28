@@ -15,7 +15,10 @@
     }
   }
 
+  /* Les entrées latérales ne doivent jamais créer de défilement horizontal.
+     `clip` ne crée pas de zone de défilement, donc `position: sticky` tient. */
   body {
+    overflow-x: clip;
     @apply bg-ivory font-text text-ink antialiased;
     font-size: 16px;
     line-height: 1.65;
@@ -234,6 +237,20 @@
 
   .motion-stack-card {
     position: static;
+  }
+
+  /* Halos de `Backdrop` : dégradés radiaux, sans filtre de flou. */
+  .decor-halo-warm {
+    background: radial-gradient(closest-side, rgba(233, 168, 124, 0.3), rgba(233, 168, 124, 0));
+  }
+  .decor-halo-cool {
+    background: radial-gradient(closest-side, rgba(168, 181, 160, 0.3), rgba(168, 181, 160, 0));
+  }
+  .decor-halo-warm-dark {
+    background: radial-gradient(closest-side, rgba(200, 130, 91, 0.28), rgba(200, 130, 91, 0));
+  }
+  .decor-halo-cool-dark {
+    background: radial-gradient(closest-side, rgba(168, 181, 160, 0.16), rgba(168, 181, 160, 0));
   }
   [data-motion="on"] .motion-stack-card {
     position: sticky;

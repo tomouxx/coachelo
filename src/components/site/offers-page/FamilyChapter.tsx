@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import type { PlaceLabels } from "@/components/offers/actions";
 import { OfferCard } from "@/components/offers/OfferCard";
 import { familyPhoto } from "@/components/site/photos";
@@ -42,18 +43,20 @@ export function FamilyChapter({ family, pricing, places, launchNote }: FamilyCha
       </div>
 
       <div className="container-site relative space-y-12">
-        <header className="max-w-3xl space-y-4">
+        <RevealBlock as="header" from="left" className="max-w-3xl" innerClassName="space-y-4">
           <h2 id={`${family.slug}-titre`} className="type-h2">
             {family.name}
           </h2>
           {family.tagline && <p className={`type-body-lg ${tone.muted}`}>{family.tagline}</p>}
           {entry && <p className="type-label">{entry}</p>}
           {launchNote && <p className={`type-small ${tone.muted}`}>{launchNote}</p>}
-        </header>
+        </RevealBlock>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {family.offers.map((offer) => (
-            <OfferCard key={offer.id} offer={offer} pricing={pricing} places={places} />
+          {family.offers.map((offer, i) => (
+            <RevealBlock key={offer.id} start={0.94 - (i % 3) * 0.05} className="h-full" innerClassName="h-full">
+              <OfferCard offer={offer} pricing={pricing} places={places} />
+            </RevealBlock>
           ))}
         </div>
 

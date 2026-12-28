@@ -45,6 +45,8 @@ const schema = z.object({
   BREVO_API_KEY: optional,
   BREVO_LIST_ID: optional,
   PLAUSIBLE_DOMAIN: optional,
+  /** Nombre de mandataires de l'hébergeur devant l'application (specs/07 §4.1). */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).optional(),
 });
 
 export type Env = Omit<z.output<typeof schema>, "MAIL_TRANSPORT" | "SITE_URL"> & {

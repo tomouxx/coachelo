@@ -4,6 +4,8 @@ import { isBlogEnabled } from "@/lib/blog";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
+export const metadata = { title: "Blog" };
+
 export const dynamic = "force-dynamic";
 
 export default async function BlogAdminPage() {

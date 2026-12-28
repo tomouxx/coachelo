@@ -61,6 +61,8 @@ const ABOUT: SettingDef[] = [
   def(ABOUT_G, "about.timeline.step4Title", "text", "Parcours, étape 4, titre", "Aujourd'hui"),
   def(ABOUT_G, "about.timeline.step4Text", "longtext", "Parcours, étape 4, texte",
     "Je t'accompagne en salle à Cugy, en extérieur et en ligne, à ton rythme."),
+  def(ABOUT_G, "about.timeline.step5Title", "text", "Parcours, étape 5, titre", ""),
+  def(ABOUT_G, "about.timeline.step5Text", "longtext", "Parcours, étape 5, texte", ""),
   def(ABOUT_G, "about.quote", "text", "Citation", "Ton corps, ton histoire, ton rythme."),
   def(ABOUT_G, "about.values.title1", "text", "Valeur 1, titre", "Écoute"),
   def(ABOUT_G, "about.values.text1", "longtext", "Valeur 1, texte",

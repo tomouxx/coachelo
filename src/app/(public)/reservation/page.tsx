@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
+import { SiteImage } from "@/components/site/SiteImage";
 import { BookingAside } from "@/components/booking/BookingAside";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { AccentTitle } from "@/components/site/AccentTitle";
@@ -23,8 +26,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
 
   return (
     <>
-      <section className="bg-ink text-ivory">
-        <div className="container-site py-20 text-center lg:py-28">
+      <section className="relative overflow-hidden bg-ink text-ivory">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[15%] h-[130%]">
+          <Parallax speed={0.14} className="h-full w-full">
+            <SiteImage mediaId={settings["home.cta.image"]} fallback="scene-dark" photo="cta" alt="" priority className="h-full w-full object-cover opacity-25" />
+          </Parallax>
+        </div>
+        <Parallax speed={-0.08} className="container-site relative py-20 text-center lg:py-28">
           <p className="type-label text-rose-light">Réservation</p>
           <h1 className="type-display accent-on-dark mt-4">
             <AccentTitle title={settings["booking.title"] ?? ""} accent={settings["booking.titleAccent"] ?? ""} />
@@ -32,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
           {settings["booking.subtitle"] && (
             <p className="type-body-lg mx-auto mt-6 max-w-2xl text-ivory/80">{settings["booking.subtitle"]}</p>
           )}
-        </div>
+        </Parallax>
       </section>
 
       <div className="container-site space-y-16 py-16 lg:space-y-20 lg:py-24">
@@ -61,7 +69,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
           }}
         />
 
-        <BookingAside settings={settings} discoveryFormulaId={findDiscoveryFormula(families)?.id ?? null} />
+        <RevealBlock from="scale">
+          <BookingAside settings={settings} discoveryFormulaId={findDiscoveryFormula(families)?.id ?? null} />
+        </RevealBlock>
       </div>
     </>
   );

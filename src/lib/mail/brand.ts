@@ -13,7 +13,21 @@ export async function getMailBrand(): Promise<MailBrand> {
   };
 }
 
-/** Adresses de `ADMIN_EMAILS`. Liste vide : aucune notification n'est envoyée. */
-export function adminRecipients(): string[] {
-  return getEnv().ADMIN_EMAILS;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Adresse de contact saisie dans Identité, ou `null` si elle est vide ou mal formée. */
+export async function contactEmail(): Promise<string | null> {
+  const value = ((await getSettings())["contact.email"] ?? "").trim().toLowerCase();
+  return EMAIL.test(value) ? value : null;
+}
+
+/**
+ * Destinataires des notifications : l'adresse de contact du back-office, puis
+ * celles de `ADMIN_EMAILS`, sans doublon. Changer l'adresse dans Identité
+ * suffit donc à déplacer les notifications. Liste vide : aucune n'est envoyée.
+ */
+export async function adminRecipients(): Promise<string[]> {
+  const contact = await contactEmail();
+  const extra = getEnv().ADMIN_EMAILS.map((e) => e.toLowerCase());
+  return [...new Set(contact ? [contact, ...extra] : extra)];
 }

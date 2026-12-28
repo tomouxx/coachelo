@@ -69,7 +69,8 @@ describe("POST /api/contact", () => {
 
     const mails = readOutbox<Outboxed>();
     assert.equal(mails.length, 1);
-    assert.deepEqual(mails[0].to, ["elodie@exemple.ch"]);
+    // L'adresse de contact du back-office (valeur par défaut ici), puis ADMIN_EMAILS.
+    assert.deepEqual(mails[0].to, ["contact@coachelo.ch", "elodie@exemple.ch"]);
     assert.equal(mails[0].replyTo, "lea@exemple.ch");
     assert.equal(mails[0].subject, "Nouveau message : Léa");
     assert.ok(mails[0].html.includes("&lt;script&gt;alert(1)&lt;/script&gt;<br>Merci"));

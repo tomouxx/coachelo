@@ -18,7 +18,10 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <Header />
       <MotionRoot>
-        <main id="contenu">{children}</main>
+        {/* `clip` : une entrée latérale ne crée pas de défilement horizontal, et les scènes collantes tiennent. */}
+        <main id="contenu" className="overflow-x-clip">
+          {children}
+        </main>
       </MotionRoot>
       <Footer />
     </>

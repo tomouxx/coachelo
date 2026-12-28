@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import { lines } from "@/lib/settings/store";
 import type { Settings } from "@/lib/settings/types";
 import { SiteImage } from "../SiteImage";
@@ -12,7 +13,8 @@ export function AboutScene({ s }: { s: Settings }) {
   return (
     <section id="a-propos" className="overflow-hidden bg-ivory py-24 text-ink lg:py-32">
       <div className="container-site grid items-center gap-12 md:grid-cols-[5fr_7fr] lg:gap-20">
-        <Parallax speed={0.08} className="mx-auto w-full max-w-md">
+        <RevealBlock from="left" className="mx-auto w-full max-w-md">
+        <Parallax speed={0.08}>
           <SiteImage
             mediaId={s["home.about.image"]}
             fallback="portrait"
@@ -20,6 +22,8 @@ export function AboutScene({ s }: { s: Settings }) {
             className="aspect-[3/4] w-full rounded-card bg-nude object-cover shadow-card"
           />
         </Parallax>
+        </RevealBlock>
+        <RevealBlock from="right">
         <Parallax speed={-0.05}>
           <Eyebrow>{s["home.about.eyebrow"]}</Eyebrow>
           <h2 className="type-h2 mt-4">{s["home.about.title"]}</h2>
@@ -45,6 +49,7 @@ export function AboutScene({ s }: { s: Settings }) {
             </Link>
           )}
         </Parallax>
+        </RevealBlock>
       </div>
     </section>
   );
