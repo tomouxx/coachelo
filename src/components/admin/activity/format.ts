@@ -35,11 +35,14 @@ export function isPeriod(value: string | undefined): value is Period {
   return PERIODS.some((p) => p.value === value);
 }
 
-/** Jours `du` et `au` (inclus) d'une période, à partir du jour courant à Zurich. */
+/**
+ * Jours `du` et `au` (inclus) d'une période, à partir du jour courant à
+ * Zurich. « 7 prochains jours » compte sept jours civils, aujourd'hui compris.
+ */
 export function periodRange(period: Period, today: string): { du: string; au: string } {
   switch (period) {
     case "7j":
-      return { du: today, au: addDays(today, 7) };
+      return { du: today, au: addDays(today, 6) };
     case "a-venir":
       return { du: today, au: "" };
     case "passees":

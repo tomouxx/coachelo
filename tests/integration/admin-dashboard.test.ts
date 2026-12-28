@@ -45,6 +45,8 @@ describe("compteurs du tableau de bord", () => {
     await slot("PENDING", 20);
     await slot("CONFIRMED", 1);
     await slot("CONFIRMED", 3);
+    await slot("CONFIRMED", 6);
+    await slot("CONFIRMED", 7);
     await slot("CONFIRMED", 12);
     await slot("CONFIRMED", -3);
     await slot("CANCELLED", 2);
@@ -63,7 +65,7 @@ describe("compteurs du tableau de bord", () => {
       [
         ["Rendez-vous en attente", 2],
         ["Demandes en attente", 3],
-        ["Rendez-vous confirmés, 7 prochains jours", 2],
+        ["Rendez-vous confirmés, 7 prochains jours", 3],
         ["Messages à traiter", 2],
       ],
     );

@@ -19,7 +19,7 @@ describe("écrans d'activité : conversions", () => {
   });
 
   it("periodRange part du jour donné par le serveur", () => {
-    assert.deepEqual(periodRange("7j", "2027-01-11"), { du: "2027-01-11", au: "2027-01-18" });
+    assert.deepEqual(periodRange("7j", "2027-01-11"), { du: "2027-01-11", au: "2027-01-17" });
     assert.deepEqual(periodRange("a-venir", "2027-01-11"), { du: "2027-01-11", au: "" });
     assert.deepEqual(periodRange("passees", "2027-03-01"), { du: "", au: "2027-02-28" });
     assert.deepEqual(periodRange("", "2027-01-11"), { du: "", au: "" });
@@ -38,7 +38,7 @@ describe("écrans d'activité : conversions", () => {
       kind: "SLOT",
       status: undefined,
       from: "2027-01-11",
-      to: "2027-01-18",
+      to: "2027-01-17",
     });
   });
 });
