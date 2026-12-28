@@ -5,6 +5,7 @@ import type { BookingInput, BookingResponse } from "@/lib/booking/schema";
 import type { FamilyView, PricingContext } from "@/lib/catalog/types";
 import type { Day } from "@/lib/time/zurich";
 import type { CalendarBounds } from "./calendar";
+import { SENDING_LABEL } from "@/components/site/form-parts";
 import { Confirmation } from "./Confirmation";
 import { bookingSteps, failureEffect, initialStep, MSG, networkMessage, slotCount } from "./messages";
 import { fetchSlots, findChoice, postBooking, type ApiFailure, type Slot } from "./requests";
@@ -274,7 +275,7 @@ export function BookingFlow(props: BookingFlowProps) {
           )}
           {step === "details" ? (
             <button type="submit" form={DETAILS_FORM_ID} disabled={!complete || sending} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
-              {sending ? "Envoi en cours…" : "Envoyer ma demande"}
+              {sending ? SENDING_LABEL : "Envoyer ma demande"}
             </button>
           ) : (
             <button type="button" onClick={next} disabled={!canContinue} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50">

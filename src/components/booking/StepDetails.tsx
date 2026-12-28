@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
+import { errorId, FieldError, Honeypot } from "@/components/site/form-parts";
 
 // Étape Coordonnées (specs/04 §5, règle 6).
 
@@ -36,7 +37,7 @@ export interface StepDetailsProps {
   onSubmit: () => void;
 }
 
-type TextKey = Exclude<keyof Person, "consent">;
+type TextKey = Exclude<keyof Person, "consent" | "website">;
 
 export function StepDetails({ person, errors, onChange, onSubmit }: StepDetailsProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +51,7 @@ export function StepDetails({ person, errors, onChange, onSubmit }: StepDetailsP
     value: person[name],
     onChange: (e: { currentTarget: { value: string } }) => onChange({ [name]: e.currentTarget.value }),
     "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `erreur-${name}` : undefined,
+    "aria-describedby": errors[name] ? errorId(name) : undefined,
   });
 
   return (
@@ -74,10 +75,7 @@ export function StepDetails({ person, errors, onChange, onSubmit }: StepDetailsP
         <textarea {...text("message")} className="field h-auto min-h-28 py-3" rows={4} maxLength={2000} />
       </Row>
 
-      <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
-        <label htmlFor="champ-website">Site web</label>
-        <input {...text("website")} type="text" tabIndex={-1} autoComplete="off" />
-      </div>
+      <Honeypot id="champ-website" value={person.website} onChange={(e) => onChange({ website: e.currentTarget.value })} />
 
       <div className="sm:col-span-2">
         <label className="type-small flex items-start gap-3 text-ink">
@@ -88,7 +86,7 @@ export function StepDetails({ person, errors, onChange, onSubmit }: StepDetailsP
             checked={person.consent}
             onChange={(e) => onChange({ consent: e.currentTarget.checked })}
             aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={errors.consent ? "erreur-consent" : undefined}
+            aria-describedby={errors.consent ? errorId("consent") : undefined}
             className="mt-1 h-5 w-5 shrink-0 accent-terracotta-deep"
           />
           <span>
@@ -126,14 +124,5 @@ function Row({
       {children}
       <FieldError name={name} error={error} />
     </div>
-  );
-}
-
-function FieldError({ name, error }: { name: string; error?: string }) {
-  if (!error) return null;
-  return (
-    <p id={`erreur-${name}`} role="alert" className="type-small mt-1 text-terracotta-deep">
-      {error}
-    </p>
   );
 }

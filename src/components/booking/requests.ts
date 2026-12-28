@@ -2,51 +2,15 @@
 // la chaîne de la case cliquée, sans aucune conversion.
 import type { AvailabilityResponse, BookingInput, BookingResponse } from "@/lib/booking/schema";
 import type { FamilyView, FormulaView, OfferView } from "@/lib/catalog/types";
+import { call, postJson, type Result } from "@/lib/http/client";
 import type { Day } from "@/lib/time/zurich";
 
 export type Slot = AvailabilityResponse["slots"][number];
 
-/** Erreur d'API lue dans le corps `{ error, code, fields }` (specs/07 §5). */
-export interface ApiFailure {
-  status: number; // 0 pour une panne réseau
-  code: string;
-  message: string;
-  fields?: Record<string, string>;
-}
-
-export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiFailure };
+export type { ApiFailure, Result } from "@/lib/http/client";
 
 export function availabilityUrl(day: Day, formulaId: string): string {
   return `/api/availability?day=${encodeURIComponent(day)}&formule=${encodeURIComponent(formulaId)}`;
-}
-
-async function readFailure(res: Response): Promise<ApiFailure> {
-  try {
-    const body = (await res.json()) as { error?: unknown; code?: unknown; fields?: unknown };
-    return {
-      status: res.status,
-      code: typeof body.code === "string" ? body.code : "",
-      message: typeof body.error === "string" ? body.error : "",
-      fields: body.fields && typeof body.fields === "object" ? (body.fields as Record<string, string>) : undefined,
-    };
-  } catch {
-    return { status: res.status, code: "", message: "" };
-  }
-}
-
-async function call<T>(url: string, init?: RequestInit): Promise<Result<T>> {
-  let res: Response;
-  try {
-    res = await fetch(url, { cache: "no-store", ...init });
-  } catch {
-    return { ok: false, error: { status: 0, code: "", message: "" } };
-  }
-  if (!res.ok) return { ok: false, error: await readFailure(res) };
-  try {
-    return { ok: true, data: (await res.json()) as T };
-  } catch {
-    return { ok: false, error: { status: res.status, code: "", message: "" } };
-  }
 }
 
 export async function fetchSlots(day: Day, formulaId: string): Promise<Result<Slot[]>> {
@@ -55,11 +19,7 @@ export async function fetchSlots(day: Day, formulaId: string): Promise<Result<Sl
 }
 
 export function postBooking(input: BookingInput): Promise<Result<BookingResponse>> {
-  return call<BookingResponse>("/api/bookings", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(input),
-  });
+  return postJson<BookingResponse>("/api/bookings", input);
 }
 
 /** Formule choisie et son offre, retrouvées dans les familles reçues. */

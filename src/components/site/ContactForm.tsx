@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { postJson } from "@/lib/http/client";
+import { errorId, FieldError, Honeypot, SENDING_LABEL } from "./form-parts";
 
 // Formulaire de contact envoyé en JSON à POST /api/contact (specs/06 §6.4,
 // specs/07 §3.2), et carte OpenStreetMap insérée au clic.
@@ -18,15 +20,6 @@ export interface ContactFormProps {
   successText: string;
 }
 
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="type-small mt-1 text-terracotta-deep">
-      {message}
-    </p>
-  );
-}
-
 export function ContactForm({ topics, initialTopic, successText }: ContactFormProps) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const fields = status.kind === "error" ? status.fields : {};
@@ -36,32 +29,18 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
     setStatus({ kind: "sending" });
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: text("firstName"),
-          lastName: text("lastName"),
-          email: text("email"),
-          phone: text("phone"),
-          topic: text("topic"),
-          message: text("message"),
-          consent: data.get("consent") === "on",
-          website: text("website"),
-        }),
-      });
-      if (res.ok) {
-        setStatus({ kind: "done" });
-        return;
-      }
-      const body = (await res.json().catch(() => null)) as
-        | { error?: string; fields?: Record<string, string> }
-        | null;
-      setStatus({ kind: "error", message: body?.error ?? FAILED, fields: body?.fields ?? {} });
-    } catch {
-      setStatus({ kind: "error", message: FAILED, fields: {} });
-    }
+    const result = await postJson<{ ok: true }>("/api/contact", {
+      firstName: text("firstName"),
+      lastName: text("lastName"),
+      email: text("email"),
+      phone: text("phone"),
+      topic: text("topic"),
+      message: text("message"),
+      consent: data.get("consent") === "on",
+      website: text("website"),
+    });
+    if (result.ok) setStatus({ kind: "done" });
+    else setStatus({ kind: "error", message: result.error.message || FAILED, fields: result.error.fields ?? {} });
   }
 
   if (status.kind === "done") {
@@ -72,7 +51,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
     );
   }
 
-  const described = (name: string) => (fields[name] ? { "aria-describedby": `${name}-error`, "aria-invalid": true } : {});
+  const described = (name: string) => (fields[name] ? { "aria-describedby": errorId(name), "aria-invalid": true } : {});
   const labelClass = "type-label mb-2 block text-ink";
 
   return (
@@ -91,7 +70,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           className="field"
           {...described("firstName")}
         />
-        <FieldError id="firstName-error" message={fields.firstName} />
+        <FieldError name="firstName" error={fields.firstName} />
       </div>
       <div>
         <label htmlFor="contact-lastName" className={labelClass}>
@@ -105,7 +84,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           className="field"
           {...described("lastName")}
         />
-        <FieldError id="lastName-error" message={fields.lastName} />
+        <FieldError name="lastName" error={fields.lastName} />
       </div>
       <div>
         <label htmlFor="contact-email" className={labelClass}>
@@ -121,7 +100,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           className="field"
           {...described("email")}
         />
-        <FieldError id="email-error" message={fields.email} />
+        <FieldError name="email" error={fields.email} />
       </div>
       <div>
         <label htmlFor="contact-phone" className={labelClass}>
@@ -136,7 +115,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           className="field"
           {...described("phone")}
         />
-        <FieldError id="phone-error" message={fields.phone} />
+        <FieldError name="phone" error={fields.phone} />
       </div>
       {topics.length > 0 && (
         <div className="sm:col-span-2">
@@ -157,7 +136,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
               </option>
             ))}
           </select>
-          <FieldError id="topic-error" message={fields.topic} />
+          <FieldError name="topic" error={fields.topic} />
         </div>
       )}
       <div className="sm:col-span-2">
@@ -174,7 +153,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           className="field h-auto py-3"
           {...described("message")}
         />
-        <FieldError id="message-error" message={fields.message} />
+        <FieldError name="message" error={fields.message} />
       </div>
       <div className="sm:col-span-2">
         <div className="flex items-start gap-3">
@@ -194,12 +173,9 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
             .
           </label>
         </div>
-        <FieldError id="consent-error" message={fields.consent} />
+        <FieldError name="consent" error={fields.consent} />
       </div>
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="contact-website">Site web</label>
-        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
+      <Honeypot id="contact-website" />
       <div className="sm:col-span-2">
         {status.kind === "error" && (
           <p role="alert" className="mb-4 rounded-field border border-terracotta-deep px-4 py-3 text-terracotta-deep">
@@ -207,7 +183,7 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
           </p>
         )}
         <button type="submit" disabled={status.kind === "sending"} className="btn-primary w-full">
-          {status.kind === "sending" ? "Envoi en cours" : "Envoyer mon message"}
+          {status.kind === "sending" ? SENDING_LABEL : "Envoyer mon message"}
         </button>
       </div>
     </form>

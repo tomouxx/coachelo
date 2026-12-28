@@ -1,7 +1,8 @@
 // Messages et réactions du parcours de réservation (specs/04 §5), sans état :
 // BookingFlow les applique, tests/unit/booking-flow.test.ts les vérifie.
 import type { FormulaView } from "@/lib/catalog/types";
-import type { ApiFailure, Choice } from "./requests";
+import type { ApiFailure } from "@/lib/http/client";
+import type { Choice } from "./requests";
 import type { Step } from "./Steps";
 
 export const MSG = {
