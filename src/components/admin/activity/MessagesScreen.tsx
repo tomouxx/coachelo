@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { MessageView } from "@/app/api/admin/messages/view";
@@ -19,7 +20,7 @@ function sortMessages(list: MessageView[]): MessageView[] {
   );
 }
 
-export default function MessagesScreen({ initial }: { initial: MessageView[] }) {
+export default function MessagesScreen({ initial, onlyOpen = false }: { initial: MessageView[]; onlyOpen?: boolean }) {
   const [messages, setMessages] = useState(initial);
   const [status, setStatus] = useState<Status>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -62,6 +63,14 @@ export default function MessagesScreen({ initial }: { initial: MessageView[] }) 
         title="Messages"
         intro={open > 0 ? `${open} message${open > 1 ? "s" : ""} à traiter.` : "Tous les messages sont traités."}
       />
+      {onlyOpen && (
+        <p className="mb-4 text-sm text-taupe">
+          Seuls les messages à traiter sont affichés.{" "}
+          <Link href="/admin/messages" className="font-medium text-terracotta-deep hover:underline">
+            Voir tous les messages
+          </Link>
+        </p>
+      )}
       <StatusRegion status={status} className="mb-4" />
       {messages.length === 0 && <p className="rounded-card bg-ivory p-10 text-center text-taupe shadow-card">Aucun message pour le moment.</p>}
       <ul className="space-y-4">

@@ -1,5 +1,6 @@
 import type { ContactMessage } from "@prisma/client";
 import { z } from "zod";
+import { messagesWhere, type MessageFilters } from "@/lib/admin/activity";
 import { prisma } from "@/lib/db";
 
 // Messages du formulaire de contact (specs/05 §5.3).
@@ -35,8 +36,9 @@ export function toMessageView(m: ContactMessage): MessageView {
 export const MAX_MESSAGES = 200;
 
 /** Non traités d'abord, puis du plus récent au plus ancien (`US-38`), 200 au plus comme les réservations. */
-export async function listMessages(): Promise<MessageView[]> {
+export async function listMessages(f: MessageFilters = {}): Promise<MessageView[]> {
   const rows = await prisma.contactMessage.findMany({
+    where: messagesWhere(f),
     orderBy: [{ handled: "asc" }, { createdAt: "desc" }, { id: "desc" }],
     take: MAX_MESSAGES,
   });

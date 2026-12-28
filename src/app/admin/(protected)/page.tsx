@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { toBookingView } from "@/app/api/admin/bookings/view";
 import StatusBadge from "@/components/admin/activity/StatusBadge";
+import { dashboardCounters } from "@/components/admin/activity/dashboard";
 import { formatInstant } from "@/components/admin/activity/format";
 import { requireAdminPage } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
+import { todayInZurich } from "@/lib/time/zurich";
 
-// Tableau de bord (specs/05 §1.3) : trois compteurs, des raccourcis et les huit
+// Tableau de bord (specs/05 §1.3) : quatre compteurs, des raccourcis et les huit
 // dernières réservations. Aucun compteur d'articles (US-23, US-38).
 
 export const metadata: Metadata = { title: "Tableau de bord" };
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SHORTCUTS = [
   { label: "Modifier mes tarifs", href: "/admin/tarifs" },
@@ -22,25 +22,10 @@ const SHORTCUTS = [
 
 export default async function DashboardPage() {
   const session = await requireAdminPage();
-  const now = new Date();
-  const [pending, upcoming, unread, latest] = await Promise.all([
-    prisma.booking.count({ where: { status: "PENDING" } }),
-    prisma.booking.count({
-      where: {
-        kind: "SLOT",
-        status: { in: ["PENDING", "CONFIRMED"] },
-        startsAt: { gte: now, lte: new Date(now.getTime() + WEEK_MS) },
-      },
-    }),
-    prisma.contactMessage.count({ where: { handled: false } }),
+  const [counters, latest] = await Promise.all([
+    dashboardCounters(todayInZurich()),
     prisma.booking.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 8 }),
   ]);
-
-  const counters = [
-    { label: "Réservations en attente", value: pending, href: "/admin/reservations?statut=PENDING" },
-    { label: "Rendez-vous des 7 prochains jours", value: upcoming, href: "/admin/reservations?periode=7j" },
-    { label: "Messages à traiter", value: unread, href: "/admin/messages" },
-  ];
 
   return (
     <div className="max-w-5xl">
@@ -49,7 +34,7 @@ export default async function DashboardPage() {
         <p className="mt-2 text-taupe">Voici ce qui t&apos;attend aujourd&apos;hui.</p>
       </header>
 
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {counters.map((c) => (
           <li key={c.href}>
             <Link href={c.href} className="block h-full rounded-card bg-ivory p-6 shadow-card transition-colors hover:bg-nude/60">

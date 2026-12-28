@@ -66,11 +66,25 @@ Composants partagés dans `src/components/admin/ui/` : `SaveBar`, `StatusRegion`
 
 `src/app/admin/(protected)/page.tsx` salue par `session.name` et affiche :
 
-| Compteur | Requête | Lien |
+| Compteur | Filtres de la liste | Lien |
 |---|---|---|
-| Réservations en attente | `Booking` avec `status=PENDING` | `/admin/reservations?statut=PENDING` |
-| Rendez-vous des 7 prochains jours | `Booking` `kind=SLOT`, `status` dans `PENDING`, `CONFIRMED`, `startsAt` entre maintenant et 7 jours | `/admin/reservations?periode=7j` |
-| Messages à traiter | `ContactMessage` avec `handled=false` | `/admin/messages` |
+| Rendez-vous en attente | onglet Rendez-vous (`kind=SLOT`), `status=PENDING` | `/admin/reservations?onglet=rendez-vous&statut=PENDING` |
+| Demandes en attente | onglet Demandes (`kind=REQUEST`), `status=PENDING` | `/admin/reservations?onglet=demandes&statut=PENDING` |
+| Rendez-vous confirmés, 7 prochains jours | onglet Rendez-vous, `status=CONFIRMED`, période « 7 prochains jours » | `/admin/reservations?onglet=rendez-vous&statut=CONFIRMED&periode=7j` |
+| Messages à traiter | `ContactMessage` avec `handled=false` | `/admin/messages?statut=a-traiter` |
+
+Règles des compteurs :
+
+1. Chaque compteur part des filtres que porte son lien
+   (`src/components/admin/activity/dashboard.ts`), les convertit comme la page
+   qu'il ouvre (`toBookingFilters`, `messageFiltersFromParams`) et compte avec
+   la clause de la liste : `bookingsWhere` et `messagesWhere` de
+   `src/lib/admin/activity.ts`, qu'utilisent aussi `listBookings` et
+   `listMessages`. Le compteur vaut donc le nombre de lignes de la liste, à la
+   borne de 200 lignes près.
+2. `/admin/messages?statut=a-traiter` n'affiche que les messages à traiter,
+   avec un lien « Voir tous les messages ». Sans paramètre, l'écran les
+   affiche tous (5.3).
 
 Raccourcis : « Modifier mes tarifs » (`/admin/tarifs`), « Modifier mes textes »
 (`/admin/contenu`), « Changer mon logo » (`/admin/identite`), « Voir le site ».

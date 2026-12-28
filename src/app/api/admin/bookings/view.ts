@@ -1,9 +1,10 @@
 import type { Booking, Prisma } from "@prisma/client";
 import { z } from "zod";
+import { bookingsWhere, type BookingFilters } from "@/lib/admin/activity";
 import { bookingKindSchema, bookingStatusSchema, type BookingKind, type BookingStatus, type PriceTier } from "@/lib/catalog/types";
 import { formulaPriceTexts, priceTextOf } from "@/lib/booking/price-text";
 import { prisma } from "@/lib/db";
-import { addDays, isDay, zurichToUtc } from "@/lib/time/zurich";
+import { isDay } from "@/lib/time/zurich";
 
 // Réservations du back-office (specs/05 §5.1) : filtres, liste et forme des réponses.
 
@@ -18,13 +19,6 @@ export const bookingsQuery = z.object({
   du: z.union([day, z.literal("")]).optional(),
   au: z.union([day, z.literal("")]).optional(),
 });
-
-export interface BookingFilters {
-  status?: BookingStatus;
-  kind?: BookingKind;
-  from?: string; // jour de Zurich, inclus
-  to?: string; // jour de Zurich, inclus
-}
 
 export function filtersFromQuery(q: z.infer<typeof bookingsQuery>): BookingFilters {
   return {
@@ -89,26 +83,8 @@ export function toBookingView(b: Booking, texts: Map<string, string> = new Map()
   };
 }
 
-/**
- * La période porte sur le rendez-vous (`startsAt`) d'un créneau et sur la date
- * de création d'une demande, chacun selon son onglet.
- */
-function periodWhere(f: BookingFilters): Prisma.BookingWhereInput {
-  if (!f.from && !f.to) return {};
-  const range: Prisma.DateTimeFilter = {};
-  if (f.from) range.gte = zurichToUtc(f.from, 0);
-  if (f.to) range.lt = zurichToUtc(addDays(f.to, 1), 0);
-  const slot = { kind: "SLOT", startsAt: range };
-  const request = { kind: "REQUEST", createdAt: range };
-  if (f.kind === "SLOT") return slot;
-  if (f.kind === "REQUEST") return request;
-  return { OR: [slot, request] };
-}
-
 export async function listBookings(f: BookingFilters = {}): Promise<BookingView[]> {
-  const where: Prisma.BookingWhereInput = { ...periodWhere(f) };
-  if (f.status) where.status = f.status;
-  if (f.kind) where.kind = f.kind;
+  const where = bookingsWhere(f);
   const orderBy: Prisma.BookingOrderByWithRelationInput[] =
     f.kind === "SLOT" ? [{ startsAt: "asc" }, { id: "asc" }] : [{ createdAt: "desc" }, { id: "desc" }];
   const rows = await prisma.booking.findMany({ where, orderBy, take: MAX_BOOKINGS });
