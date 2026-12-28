@@ -67,6 +67,10 @@ describe("textes légaux par défaut", () => {
     );
   });
 
+  it("la confidentialité ne décrit aucun choix absent de CookieNotice (specs/07 §7.1)", () => {
+    assert.doesNotMatch(text("legal.privacy"), /Ne pas me compter|bouton/i);
+  });
+
   it("les CGV reprennent les règles publiques de la grille 2027", () => {
     assert.equal(headings("legal.cgv").length, 11);
     assertAll(

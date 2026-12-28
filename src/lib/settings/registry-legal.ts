@@ -76,7 +76,7 @@ const PRIVACY: Section[] = [
   [
     "Mesure d'audience",
     "Si la mesure d'audience est activée, le site compte ses visites avec Plausible, sans cookie. Elle donne des chiffres globaux, comme le nombre de visites par page.",
-    "Une ligne en bas de chaque page le signale. Son bouton « Ne pas me compter » te retire du comptage sur ton appareil.",
+    "Une phrase en bas de chaque page le signale et renvoie ici.",
   ],
   [
     "Tes droits",
