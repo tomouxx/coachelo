@@ -48,6 +48,19 @@
     font-size: 36px;
     line-height: 1.15;
   }
+  /* Phrase du manifeste : elle suit la largeur de la fenêtre pour remplir la scène. */
+  .type-manifesto {
+    @apply font-display font-normal;
+    font-size: clamp(2.5rem, 11vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+  @media (min-width: 768px) {
+    .type-manifesto {
+      font-size: clamp(3.5rem, 6.6vw, 6.5rem);
+      line-height: 1.06;
+    }
+  }
   .type-h3 {
     @apply font-display font-normal;
     font-size: 28px;
