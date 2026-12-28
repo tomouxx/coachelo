@@ -65,45 +65,14 @@ Le modèle est `.env.example`. `src/lib/env.ts` valide les variables au premier 
 
 ## Déploiement chez Infomaniak
 
-L'hébergement visé est un hébergement mutualisé Infomaniak avec Node.js et MySQL. La version de Node proposée est à relever au moment du déploiement (20.9 au minimum).
+Le guide pas à pas est `deploy/README.md` : savoir quel hébergement on possède, créer la base MySQL et le site Node.js sur une adresse de test, renseigner `.env` à partir de `deploy/env.production.example`, construire, créer les tables, créer le premier compte, vérifier, puis basculer le domaine définitif.
 
-### Préparer l'hébergement
+Deux contrôles servent au déploiement :
 
-1. Dans le Manager, créer la base MySQL et noter l'hôte, le nom de la base, l'utilisateur et le mot de passe.
-2. Créer l'adresse d'envoi (`contact@elodieduhayon.ch`) et son mot de passe SMTP.
-3. Activer Node.js sur le site, associer le domaine et activer le certificat TLS.
-4. Saisir les variables d'environnement de la section précédente avec leurs valeurs de production, dont `MAIL_TRANSPORT="smtp"` et des chemins absolus pour `UPLOAD_DIR` et `OUTBOX_DIR`, en dehors du dossier du code.
+- `node --env-file=.env scripts/predeploy-check.mjs` (ou `npm run predeploy` quand les variables sont déjà dans l'environnement) vérifie la version de Node, les variables obligatoires, la longueur de `SESSION_SECRET`, la connexion à la base et l'écriture dans `UPLOAD_DIR`. Il sort en code 1 au premier manque.
+- `GET /api/health` répond `{ "ok": true }` quand la base répond, sans autre information.
 
-### Installer et construire
-
-Sur le serveur, dans le dossier du code :
-
-```bash
-npm ci                 # les dépendances de développement servent au build et au seed
-npm run build          # génère le client Prisma MySQL puis construit le site
-npx prisma db push     # crée les tables d'après prisma/schema.prisma
-npm run start          # ou commande de démarrage du gestionnaire Node.js d'Infomaniak
-```
-
-Le premier déploiement crée le schéma par `prisma db push`. Il n'y a pas encore de migrations versionnées : elles commenceront après la mise en ligne. Lors d'une mise à jour qui change `prisma/schema.prisma`, relancer `npx prisma db push` après le build, et lire attentivement son avertissement s'il annonce une perte de données.
-
-### Créer le premier compte
-
-Une seule fois, après `prisma db push` :
-
-```bash
-SEED_ADMIN_EMAIL=elodie@exemple.ch SEED_ADMIN_NAME="Élodie" SEED_ADMIN_PASSWORD="un-mot-de-passe-long" npm run seed
-```
-
-Le script crée le compte si la table des comptes est vide, puis le catalogue 2027 et les disponibilités par défaut si leurs tables sont vides. Il ne modifie jamais une ligne existante, on peut donc le relancer sans risque. Le second compte se crée ensuite depuis le back-office (Paramètres, onglet Comptes).
-
-Se connecter sur `/admin/login`, puis retirer `SEED_ADMIN_PASSWORD` des variables de l'hébergement.
-
-### Vérifier
-
-Depuis un poste quelconque, `bash scripts/smoke.sh https://www.elodieduhayon.ch` lance les mêmes contrôles qu'en local.
-
-À relever au déploiement : la façon dont le mandataire d'Infomaniak transmet `x-forwarded-for`, qui sert de clé aux limites de fréquence (`specs/07 §4.1`).
+`prisma/mysql-init.sql` est le SQL de création des tables MySQL, produit par `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script`. Il se régénère après toute modification du schéma.
 
 ## Sauvegarde
 
