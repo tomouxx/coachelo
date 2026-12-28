@@ -11,8 +11,8 @@ import { StepsScene } from "@/components/site/home/StepsScene";
 import { TestimonialsScene } from "@/components/site/home/TestimonialsScene";
 import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
-import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings/store";
+import { getPublishedTestimonials } from "@/lib/testimonials";
 
 // Accueil en dix scènes (specs/06 §5), rendu côté serveur.
 
@@ -24,12 +24,7 @@ export default async function Page() {
   const [s, catalog, testimonials] = await Promise.all([
     getSettings(),
     getCatalog(),
-    prisma.testimonial.findMany({
-      where: { published: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      take: MAX_TESTIMONIALS,
-      select: { id: true, name: true, program: true, quote: true },
-    }),
+    getPublishedTestimonials(MAX_TESTIMONIALS),
   ]);
 
   return (
