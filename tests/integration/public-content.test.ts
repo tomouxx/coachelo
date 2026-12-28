@@ -107,6 +107,21 @@ describe("rendu public sans mots retirés", () => {
         assert.ok(levels[i] <= levels[i - 1] + 1, `saut de niveau : ${levels.join(" ")}`);
       }
     });
+
+    it(`la page ${name} ne renvoie à aucun texte à rédiger ni à un mot retiré`, () => {
+      const html = (rendered.get(name) ?? "").toLowerCase();
+      assert.equal(html.includes("à rédiger"), false);
+      for (const word of RETIRED) assert.equal(html.includes(word.toLowerCase()), false, `« ${word} » trouvé`);
+    });
+  }
+
+  for (const name of ["mentions-legales", "confidentialite"]) {
+    it(`la page ${name} affiche l'éditrice et son e-mail depuis les réglages`, () => {
+      const html = rendered.get(name) ?? "";
+      assert.ok(html.includes("Coordonnées"));
+      assert.ok(html.includes("Élodie Duhayon"), "brand.name absent");
+      assert.ok(html.includes('href="mailto:contact@coachelo.ch"'), "contact.email absent");
+    });
   }
 
   it("l'accueil contient « Coach sportive »", () => {
