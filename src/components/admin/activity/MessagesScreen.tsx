@@ -10,15 +10,10 @@ import ScreenHeader from "@/components/admin/ui/ScreenHeader";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import StatusRegion, { SAVED, type Status } from "@/components/admin/ui/StatusRegion";
 import { formatInstant } from "./format";
+import { withSavedMessage } from "./messages-list";
 
 // Écran Messages : non traités d'abord, puis par date décroissante (specs/05 §5.3, US-38).
 // Le texte est rendu en clair, ses sauts de ligne conservés par CSS.
-
-function sortMessages(list: MessageView[]): MessageView[] {
-  return [...list].sort(
-    (a, b) => Number(a.handled) - Number(b.handled) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
-  );
-}
 
 export default function MessagesScreen({ initial, onlyOpen = false }: { initial: MessageView[]; onlyOpen?: boolean }) {
   const [messages, setMessages] = useState(initial);
@@ -33,7 +28,7 @@ export default function MessagesScreen({ initial, onlyOpen = false }: { initial:
     setStatus(null);
     try {
       const saved = await apiFetch<MessageView>("PATCH", `/api/admin/messages/${m.id}`, { handled: !m.handled });
-      setMessages((list) => sortMessages(list.map((x) => (x.id === saved.id ? saved : x))));
+      setMessages((list) => withSavedMessage(list, saved, onlyOpen));
       setStatus(SAVED);
       router.refresh();
     } catch (err) {
