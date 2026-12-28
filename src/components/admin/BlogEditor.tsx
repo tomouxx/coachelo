@@ -32,12 +32,12 @@ export default function BlogEditor({
 
   if (!editor) return null;
 
-  const btn = "p-2 rounded hover:bg-brand-nude/40 text-brand-dark";
-  const active = "bg-brand-nude text-brand-terracotta";
+  const btn = "p-2 rounded hover:bg-nude/40 text-ink";
+  const active = "bg-nude text-terracotta-deep";
 
   return (
-    <div className="border border-brand-divider rounded-lg bg-white">
-      <div className="flex flex-wrap items-center gap-1 border-b border-brand-divider p-2">
+    <div className="border border-line rounded-lg bg-white">
+      <div className="flex flex-wrap items-center gap-1 border-b border-line p-2">
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}

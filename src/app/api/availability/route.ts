@@ -1,15 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getAvailableSlots } from "@/lib/availability";
+// Créneaux libres d'un jour pour une formule : specs/04 §3.1.
+import { availabilityQuery, type AvailabilityResponse } from "@/lib/booking/schema";
+import { getAvailableSlots } from "@/lib/booking/slots";
+import { getFormulaForBooking } from "@/lib/catalog/queries";
+import { FormulaNotBookable, FormulaNotFound } from "@/lib/http/errors";
+import { handle, json } from "@/lib/http/handler";
+import { clientIp, key, rateLimit } from "@/lib/security/rate-limit";
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const dateStr = searchParams.get("date");
-  const duration = Number(searchParams.get("duration") || 60);
-  if (!dateStr) return NextResponse.json({ error: "Missing date" }, { status: 400 });
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return NextResponse.json({ error: "Bad date" }, { status: 400 });
-  const slots = await getAvailableSlots(date, duration);
-  return NextResponse.json({
-    slots: slots.map((s) => ({ start: s.start.toISOString(), end: s.end.toISOString() }))
-  });
-}
+export const GET = handle(async (req) => {
+  await rateLimit(key("availability", clientIp(req)), 300, 3600);
+  const query = availabilityQuery.parse(Object.fromEntries(req.nextUrl.searchParams));
+  const b = await getFormulaForBooking(query.formule);
+  if (!b) throw new FormulaNotFound();
+  const { bookingMode, durationMin } = b.formula;
+  if (bookingMode !== "SLOT" || !durationMin) throw new FormulaNotBookable();
+  const body: AvailabilityResponse = { slots: await getAvailableSlots(query.day, durationMin) };
+  return json(body, 200, { "Cache-Control": "no-store" });
+});

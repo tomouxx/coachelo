@@ -1,32 +1,22 @@
-export function cn(...classes: (string | false | null | undefined)[]) {
-  return classes.filter(Boolean).join(" ");
-}
+// Utilitaires sans dépendance (specs/05 §3.2).
 
-export function formatDateFR(d: Date | string) {
-  return new Intl.DateTimeFormat("fr-CH", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).format(new Date(d));
-}
-
-export function formatTimeFR(d: Date | string) {
-  return new Intl.DateTimeFormat("fr-CH", {
-    hour: "2-digit",
-    minute: "2-digit"
-  }).format(new Date(d));
-}
-
-export function formatDateTimeFR(d: Date | string) {
-  return `${formatDateFR(d)} à ${formatTimeFR(d)}`;
-}
-
-export function slugify(s: string) {
-  return s
-    .toLowerCase()
+/** Minuscules sans accents, tirets entre les mots, 80 caractères au plus, sans tiret final. */
+export function slugify(text: string): string {
+  return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+}
+
+/** Texte comparable : sans accents, en minuscules, sans espaces de bord. */
+export function plainText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 }

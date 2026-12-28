@@ -1,60 +1,68 @@
-import { prisma } from "@/lib/prisma";
-import { getSettings } from "@/lib/settings";
-import BookingForm from "@/components/BookingForm";
-import { Phone, MapPin, Clock } from "lucide-react";
+import Link from "next/link";
+import { BookingAside } from "@/components/booking/BookingAside";
+import { BookingFlow } from "@/components/booking/BookingFlow";
+import { AccentTitle } from "@/components/site/AccentTitle";
+import { getClosedDays, HORIZON_DAYS } from "@/lib/booking/slots";
+import { bookableFamilies, findDiscoveryFormula } from "@/lib/catalog/bookable";
+import { getCatalog } from "@/lib/catalog/queries";
+import { getSettings } from "@/lib/settings/store";
+import { addDays } from "@/lib/time/zurich";
 
-export const metadata = { title: "Réservation" };
+// Réservation (specs/06 §6.5, specs/04 §5).
 
-export default async function ReservationPage({ searchParams }: { searchParams: { service?: string } }) {
-  const [services, contactS, pageS] = await Promise.all([
-    prisma.service.findMany({
-      where: { active: true },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, slug: true, name: true, durationMin: true, priceLabel: true }
-    }).catch(() => []),
-    getSettings("contact_info").catch((): Record<string, string> => ({})),
-    getSettings("contact_page").catch((): Record<string, string> => ({}))
-  ]);
+export const dynamic = "force-dynamic";
 
-  const c = (key: string, fallback: string) => contactS[key] || fallback;
-  const pg = (key: string, fallback: string) => pageS[key] || fallback;
+export default async function Page({ searchParams }: { searchParams: Promise<{ formule?: string | string[] }> }) {
+  const [settings, catalog, params] = await Promise.all([getSettings(), getCatalog(), searchParams]);
+  const today = catalog.pricing.today;
+  const lastDay = addDays(today, HORIZON_DAYS);
+  const closedDays = await getClosedDays(today, lastDay);
+  const families = bookableFamilies(catalog.families);
+  const raw = Array.isArray(params.formule) ? params.formule[0] : params.formule;
+  const preselected = raw?.trim() ? raw.trim() : null;
 
   return (
     <>
-      <section className="container-editorial pt-20 pb-12 text-center">
-        <p className="eyebrow">Réservation</p>
-        <h1 className="section-title mt-3">Réserve ta séance</h1>
-        <p className="mt-5 max-w-xl mx-auto text-brand-taupe">
-          Choisis ta prestation, un créneau, et c&apos;est parti.
-        </p>
-      </section>
-
-      <section className="container-editorial pb-24 grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <BookingForm services={services} preselectedSlug={searchParams.service} />
+      <section className="bg-ink text-ivory">
+        <div className="container-site py-20 text-center lg:py-28">
+          <p className="type-label text-rose-light">Réservation</p>
+          <h1 className="type-display accent-on-dark mt-4">
+            <AccentTitle title={settings["booking.title"] ?? ""} accent={settings["booking.titleAccent"] ?? ""} />
+          </h1>
+          {settings["booking.subtitle"] && (
+            <p className="type-body-lg mx-auto mt-6 max-w-2xl text-ivory/80">{settings["booking.subtitle"]}</p>
+          )}
         </div>
-
-        <aside className="space-y-8">
-          <div className="bg-brand-dark text-brand-ivory rounded-xl2 p-8">
-            <h3 className="font-serif text-xl font-semibold text-brand-roseLight">
-              {pg("contact_discovery_title", "Appel découverte 15 min")}
-            </h3>
-            <p className="mt-3 text-sm text-brand-ivory/80">
-              {pg("contact_discovery_text", "On fait connaissance, on parle de tes objectifs, on voit si on est faites pour travailler ensemble. Sans engagement.")}
-            </p>
-            <a href={`tel:${c("contact_phone", "+41000000000").replace(/\s/g, "")}`} className="mt-5 btn btn-primary w-full">
-              {pg("contact_discovery_cta", "Planifier mon appel")}
-            </a>
-          </div>
-
-          <div className="bg-brand-nude rounded-xl2 p-8 space-y-3 text-sm">
-            <h3 className="font-serif text-xl font-semibold">Infos pratiques</h3>
-            <p className="flex items-center gap-2"><MapPin size={16} className="text-brand-rose" /> {c("contact_address", "Poliez-Pittet, Suisse")}</p>
-            <p className="flex items-center gap-2"><Phone size={16} className="text-brand-rose" /> {c("contact_phone", "+41 00 000 00 00")}</p>
-            <p className="flex items-center gap-2"><Clock size={16} className="text-brand-rose" /> {pg("contact_hours", "Lun-Ven 8h-19h · Sam 9h-13h")}</p>
-          </div>
-        </aside>
       </section>
+
+      <div className="container-site space-y-16 py-16 lg:space-y-20 lg:py-24">
+        <noscript>
+          <p className="type-body rounded-card bg-nude p-6 text-ink">
+            La réservation en ligne demande JavaScript. Tu peux aussi{" "}
+            <Link href="/contact" className="text-terracotta-deep underline">
+              m&apos;écrire depuis la page contact
+            </Link>
+            .
+          </p>
+        </noscript>
+
+        <BookingFlow
+          key={preselected ?? ""}
+          families={families}
+          preselectedFormulaId={preselected}
+          calendar={{ today, lastDay, closedDays }}
+          pricing={catalog.pricing}
+          contactEmail={(settings["contact.email"] ?? "").trim()}
+          texts={{
+            slotNote: settings["booking.slotNote"] ?? "",
+            requestNote: settings["booking.requestNote"] ?? "",
+            successTitle: settings["booking.successTitle"] ?? "",
+            successText: settings["booking.successText"] ?? "",
+          }}
+        />
+
+        <BookingAside settings={settings} discoveryFormulaId={findDiscoveryFormula(families)?.id ?? null} />
+      </div>
     </>
   );
 }

@@ -1,14 +1,7 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import CookieBanner from "@/components/CookieBanner";
+import { PublicShell } from "@/components/site/PublicShell";
+
+// Gabarit commun des pages publiques (specs/06 §2.2).
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <CookieBanner />
-    </>
-  );
+  return <PublicShell>{children}</PublicShell>;
 }

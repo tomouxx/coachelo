@@ -1,98 +1,43 @@
-import { NextRequest, NextResponse } from "next/server";
+// Inscription à la newsletter : specs/07 §7.2. La réponse est la même que
+// l'adresse soit nouvelle, désinscrite ou déjà inscrite.
+import { randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db";
+import { NotFound } from "@/lib/http/errors";
+import { handle, json, parseJson } from "@/lib/http/handler";
+import { clientIp, key, rateLimit } from "@/lib/security/rate-limit";
+import { flag, getSettings } from "@/lib/settings/store";
+import { syncBrevoContact } from "./brevo";
 
-const schema = z.object({
-  email: z.string().email()
+const newsletterInput = z.object({
+  email: z.string().trim().toLowerCase().email().max(190),
+  website: z.string().max(200).default(""),
 });
 
-export async function POST(req: NextRequest) {
+async function subscribe(email: string): Promise<void> {
+  const existing = await prisma.newsletterSubscriber.findUnique({ where: { email } });
+  if (existing) {
+    if (existing.unsubscribed) {
+      await prisma.newsletterSubscriber.update({ where: { email }, data: { unsubscribed: false } });
+    }
+    return;
+  }
   try {
-    let body: any;
-    const contentType = req.headers.get("content-type") || "";
-
-    // Support both JSON and form-encoded (from the footer form)
-    if (contentType.includes("application/json")) {
-      body = await req.json();
-    } else {
-      const formData = await req.formData();
-      body = { email: formData.get("email") };
-    }
-
-    const { email } = schema.parse(body);
-
-    // Save to local DB
-    await prisma.newsletterSubscriber.upsert({
-      where: { email },
-      update: { unsubscribed: false, consent: true },
-      create: { email, consent: true }
-    });
-
-    // Sync to Brevo if configured
-    if (process.env.BREVO_API_KEY && process.env.BREVO_LIST_ID) {
-      try {
-        await fetch("https://api.brevo.com/v3/contacts", {
-          method: "POST",
-          headers: {
-            "api-key": process.env.BREVO_API_KEY,
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify({
-            email,
-            listIds: [Number(process.env.BREVO_LIST_ID)],
-            updateEnabled: true
-          })
-        });
-      } catch (brevoErr) {
-        console.error("Brevo sync error:", brevoErr);
-        // Don't fail the request — local DB is saved
-      }
-    }
-
-    // Redirect back for form submissions, JSON response for API calls
-    if (!contentType.includes("application/json")) {
-      return NextResponse.redirect(new URL("/?newsletter=ok", req.url), 303);
-    }
-    return NextResponse.json({ ok: true }, { status: 201 });
-  } catch (err: any) {
-    if (err?.issues) {
-      const contentType = req.headers.get("content-type") || "";
-      if (!contentType.includes("application/json")) {
-        return NextResponse.redirect(new URL("/?newsletter=error", req.url), 303);
-      }
-      return NextResponse.json({ error: "Email invalide" }, { status: 400 });
-    }
-    console.error(err);
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
+    await prisma.newsletterSubscriber.create({ data: { email, token: randomBytes(32).toString("hex") } });
+  } catch (err) {
+    // Inscription simultanée de la même adresse : la première ligne suffit.
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")) throw err;
   }
 }
 
-export async function DELETE(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const email = searchParams.get("email");
-  if (!email) return NextResponse.json({ error: "email manquant" }, { status: 400 });
+export const POST = handle(async (req) => {
+  if (!flag(await getSettings(), "feature.newsletter")) throw new NotFound();
+  await rateLimit(key("newsletter", clientIp(req)), 5, 3600);
+  const { email, website } = await parseJson(req, newsletterInput);
+  if (website) return json({ ok: true }, 201);
 
-  await prisma.newsletterSubscriber.updateMany({
-    where: { email },
-    data: { unsubscribed: true }
-  });
-
-  // Unsubscribe from Brevo too
-  if (process.env.BREVO_API_KEY) {
-    try {
-      await fetch(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`, {
-        method: "PUT",
-        headers: {
-          "api-key": process.env.BREVO_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ emailBlacklisted: true })
-      });
-    } catch {
-      // Silent fail
-    }
-  }
-
-  return NextResponse.json({ ok: true });
-}
+  await subscribe(email);
+  await syncBrevoContact(email);
+  return json({ ok: true }, 201);
+});

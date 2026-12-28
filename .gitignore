@@ -6,9 +6,11 @@ out
 .env.production
 *.log
 .DS_Store
-/public/uploads/*
-!/public/uploads/.gitkeep
+*.tsbuildinfo
+/storage/
 /prisma/*.db
 /prisma/*.db-journal
 .vercel
 credentials.txt
+next-env.d.ts
+/AGENTS.md

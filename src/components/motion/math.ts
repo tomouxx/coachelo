@@ -1,0 +1,45 @@
+// Calculs purs du moteur de mouvement (specs/06 §4.2). Aucun accès au DOM.
+
+export function clamp01(x: number): number {
+  if (Number.isNaN(x)) return 0;
+  return Math.min(1, Math.max(0, x));
+}
+
+/** Décalage vertical en px d'un élément selon sa distance au centre de la fenêtre. */
+export function parallaxOffset(rectTop: number, rectHeight: number, viewportH: number, speed: number): number {
+  return (rectTop + rectHeight / 2 - viewportH / 2) * speed;
+}
+
+/** Progression d'une scène épinglée : 0 à l'accroche, 1 au décrochage. */
+export function pinProgress(rectTop: number, rectHeight: number, viewportH: number): number {
+  const total = rectHeight - viewportH;
+  if (total <= 0) return 1;
+  return clamp01(-rectTop / total);
+}
+
+/** Progression d'entrée d'un bloc dans la fenêtre. */
+export function enterProgress(rectTop: number, viewportH: number, start = 0.9, end = 0.4): number {
+  return clamp01((start * viewportH - rectTop) / ((start - end) * viewportH));
+}
+
+export function heroScale(scrollY: number, viewportH: number, from = 1.15, to = 1, overVh = 0.8): number {
+  return from - clamp01(scrollY / (viewportH * overVh)) * (from - to);
+}
+
+export function activeIndex(progress: number, count: number): number {
+  return Math.min(count - 1, Math.floor(progress * count));
+}
+
+/** Le mot d'indice i est révélé si i <= résultat. */
+export function revealedCount(progress: number, count: number): number {
+  return Math.floor(progress * count);
+}
+
+export function effectiveSpeed(speed: number, viewportW: number): number {
+  return viewportW < 768 ? speed / 2 : speed;
+}
+
+/** Valeur écrite dans un style, arrondie à deux décimales (specs/06 §4.3). */
+export function round2(x: number): number {
+  return Math.round(x * 100) / 100;
+}
