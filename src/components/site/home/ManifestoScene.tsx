@@ -7,7 +7,7 @@ import { PIN_FIT, PIN_SCREEN } from "./parts";
 export function ManifestoScene({ text }: { text: string }) {
   if (!text) return null;
   return (
-    <PinnedScene heightVh={225} id="manifeste" className={`bg-ivory text-ink ${PIN_FIT}`}>
+    <PinnedScene heightVh={190} id="manifeste" className={`bg-ivory text-ink ${PIN_FIT}`}>
       <div className={`container-site flex items-center justify-center py-24 lg:py-32 ${PIN_SCREEN}`}>
         <WordReveal as="h2" text={text} className="type-h2 max-w-5xl text-center" />
       </div>

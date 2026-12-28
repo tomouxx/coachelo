@@ -39,6 +39,15 @@ export function effectiveSpeed(speed: number, viewportW: number): number {
   return viewportW < 768 ? speed / 2 : speed;
 }
 
+/**
+ * Rapproche `current` de `target` selon le temps écoulé, avec une constante de
+ * temps `tauMs` : le même mouvement quelle que soit la fréquence d'affichage.
+ */
+export function smoothToward(current: number, target: number, dtMs: number, tauMs: number): number {
+  if (tauMs <= 0 || dtMs <= 0) return dtMs <= 0 ? current : target;
+  return current + (target - current) * (1 - Math.exp(-dtMs / tauMs));
+}
+
 /** Valeur écrite dans un style, arrondie à deux décimales (specs/06 §4.3). */
 export function round2(x: number): number {
   return Math.round(x * 100) / 100;

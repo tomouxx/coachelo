@@ -40,7 +40,7 @@ export function PlacesScene({ s }: { s: Settings }) {
   }));
 
   return (
-    <PinnedScene heightVh={325} id="lieux" className={`bg-ivory text-ink ${PIN_FIT}`}>
+    <PinnedScene heightVh={260} id="lieux" className={`bg-ivory text-ink ${PIN_FIT}`}>
       <div className={`container-site grid content-center ${PIN_SCREEN} gap-6 py-20 lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:gap-y-10`}>
         <header className="lg:col-start-1 lg:self-end">
           <Eyebrow>{s["home.places.eyebrow"]}</Eyebrow>

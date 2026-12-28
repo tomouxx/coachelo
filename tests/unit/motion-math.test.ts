@@ -10,6 +10,7 @@ import {
   pinProgress,
   revealedCount,
   round2,
+  smoothToward,
 } from "@/components/motion/math";
 
 // Cas chiffrés de specs/06 §4.6, écart toléré 1e-9.
@@ -39,6 +40,16 @@ describe("motion-math", () => {
     close(heroScale(0, 800), 1.15);
     close(heroScale(320, 800), 1.075);
     close(heroScale(2000, 800), 1);
+  });
+
+  it("smoothToward", () => {
+    close(smoothToward(0, 100, 0, 110), 0);
+    close(smoothToward(0, 100, 110, 110), 100 * (1 - Math.exp(-1)));
+    close(smoothToward(100, 0, 110, 110), 100 * Math.exp(-1));
+    close(smoothToward(40, 40, 16, 110), 40);
+    close(smoothToward(0, 100, 16, 0), 100);
+    // Deux images de 8 ms valent une image de 16 ms.
+    close(smoothToward(smoothToward(0, 100, 8, 110), 100, 8, 110), smoothToward(0, 100, 16, 110));
   });
 
   it("activeIndex", () => {

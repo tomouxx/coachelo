@@ -16,7 +16,7 @@ const TRANSVERSE: SettingDef[] = [
   def("Identité", "brand.credential", "text", "Ligne de certification",
     "Infirmière diplômée · Fitness Trainer certifiée FITSPRO", { maxLength: 120 }),
   def("Identité", "brand.logo", "image", "Logo", "", {
-    help: "Sans logo, ton nom s'affiche en toutes lettres.",
+    help: "Sans logo téléversé, le monogramme et ton nom s'affichent.",
   }),
   def("Identité", "places.gym", "text", "Lieu en salle", "En salle à Cugy"),
   def("Identité", "places.gymDetail", "text", "Lieu en salle, précision", "Anatis Fitness Club, Cugy"),

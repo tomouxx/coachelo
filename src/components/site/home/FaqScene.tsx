@@ -1,7 +1,8 @@
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import type { FaqItem } from "@/lib/richtext/schema";
 
 // Scène 9, questions fréquentes (specs/06 §5) : <details> natifs, activables
-// au clavier, sans mouvement.
+// au clavier. La liste monte à son entrée dans la fenêtre.
 
 export function FaqScene({ title, items }: { title: string; items: FaqItem[] }) {
   if (items.length === 0) return null;
@@ -9,7 +10,8 @@ export function FaqScene({ title, items }: { title: string; items: FaqItem[] }) 
     <section id="faq" className="bg-nude py-24 text-ink lg:py-32">
       <div className="container-site max-w-3xl">
         <h2 className="type-h2 text-center">{title}</h2>
-        <div className="mt-12 divide-y divide-ink/15 border-y border-ink/15">
+        <RevealBlock className="mt-12">
+          <div className="divide-y divide-ink/15 border-y border-ink/15">
           {items.map((item, i) => (
             <details key={i} className="group">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
@@ -24,7 +26,8 @@ export function FaqScene({ title, items }: { title: string; items: FaqItem[] }) 
               <p className="text-long pb-6 text-ink/80">{item.a}</p>
             </details>
           ))}
-        </div>
+          </div>
+        </RevealBlock>
       </div>
     </section>
   );

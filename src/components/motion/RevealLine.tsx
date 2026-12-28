@@ -21,8 +21,8 @@ export function RevealLine({ axis, className = "" }: { axis: "x" | "y"; classNam
   const { scale, initial } = AXIS[axis];
 
   useMotionFrame({
-    read() {
-      if (ref.current) top.current = ref.current.getBoundingClientRect().top;
+    read(m) {
+      if (ref.current) top.current = ref.current.getBoundingClientRect().top + m.lag;
     },
     write(m) {
       if (ref.current) ref.current.style.transform = `${scale}(${round2(enterProgress(top.current, m.viewportH))})`;

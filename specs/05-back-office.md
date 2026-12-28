@@ -428,8 +428,8 @@ enregistrée qu'avec « Enregistrer ».
 Identité (`US-02`, `US-03`, `US-06`, `US-08`, `US-22`) :
 
 1. Logo : `MediaPicker` en mode logo (8.1), aperçu sur une tuile claire et
-   sur une tuile sombre, bouton « Retirer le logo ». Aide : « Sans logo, ton
-   nom s'affiche en toutes lettres. »
+   sur une tuile sombre, bouton « Retirer le logo ». Aide : « Sans logo
+   téléversé, le monogramme et ton nom s'affichent. »
 2. `brand.title` est obligatoire sur cet écran : une valeur vide est refusée
    avant l'envoi avec « L'intitulé ne peut pas être vide. »
 3. Un panneau « Aperçu de l'en-tête » rend `HeaderView`, la partie d'affichage

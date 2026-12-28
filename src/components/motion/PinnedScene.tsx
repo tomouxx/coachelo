@@ -59,7 +59,7 @@ export function PinnedScene({ heightVh, id, className, children }: PinnedScenePr
       const el = ref.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      measured.current = pinProgress(rect.top, rect.height, m.viewportH);
+      measured.current = pinProgress(rect.top + m.lag, rect.height, m.viewportH);
     },
     write() {
       scene.push(measured.current);

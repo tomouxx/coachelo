@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandMark } from "./BrandMark";
 import { HeaderNav } from "./HeaderNav";
 import type { NavItem } from "./nav";
 
@@ -10,7 +11,7 @@ import type { NavItem } from "./nav";
 export interface HeaderViewProps {
   name: string;
   title: string;
-  /** Image du logo déjà rendue (`SiteImage` sur le site), ou `null` pour le nom en toutes lettres. */
+  /** Image du logo déjà rendue (`SiteImage` sur le site), ou `null` pour le monogramme suivi du nom. */
   logo: ReactNode | null;
   nav: NavItem[];
   /** Faux pour l'aperçu : la barre ne colle pas au haut de la fenêtre. */
@@ -23,7 +24,12 @@ export function HeaderView({ name, title, logo, nav, sticky = true }: HeaderView
     <header className={`${position} h-header bg-ivory/80 backdrop-blur-md`}>
       <div className="container-site relative flex h-full items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-4">
-          {logo ?? <span className="font-display text-2xl leading-none text-ink">{name}</span>}
+          {logo ?? (
+            <>
+              <BrandMark className="h-12" />
+              <span className="font-display text-2xl leading-none text-ink">{name}</span>
+            </>
+          )}
           {title && (
             <span className="hidden text-[11px] font-medium uppercase tracking-[0.18em] text-taupe sm:inline [font-variant-caps:all-small-caps]">
               {title}

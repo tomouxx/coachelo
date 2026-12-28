@@ -4,10 +4,11 @@ import { todayInZurich } from "@/lib/time/zurich";
 import { contactLinks } from "./contact-links";
 import { ContactLinkText } from "./ContactLinkText";
 import { CookieNotice } from "./CookieNotice";
+import { BrandMark } from "./BrandMark";
 import { buildNav } from "./nav";
 import { NewsletterForm } from "./NewsletterForm";
 
-// Pied de page sur fond brun chaud, sans image (specs/06 §2.4, US-04).
+// Pied de page sur fond brun chaud, avec le monogramme (specs/06 §2.4).
 
 const LEGAL = [
   { href: "/mentions-legales", label: "Mentions légales" },
@@ -28,6 +29,7 @@ export async function Footer() {
     <footer className="bg-ink text-ivory [&_*:focus-visible]:outline-rose-light">
       <div className="container-site grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:py-20">
         <div className="space-y-3">
+          <BrandMark className="mb-5 h-16" />
           <p className="font-display text-2xl">{s["brand.name"]}</p>
           {s["brand.title"] && <p className="type-label text-rose-light">{s["brand.title"]}</p>}
           {s["brand.credential"] && <p className="type-small text-ivory/80">{s["brand.credential"]}</p>}

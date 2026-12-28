@@ -98,7 +98,7 @@ composant client `HeaderNav`.
 | Élément | Règle |
 |---|---|
 | Barre | `position: sticky`, `top: 0`, hauteur 72 px, fond ivoire à 80 % avec flou d'arrière-plan |
-| Logo | `brand.logo` renseigné : image `/media/<id>` de 40 px de haut, `alt` = `brand.name`. Vide : `brand.name` en Playfair Display (`US-03`) |
+| Logo | `brand.logo` renseigné : image `/media/<id>` de 40 px de haut, `alt` = `brand.name`. Vide : monogramme (`/monogramme-site.png`, 48 px, `alt` vide) suivi de `brand.name` en Playfair Display (`US-03`) |
 | Intitulé | `brand.title` en petites capitales espacées, masqué sous 640 px (`US-01`, `US-02`) |
 | Menu | produit par `buildNav(settings)` |
 | Bouton | « Réserver », pilule principale, vers `/reservation` |
@@ -118,7 +118,7 @@ courante porte `aria-current="page"`.
 
 ### 2.4 `Footer` (`src/components/site/Footer.tsx`)
 
-Fond brun chaud. Aucune image de logo (`US-04`).
+Fond brun chaud. Le monogramme (64 px, `alt` vide) précède le nom, décision du 28 décembre 2026 qui remplace `US-04`.
 
 | Colonne | Contenu |
 |---|---|
@@ -390,11 +390,11 @@ référence est l'accueil long du projet Stitch (`specs/maquettes/README.md`).
 
 | Ordre | Scène (`id`) | Composant | Contenu | Effet | Réglages lus |
 |---|---|---|---|---|---|
-| 1 | Hero (`accueil`) | `HeroScene` | sur-titre, titre `display` avec mot d'accent, sous-titre, deux boutons (`/reservation`, `/contact`), ligne `brand.credential` | `PinnedScene` de 200 vh. Photo plein cadre à l'opacité 0,6 sous un dégradé `ink`, `Parallax zoom {1.15, 1, 0.8}`. Bloc de texte en `Parallax speed={-0.12}` | `home.hero.*`, `brand.credential` |
-| 2 | Manifeste (`manifeste`) | `ManifestoScene` | une phrase en `h2`, centrée, sur fond `ivory` | `PinnedScene` de 225 vh, `WordReveal` | `home.manifesto` |
-| 3 | Trois lieux (`lieux`) | `PlacesScene` | à gauche sur-titre, titre et trois légendes numérotées. À droite trois photos | `PinnedScene` de 325 vh, `CrossFade` à trois éléments | `home.places.*`, `places.gym`, `places.outdoor`, `places.online` |
+| 1 | Hero (`accueil`) | `HeroScene` | sur-titre, titre `display` avec mot d'accent, sous-titre, deux boutons (`/reservation`, `/contact`), ligne `brand.credential` | `PinnedScene` de 175 vh. Photo plein cadre à l'opacité 0,6 sous un dégradé `ink`, `Parallax zoom {1.15, 1, 0.8}`. Bloc de texte en `Parallax speed={-0.12}` | `home.hero.*`, `brand.credential` |
+| 2 | Manifeste (`manifeste`) | `ManifestoScene` | une phrase en `h2`, centrée, sur fond `ivory` | `PinnedScene` de 190 vh, `WordReveal` | `home.manifesto` |
+| 3 | Trois lieux (`lieux`) | `PlacesScene` | à gauche sur-titre, titre et trois légendes numérotées. À droite trois photos | `PinnedScene` de 260 vh, `CrossFade` à trois éléments | `home.places.*`, `places.gym`, `places.outdoor`, `places.online` |
 | 4 | Offres (`offres`) | `FamiliesScene` | une carte par famille visible de type `FAMILY` : nom, `tagline`, nombre d'offres, prix d'appel (`specs/03 §5`), lien « Voir les formules » vers `/offres/<slug>` | `StackCards`, couleurs de l'accent de la famille | `home.offers.*`, catalogue |
-| 5 | Méthode nutrition (`methode`) | `NutritionScene` | sur-titre, titre, trois étapes numérotées | `PinnedScene` de 175 vh. Photo de fond à l'opacité 0,3, haute de 120 %, `Parallax speed={0.15}`. Étape `i` à l'opacité 1 si `i <= activeIndex(progress, 3)`, sinon 0,6 | `home.nutrition.*` |
+| 5 | Méthode nutrition (`methode`) | `NutritionScene` | sur-titre, titre, trois étapes numérotées | `PinnedScene` de 150 vh. Photo de fond à l'opacité 0,3, haute de 120 %, `Parallax speed={0.15}`. Étape `i` à l'opacité 1 si `i <= activeIndex(progress, 3)`, sinon 0,6 | `home.nutrition.*` |
 | 6 | À propos (`a-propos`) | `AboutScene` | portrait 3:4, sur-titre, titre, texte long, pastilles de `home.about.credentials`, lien vers `/a-propos` | portrait en `Parallax speed={0.08}`, texte en `Parallax speed={-0.05}` | `home.about.*` |
 | 7 | Témoignages (`temoignages`) | `TestimonialsScene` | une citation en `h2` italique par écran, prénom et programme | aucun rappel, une section de 100 vh par citation sous `[data-motion="on"]` | `home.testimonials.eyebrow`, `Testimonial` publiés, six au plus |
 | 8 | Étapes (`parcours`) | `StepsScene` | quatre étapes numérotées sur une ligne horizontale | la ligne est un filet `rose` en `transform: scaleX(enterProgress(…))`, origine à gauche | `home.steps.*` |

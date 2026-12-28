@@ -13,7 +13,7 @@ import { Eyebrow, PIN_FIT, PIN_SCREEN } from "./parts";
 
 export function NutritionScene({ s }: { s: Settings }) {
   return (
-    <PinnedScene heightVh={175} id="methode" className={`bg-ink text-ivory ${PIN_FIT}`}>
+    <PinnedScene heightVh={150} id="methode" className={`bg-ink text-ivory ${PIN_FIT}`}>
       <div className={`relative flex items-center overflow-hidden ${PIN_SCREEN}`}>
         <div className="absolute inset-x-0 -top-[10%] h-[120%]" aria-hidden="true">
           <Parallax speed={0.15} className="h-full w-full">

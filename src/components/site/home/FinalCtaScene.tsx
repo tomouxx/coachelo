@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import type { Settings } from "@/lib/settings/types";
 import { SiteImage } from "../SiteImage";
 import { AccentTitle } from "../AccentTitle";
@@ -22,17 +23,21 @@ export function FinalCtaScene({ s }: { s: Settings }) {
         </Parallax>
       </div>
       <div className="container-site relative flex min-h-[80vh] flex-col items-center justify-center py-32 text-center">
-        <h2 className="type-display accent-on-dark max-w-5xl">
-          <AccentTitle title={s["home.cta.title"] ?? ""} accent={s["home.cta.titleAccent"] ?? ""} />
-        </h2>
-        <div className="mt-12 flex flex-wrap justify-center gap-4">
+        <RevealBlock>
+          <h2 className="type-display accent-on-dark max-w-5xl">
+            <AccentTitle title={s["home.cta.title"] ?? ""} accent={s["home.cta.titleAccent"] ?? ""} />
+          </h2>
+        </RevealBlock>
+        <RevealBlock start={0.84} className="mt-12">
+          <div className="flex flex-wrap justify-center gap-4">
           <Link href="/reservation" className="btn-primary">
             Réserver une séance
           </Link>
           <Link href="/contact" className="btn-secondary-dark">
-            Me contacter
-          </Link>
-        </div>
+              Me contacter
+            </Link>
+          </div>
+        </RevealBlock>
       </div>
     </section>
   );

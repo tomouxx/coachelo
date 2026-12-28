@@ -20,12 +20,12 @@ export function Parallax({ speed, zoom, as: Tag = "div", className, children }: 
   const state = useRef({ center: 0, applied: 0 });
 
   useMotionFrame({
-    read() {
+    read(m) {
       const el = ref.current;
       if (!el || speed === undefined) return;
       const rect = el.getBoundingClientRect();
       // Le décalage déjà posé est retiré pour mesurer la place d'origine.
-      state.current.center = rect.top - state.current.applied + rect.height / 2;
+      state.current.center = rect.top + m.lag - state.current.applied + rect.height / 2;
     },
     write(m) {
       const el = ref.current;

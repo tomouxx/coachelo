@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RevealBlock } from "@/components/motion/RevealBlock";
 import { StackCards } from "@/components/motion/StackCards";
 import type { FamilyAccent } from "@/lib/catalog/types";
 import type { Settings } from "@/lib/settings/types";
@@ -36,12 +37,12 @@ export function FamiliesScene({ s, families }: { s: Settings; families: FamilyCa
   return (
     <section id="offres" className="bg-ivory py-24 text-ink lg:py-32">
       <div className="container-site">
-        <header className="mb-12 text-center lg:mb-16">
+        <RevealBlock as="header" className="mb-12 text-center lg:mb-16">
           {s["home.offers.eyebrow"] && (
             <p className="type-label text-terracotta-deep">{s["home.offers.eyebrow"]}</p>
           )}
           <h2 className="type-h2 mt-4">{s["home.offers.title"]}</h2>
-        </header>
+        </RevealBlock>
         <StackCards className="mx-auto max-w-5xl">
           {families.map((f) => {
             const a = ACCENTS[f.accent];
