@@ -1,0 +1,97 @@
+// Photos de départ du dépôt (public/photos), affichées par `SiteImage` tant
+// qu'aucune image n'est téléversée pour l'emplacement (specs/09 T8.5).
+
+export type PhotoSlot =
+  | "hero"
+  | "portrait"
+  | "place-gym"
+  | "place-outdoor"
+  | "place-online"
+  | "nutrition"
+  | "cta"
+  | "family-sport"
+  | "family-nutrition"
+  | "family-hybride";
+
+export interface Photo {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+const COMPETITION = "pendant une compétition de fitness en salle";
+
+export const PHOTOS: Record<PhotoSlot, Photo> = {
+  hero: {
+    src: "/photos/accueil-ouverture.jpg",
+    width: 1800,
+    height: 1200,
+    alt: `Élodie court sur la piste ${COMPETITION}, suivie de son coéquipier.`,
+  },
+  portrait: {
+    src: "/photos/portrait.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie sourit, assise sur un rameur, les mains sur la poignée.",
+  },
+  "place-gym": {
+    src: "/photos/lieu-salle.jpg",
+    width: 1200,
+    height: 1799,
+    alt: "Élodie pousse un traîneau chargé de disques, le sourire aux lèvres.",
+  },
+  "place-outdoor": {
+    src: "/photos/lieu-exterieur.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie tire sur les poignées d'un ergomètre sous une grande verrière ouverte sur le ciel.",
+  },
+  "place-online": {
+    src: "/photos/lieu-en-ligne.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie, concentrée, saisit les poignées d'un ergomètre de ski.",
+  },
+  nutrition: {
+    src: "/photos/methode-nutrition.jpg",
+    width: 1200,
+    height: 1800,
+    alt: `Élodie travaille sur un ergomètre de ski ${COMPETITION}.`,
+  },
+  cta: {
+    src: "/photos/appel-final.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie, les bras levés, vient de lancer un médecine-ball sous les arcades d'une grande halle.",
+  },
+  "family-sport": {
+    src: "/photos/famille-sport.jpg",
+    width: 1200,
+    height: 1800,
+    alt: `Élodie lance un médecine-ball vers une cible ${COMPETITION}.`,
+  },
+  "family-nutrition": {
+    src: "/photos/famille-nutrition.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie, les bras tendus vers le haut, sous une charpente en bois.",
+  },
+  "family-hybride": {
+    src: "/photos/famille-hybride.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie avance en fentes, un sac lesté sur les épaules, son coéquipier juste derrière.",
+  },
+};
+
+const FAMILY_PHOTOS: Record<string, PhotoSlot> = {
+  sport: "family-sport",
+  nutrition: "family-nutrition",
+  hybride: "family-hybride",
+};
+
+/** Emplacement de la photo de départ d'une famille, s'il en existe une. */
+export function familyPhoto(slug: string): PhotoSlot | undefined {
+  return Object.hasOwn(FAMILY_PHOTOS, slug) ? FAMILY_PHOTOS[slug] : undefined;
+}

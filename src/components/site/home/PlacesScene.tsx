@@ -10,9 +10,9 @@ import { Eyebrow, PIN_FIT, PIN_SCREEN } from "./parts";
 // relaient à droite, chacune avec son texte.
 
 const PLACES = [
-  { label: "places.gym", text: "home.places.gymText", image: "home.places.gymImage" },
-  { label: "places.outdoor", text: "home.places.outdoorText", image: "home.places.outdoorImage" },
-  { label: "places.online", text: "home.places.onlineText", image: "home.places.onlineImage" },
+  { label: "places.gym", text: "home.places.gymText", image: "home.places.gymImage", photo: "place-gym" },
+  { label: "places.outdoor", text: "home.places.outdoorText", image: "home.places.outdoorImage", photo: "place-outdoor" },
+  { label: "places.online", text: "home.places.onlineText", image: "home.places.onlineImage", photo: "place-online" },
 ] as const;
 
 export function PlacesScene({ s }: { s: Settings }) {
@@ -28,6 +28,7 @@ export function PlacesScene({ s }: { s: Settings }) {
         <SiteImage
           mediaId={s[p.image]}
           fallback="scene-dark"
+          photo={p.photo}
           className="aspect-[4/3] max-h-[45vh] w-full object-cover lg:aspect-[4/5] lg:max-h-[70vh]"
         />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/75 to-transparent p-6 pt-16 text-ivory sm:p-8 sm:pt-20">

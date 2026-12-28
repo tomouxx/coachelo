@@ -21,6 +21,7 @@ export function HeroScene({ s, discoveryHref }: { s: Settings; discoveryHref: st
             <SiteImage
               mediaId={s["home.hero.image"]}
               fallback="scene-dark"
+              photo="hero"
               alt=""
               priority
               className="h-full w-full object-cover opacity-60"

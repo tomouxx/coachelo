@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import type { PlaceLabels } from "@/components/offers/actions";
 import { OfferCard } from "@/components/offers/OfferCard";
+import { familyPhoto } from "@/components/site/photos";
 import { SiteImage } from "@/components/site/SiteImage";
 import { entryPriceLabel } from "@/lib/catalog/pricing";
 import type { FamilyAccent, FamilyView, PricingContext } from "@/lib/catalog/types";
@@ -36,7 +37,7 @@ export function FamilyChapter({ family, pricing, places, launchNote }: FamilyCha
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[10%] h-[120%]">
         <Parallax speed={0.12} className="h-full w-full">
-          <SiteImage mediaId={family.imageId} fallback="scene-dark" alt="" className={`h-full w-full object-cover ${tone.photo}`} />
+          <SiteImage mediaId={family.imageId} fallback="scene-dark" photo={familyPhoto(family.slug)} alt="" className={`h-full w-full object-cover ${tone.photo}`} />
         </Parallax>
       </div>
 

@@ -16,6 +16,7 @@ export function AboutScene({ s }: { s: Settings }) {
           <SiteImage
             mediaId={s["home.about.image"]}
             fallback="portrait"
+            photo="portrait"
             className="aspect-[3/4] w-full rounded-card bg-nude object-cover shadow-card"
           />
         </Parallax>

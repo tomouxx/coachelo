@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { PinnedScene } from "@/components/motion/PinnedScene";
+import { familyPhoto } from "@/components/site/photos";
 import { SiteImage } from "@/components/site/SiteImage";
 import type { FamilyView } from "@/lib/catalog/types";
 
@@ -15,7 +16,7 @@ export function FamilyHero({ family }: { family: FamilyView }) {
       <div className="relative flex h-full min-h-[70vh] items-end overflow-hidden">
         <div aria-hidden="true" className="absolute inset-0">
           <Parallax zoom={HERO_ZOOM} className="h-full w-full">
-            <SiteImage mediaId={family.imageId} fallback="scene-dark" alt="" priority className="h-full w-full object-cover" />
+            <SiteImage mediaId={family.imageId} fallback="scene-dark" photo={familyPhoto(family.slug)} alt="" priority className="h-full w-full object-cover" />
           </Parallax>
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/70 to-ink/60" />
         </div>

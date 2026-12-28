@@ -8,6 +8,8 @@ import PrivacyPage from "@/app/(public)/confidentialite/page";
 import LegalNoticePage from "@/app/(public)/mentions-legales/page";
 import OffersPage from "@/app/(public)/offres/page";
 import HomePage from "@/app/(public)/page";
+import { PHOTOS } from "@/components/site/photos";
+import { SiteImage } from "@/components/site/SiteImage";
 import { getCatalog } from "@/lib/catalog/queries";
 import { setSettings } from "@/lib/settings/store";
 import { prisma, resetDb } from "../helpers/db";
@@ -117,6 +119,37 @@ describe("rendu public sans mots retirés", () => {
     const html = rendered.get("accueil") ?? "";
     const href = html.match(/<a[^>]*href="([^"]*)"[^>]*>Appel découverte offert/)?.[1];
     assert.match(href ?? "", /^\/reservation\?formule=/);
+  });
+
+  it("l'accueil affiche les photos de départ, chacune une seule fois", () => {
+    const html = rendered.get("accueil") ?? "";
+    assert.ok(html.includes("/photos/"));
+    for (const slot of ["hero", "place-gym", "place-outdoor", "place-online", "nutrition", "portrait", "cta"] as const) {
+      const count = html.split(`src="${PHOTOS[slot].src}"`).length - 1;
+      assert.equal(count, 1, `${slot} : ${count}`);
+    }
+    assert.ok(html.includes(`alt="${PHOTOS["place-gym"].alt}"`), "texte alternatif d'un lieu");
+  });
+
+  it("la page Offres affiche la photo de chaque famille", () => {
+    const html = rendered.get("offres") ?? "";
+    for (const slot of ["family-sport", "family-nutrition", "family-hybride"] as const) {
+      assert.ok(html.includes(PHOTOS[slot].src), slot);
+    }
+  });
+
+  it("une image téléversée reste prioritaire sur la photo de départ", async () => {
+    const media = await prisma.mediaFile.create({
+      data: { storedName: "recette.jpg", mime: "image/jpeg", size: 10, width: 40, height: 30, alt: "Image téléversée", createdBy: "recette" },
+    });
+    const render = async (mediaId: string | null) => {
+      const { prelude } = await prerender(await SiteImage({ mediaId, fallback: "scene-dark", photo: "hero" }));
+      return new Response(prelude).text();
+    };
+    const uploaded = await render(media.id);
+    assert.ok(uploaded.includes(`src="/media/${media.id}"`), uploaded);
+    assert.equal(uploaded.includes("/photos/"), false);
+    assert.ok((await render(null)).includes(`src="${PHOTOS.hero.src}"`));
   });
 
   it("la formule masquée est absente du catalogue public", async () => {

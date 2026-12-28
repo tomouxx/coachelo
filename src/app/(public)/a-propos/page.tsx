@@ -40,6 +40,7 @@ export default async function Page() {
             <SiteImage
               mediaId={settings["about.hero.image"]}
               fallback="portrait"
+              photo="portrait"
               priority
               className="aspect-[3/4] w-full scale-110 object-cover"
             />
