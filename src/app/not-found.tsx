@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/site/PublicShell";
 
-// Page 404 (specs/06 §6.7, US-41), dans le gabarit public. Sert les adresses
-// sans route et celles que src/proxy.ts réécrit.
+// Page 404 (specs/06 §6.7, US-41), dans le gabarit public. Rendue par le
+// serveur pour les adresses sans route, dont les familles inconnues que
+// next.config.mjs réécrit. Après un notFound() levé par une page, Next.js 16.5
+// ne la rend qu'après exécution du JavaScript (specs/journal.md).
 
 export const metadata = { title: "Page introuvable" };
 

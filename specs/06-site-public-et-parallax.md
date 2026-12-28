@@ -37,9 +37,11 @@ un interrupteur par `flag(settings, clé)` (`specs/02 §4.1`).
 
 Règles :
 
-1. `/offres/[famille]` accepte `sport`, `nutrition` et `hybride`. Une famille
-   inconnue, masquée, sans offre visible ou de type `CARTE` (dont
-   `a-la-carte`) appelle `notFound()`.
+1. `/offres/[famille]` accepte `sport`, `nutrition` et `hybride`. Toute autre
+   valeur (dont `a-la-carte`) est réécrite par `next.config.mjs` vers une
+   adresse sans route, pour que la page 404 soit rendue par le serveur
+   (`FAMILY_PAGES`). Une de ces trois familles masquée, sans offre visible ou
+   devenue de type `CARTE` appelle `notFound()`.
 2. Les deux pages du blog commencent par
    `if (!flag(settings, "feature.blog")) notFound();` (`US-23`).
 3. `next.config.mjs` déclare quatre redirections permanentes (`US-10`,
