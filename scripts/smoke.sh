@@ -79,6 +79,11 @@ for path in /offres/a-la-carte /offres/inconnu /offres/inconnue /blog; do
   expect "$path" 404
 done
 
+# Page 404 rendue par le serveur, lisible sans JavaScript.
+expect /offres/inconnu 404
+contains /offres/inconnu "Page introuvable</h1>"
+contains /offres/inconnu "Retour à l&#x27;accueil"
+
 expect /rien 404
 contains /rien "Page introuvable</h1>"
 contains /rien "Aller au contenu"

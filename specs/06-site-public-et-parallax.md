@@ -37,9 +37,11 @@ un interrupteur par `flag(settings, clé)` (`specs/02 §4.1`).
 
 Règles :
 
-1. `/offres/[famille]` accepte `sport`, `nutrition` et `hybride`. Une famille
-   inconnue, masquée, sans offre visible ou de type `CARTE` (dont
-   `a-la-carte`) appelle `notFound()`.
+1. `/offres/[famille]` accepte `sport`, `nutrition` et `hybride`. Toute autre
+   valeur (dont `a-la-carte`) est réécrite par `next.config.mjs` vers une
+   adresse sans route, pour que la page 404 soit rendue par le serveur
+   (`FAMILY_PAGES`). Une de ces trois familles masquée, sans offre visible ou
+   devenue de type `CARTE` appelle `notFound()`.
 2. Les deux pages du blog commencent par
    `if (!flag(settings, "feature.blog")) notFound();` (`US-23`).
 3. `next.config.mjs` déclare quatre redirections permanentes (`US-10`,
@@ -341,6 +343,14 @@ abonnés dans la phase `write`, sans nouveau rendu.
 
 Hauteur d'une `PinnedScene` : `heightVh` s'applique seulement sous
 `[data-motion="on"]`. Sans cet attribut la section a sa hauteur naturelle.
+
+Exception validée le 28 décembre 2026 : les quatre scènes épinglées de
+l'accueil (hero, manifeste, lieux, méthode nutrition) reçoivent la classe
+`PIN_FIT` (`src/components/site/home/parts.tsx`). Leur enfant collant passe de
+`height: 100vh` à `height: auto; min-height: 100vh` : il garde au moins la
+hauteur de l'écran et grandit avec son contenu sur un petit téléphone. Un
+contenu coupé est pire qu'une scène plus haute que l'écran. Les autres
+`PinnedScene` gardent `height: 100vh`.
 
 ### 4.5 Sans JavaScript, sans mouvement, sur mobile
 
