@@ -25,19 +25,23 @@ export function RevealBlock({ children, as: Tag = "div", className, start = 0.92
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const top = useRef(0);
+  const shown = useRef<number | null>(null);
 
   useMotionFrame({
-    read(m) {
-      if (outer.current) top.current = outer.current.getBoundingClientRect().top + m.lag;
+    read() {
+      if (outer.current) top.current = outer.current.getBoundingClientRect().top;
     },
     write(m) {
       const el = inner.current;
       if (!el) return;
-      const p = enterProgress(top.current, m.viewportH, start, start - SPAN);
+      const target = enterProgress(top.current, m.viewportH, start, start - SPAN);
+      const p = shown.current === null ? target : m.ease(shown.current, target, 0.0005);
+      shown.current = p;
       el.style.opacity = String(round2(p));
       el.style.transform = `translateY(${round2((1 - p) * RISE_PX)}px)`;
     },
     reset() {
+      shown.current = null;
       const el = inner.current;
       if (!el) return;
       el.style.opacity = "";

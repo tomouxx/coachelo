@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { enterProgress, round2 } from "./math";
+import { enterProgress, round4 } from "./math";
 import { useMotionFrame } from "./MotionRoot";
 
 // Filet qui s'étire à l'entrée de son bloc dans la fenêtre :
@@ -18,16 +18,21 @@ const AXIS = {
 export function RevealLine({ axis, className = "" }: { axis: "x" | "y"; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const top = useRef(0);
+  const shown = useRef<number | null>(null);
   const { scale, initial } = AXIS[axis];
 
   useMotionFrame({
-    read(m) {
-      if (ref.current) top.current = ref.current.getBoundingClientRect().top + m.lag;
+    read() {
+      if (ref.current) top.current = ref.current.getBoundingClientRect().top;
     },
     write(m) {
-      if (ref.current) ref.current.style.transform = `${scale}(${round2(enterProgress(top.current, m.viewportH))})`;
+      if (!ref.current) return;
+      const target = enterProgress(top.current, m.viewportH);
+      shown.current = shown.current === null ? target : m.ease(shown.current, target, 0.0005);
+      ref.current.style.transform = `${scale}(${round4(shown.current)})`;
     },
     reset() {
+      shown.current = null;
       if (ref.current) ref.current.style.transform = "";
     },
   });

@@ -7,17 +7,20 @@ import { smoothToward } from "./math";
 // bougent s'enregistrent par useMotionFrame : toutes les lectures, puis
 // toutes les écritures, une fois par image.
 //
-// Avec une souris, le défilement avance par crans : les effets suivent alors
-// un défilement lissé, qui rattrape le vrai en une fraction de seconde. Au
-// doigt, le défilement est déjà continu et rien n'est lissé.
+// Avec une souris, le défilement avance par crans. Chaque composant mesure
+// alors sa valeur cible sur la page réelle, puis s'en approche par `ease` en
+// une fraction de seconde : c'est la valeur écrite qui est lissée, jamais la
+// mesure. Au doigt, le défilement est déjà continu et `ease` rend la cible.
 
 export interface FrameMetrics {
-  /** Défilement suivi par les effets : lissé à la souris, réel au doigt. */
   scrollY: number;
-  /** Retard du défilement lissé sur le vrai, en px. À ajouter au `top` mesuré d'un élément. */
-  lag: number;
   viewportW: number;
   viewportH: number;
+  /**
+   * Valeur à écrire pour passer de `current` à `target`. Rend `target` dès que
+   * l'écart passe sous `epsilon`, sinon demande une image de plus.
+   */
+  ease(current: number, target: number, epsilon: number): number;
 }
 
 export type FrameCallback = {
@@ -38,8 +41,6 @@ const REDUCE = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 /** Constante de temps du lissage, en ms. */
 const SMOOTH_MS = 110;
-/** Écart en px sous lequel le défilement lissé rejoint le vrai. */
-const SETTLED_PX = 0.5;
 /** Durée d'image maximale prise en compte, pour un onglet resté en arrière-plan. */
 const MAX_FRAME_MS = 64;
 const NOMINAL_FRAME_MS = 16;
@@ -64,7 +65,6 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     const fine = window.matchMedia(FINE_POINTER);
     let pending = 0;
-    let smooth = window.scrollY;
     let last = 0;
 
     const request = () => {
@@ -72,25 +72,29 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
     };
     function frame(now: number) {
       pending = 0;
-      const real = window.scrollY;
       // Première image d'une série : pas de mesure du temps écoulé, durée nominale.
       const dt = last === 0 ? NOMINAL_FRAME_MS : Math.min(MAX_FRAME_MS, now - last);
-      smooth = fine.matches ? smoothToward(smooth, real, dt, SMOOTH_MS) : real;
-      if (Math.abs(real - smooth) < SETTLED_PX) smooth = real;
+      const smoothing = fine.matches;
+      let moving = false;
       const m: FrameMetrics = {
-        scrollY: smooth,
-        lag: real - smooth,
+        scrollY: window.scrollY,
         viewportW: window.innerWidth,
         viewportH: window.innerHeight,
+        ease(current, target, epsilon) {
+          if (!smoothing) return target;
+          const next = smoothToward(current, target, dt, SMOOTH_MS);
+          if (Math.abs(target - next) < epsilon) return target;
+          moving = true;
+          return next;
+        },
       };
       for (const cb of registered) cb.read(m);
       for (const cb of registered) cb.write(m);
-      // Tant que le lissage n'a pas rattrapé le défilement, les images s'enchaînent.
-      if (smooth === real) last = 0;
-      else {
+      // Tant qu'une valeur n'a pas rejoint sa cible, les images s'enchaînent.
+      if (moving) {
         last = now;
         request();
-      }
+      } else last = 0;
     }
 
     root.setAttribute("data-motion", "on");

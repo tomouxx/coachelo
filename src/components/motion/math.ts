@@ -48,6 +48,15 @@ export function smoothToward(current: number, target: number, dtMs: number, tauM
   return current + (target - current) * (1 - Math.exp(-dtMs / tauMs));
 }
 
+/**
+ * Facteur d'échelle écrit dans un style, arrondi à quatre décimales. Deux
+ * décimales ne suffisent pas : sur une photo large de 1440 px, un pas de 0,01
+ * déplace chaque bord de 7 px et le zoom avance par à-coups.
+ */
+export function round4(x: number): number {
+  return Math.round(x * 10000) / 10000;
+}
+
 /** Valeur écrite dans un style, arrondie à deux décimales (specs/06 §4.3). */
 export function round2(x: number): number {
   return Math.round(x * 100) / 100;

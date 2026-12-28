@@ -10,6 +10,7 @@ import {
   pinProgress,
   revealedCount,
   round2,
+  round4,
   smoothToward,
 } from "@/components/motion/math";
 
@@ -40,6 +41,13 @@ describe("motion-math", () => {
     close(heroScale(0, 800), 1.15);
     close(heroScale(320, 800), 1.075);
     close(heroScale(2000, 800), 1);
+  });
+
+  it("round4 garde un zoom fin", () => {
+    close(round4(1.123456), 1.1235);
+    close(round4(1), 1);
+    // Entre deux valeurs écrites, le bord d'une photo de 1440 px bouge de moins d'un dixième de pixel.
+    assert.ok((0.0001 * 1440) / 2 < 0.1);
   });
 
   it("smoothToward", () => {

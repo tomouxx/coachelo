@@ -42,6 +42,9 @@ function createSceneProgress(): SceneProgress & { push(p: number | null): void }
   };
 }
 
+/** Écart de progression sous lequel la valeur lissée rejoint la mesure. */
+const PROGRESS_EPSILON = 0.0005;
+
 export interface PinnedSceneProps {
   heightVh: number;
   id?: string;
@@ -53,18 +56,22 @@ export function PinnedScene({ heightVh, id, className, children }: PinnedScenePr
   const ref = useRef<HTMLElement>(null);
   const [scene] = useState(createSceneProgress);
   const measured = useRef(0);
+  const shown = useRef<number | null>(null);
 
   useMotionFrame({
     read(m) {
       const el = ref.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      measured.current = pinProgress(rect.top + m.lag, rect.height, m.viewportH);
+      measured.current = pinProgress(rect.top, rect.height, m.viewportH);
     },
-    write() {
-      scene.push(measured.current);
+    write(m) {
+      // Première image : la progression mesurée, sans transition depuis zéro.
+      shown.current = shown.current === null ? measured.current : m.ease(shown.current, measured.current, PROGRESS_EPSILON);
+      scene.push(shown.current);
     },
     reset() {
+      shown.current = null;
       scene.push(null);
     },
   });
