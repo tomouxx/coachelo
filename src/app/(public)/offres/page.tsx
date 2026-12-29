@@ -12,6 +12,7 @@ import {
   offerFamilies,
 } from "@/components/site/offers-page/model";
 import { OffersHero } from "@/components/site/offers-page/OffersHero";
+import { metaDescription } from "@/components/site/seo";
 import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
@@ -20,7 +21,10 @@ import { getSettings, lines } from "@/lib/settings/store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Offres" };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  return { title: "Offres", description: metaDescription(settings["offers.hero.subtitle"]) };
+}
 
 export default async function Page() {
   const [settings, catalog] = await Promise.all([getSettings(), getCatalog()]);

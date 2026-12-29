@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
+import { verificationMeta } from "@/components/site/seo";
 import { getEnv } from "@/lib/env";
 import { mediaUrl } from "@/lib/media/store";
 import { getSettings } from "@/lib/settings/store";
@@ -38,6 +39,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: logo ? { icon: logo, apple: logo } : { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
     robots: { index: true, follow: true },
+    // Adresse de référence de chaque page : son propre chemin, sans paramètres.
+    alternates: { canonical: "./" },
+    verification: verificationMeta(s),
   };
 }
 

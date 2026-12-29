@@ -39,6 +39,14 @@ const TRANSVERSE: SettingDef[] = [
   def("Référencement", "seo.description", "longtext", "Description pour les moteurs de recherche",
     "Coaching sportif et nutrition en salle à Cugy, en extérieur et en ligne. Élodie Duhayon, infirmière diplômée et Fitness Trainer certifiée.",
     { maxLength: 160 }),
+  def("Référencement", "seo.googleVerification", "text", "Code de validation Google Search Console", "", {
+    help: "Colle ici la balise ou le code donné par Google Search Console (méthode « Balise HTML »). Vide, rien n'est ajouté au site.",
+    maxLength: 200,
+  }),
+  def("Référencement", "seo.bingVerification", "text", "Code de validation Bing Webmaster Tools", "", {
+    help: "Colle ici la balise ou le code donné par Bing Webmaster Tools (méthode « Balise meta »). Vide, rien n'est ajouté au site.",
+    maxLength: 200,
+  }),
 ];
 
 export const REGISTRY: readonly SettingDef[] = Object.freeze([

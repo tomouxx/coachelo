@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { RevealBlock } from "@/components/motion/RevealBlock";
@@ -6,6 +7,7 @@ import { SiteImage } from "@/components/site/SiteImage";
 import { BookingAside } from "@/components/booking/BookingAside";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { AccentTitle } from "@/components/site/AccentTitle";
+import { metaDescription } from "@/components/site/seo";
 import { getClosedDays, HORIZON_DAYS } from "@/lib/booking/slots";
 import { bookableFamilies, findDiscoveryFormula } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
@@ -15,6 +17,11 @@ import { addDays } from "@/lib/time/zurich";
 // Réservation (specs/06 §6.5, specs/04 §5).
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  return { title: "Réservation", description: metaDescription(settings["booking.subtitle"]) };
+}
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ formule?: string | string[] }> }) {
   const [settings, catalog, params] = await Promise.all([getSettings(), getCatalog(), searchParams]);

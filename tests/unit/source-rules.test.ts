@@ -37,7 +37,7 @@ const rules: Array<{ name: string; pattern: RegExp; allowed: (path: string) => b
   {
     name: "dangerouslySetInnerHTML",
     pattern: /dangerouslySetInnerHTML/,
-    allowed: (path) => path.startsWith("src/app/(public)/blog/"),
+    allowed: (path) => path.startsWith("src/app/(public)/blog/") || path === "src/components/site/JsonLd.tsx",
   },
   { name: "Personal Trainer", pattern: /Personal Trainer/, allowed: () => false },
   {

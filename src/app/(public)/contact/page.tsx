@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Backdrop } from "@/components/motion/Backdrop";
 import { Parallax } from "@/components/motion/Parallax";
@@ -6,6 +7,7 @@ import { contactLinks } from "@/components/site/contact-links";
 import { ContactForm, ContactMap } from "@/components/site/ContactForm";
 import { ContactLinkText } from "@/components/site/ContactLinkText";
 import { initialTopic, mapEmbedUrl } from "@/components/site/page-links";
+import { metaDescription } from "@/components/site/seo";
 import { AccentTitle } from "@/components/site/AccentTitle";
 import { discoveryHref } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
@@ -15,7 +17,10 @@ import { getSettings, lines } from "@/lib/settings/store";
 // (specs/06 §6.4).
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Contact" };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  return { title: "Contact", description: metaDescription(settings["contactPage.intro"]) };
+}
 
 export default async function Page({
   searchParams,

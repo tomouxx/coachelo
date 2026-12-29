@@ -79,6 +79,8 @@ Règles :
   | `openGraph.siteName` | `<brand.name> · <brand.title>` |
   | `openGraph.images` | `/media/<home.hero.image>` si le réglage est renseigné, sinon absent |
   | `robots` | index et suivi autorisés |
+  | `alternates.canonical` | `./`, soit le chemin de la page sans paramètres |
+  | `verification` | codes de `seo.googleVerification` et `seo.bingVerification` (2.6) |
 
 - Le fichier `public/og-image.jpg` est supprimé : il porte l'ancien intitulé
   (`US-01`).
@@ -88,7 +90,8 @@ Règles :
 ### 2.2 `src/app/(public)/layout.tsx`
 
 Rend, dans l'ordre : lien d'évitement « Aller au contenu », `Header`,
-`<main id="contenu">` enveloppé par `MotionRoot`, `Footer`.
+`<main id="contenu">` enveloppé par `MotionRoot`, `Footer`. `PublicShell`
+rend aussi les données structurées de la section 2.6.
 
 ### 2.3 `Header` (`src/components/site/Header.tsx`)
 
@@ -156,6 +159,23 @@ d'exclusion que le script Plausible respecte selon sa documentation, à
 confirmer à l'implémentation. Son libellé devient « Me compter à nouveau » et
 le second clic retire la clé. L'état se lit avec `useSyncExternalStore`, sans
 `setState` dans un effet (`specs/00 §4.2`).
+
+### 2.6 Référencement (`src/components/site/seo.ts`)
+
+Ajouté le 2026-12-29 à la demande du propriétaire (« je veux que le site
+soit répertorié »).
+
+| Élément | Règle |
+|---|---|
+| Adresse de référence | chaque page publie `<link rel="canonical">` vers son propre chemin, sans paramètres (`/reservation?formule=…` renvoie à `/reservation`) |
+| Validation des moteurs | `seo.googleVerification` rend `<meta name="google-site-verification">`, `seo.bingVerification` rend `<meta name="msvalidate.01">`. `verificationCode` accepte le code seul, la balise entière ou la forme `nom=code`, et ne garde que `[A-Za-z0-9_-]{8,120}`. Sans code valide, aucune balise |
+| Données structurées | `PublicShell` rend un `<script type="application/ld+json">` : un `WebSite` et un `LocalBusiness` reliés par `@id`, remplis depuis `brand.*`, `contact.*`, `seo.description`, `home.hero.image` et `brand.logo`. Un réglage vide n'apparaît pas. Le caractère `<` est échappé, et la balise n'est écrite que par `JsonLd.tsx` |
+| Description par page | `/offres`, `/contact` et `/reservation` prennent leur description dans `offers.hero.subtitle`, `contactPage.intro` et `booking.subtitle` (`metaDescription`, 160 caractères au plus, coupe au mot). Texte vide : la description du site |
+| Titre | `/reservation` porte le titre « Réservation » |
+
+Rien n'est envoyé à un moteur par le site. L'inscription dans Google Search
+Console et Bing Webmaster Tools se fait à la main, avec le plan du site
+`/sitemap.xml`.
 
 ## 3. Charte
 

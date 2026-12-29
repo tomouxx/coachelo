@@ -361,6 +361,8 @@ préfixes `home.`, `offers.`, `about.`, `contactPage.`, `booking.` et
 | `feature.testimonials` | Rubriques | boolean | `true` |
 | `seo.title` | Référencement | text (70) | `Élodie Duhayon · Coach sportive & Nutrition à Cugy` |
 | `seo.description` | Référencement | longtext (160) | `Coaching sportif et nutrition en salle à Cugy, en extérieur et en ligne. Élodie Duhayon, infirmière diplômée et Fitness Trainer certifiée.` |
+| `seo.googleVerification` | Référencement | text (200) | vide |
+| `seo.bingVerification` | Référencement | text (200) | vide |
 
 Un réglage de contact vide n'affiche rien : pas de numéro factice, pas de
 lien `tel:` (`US-22`).
