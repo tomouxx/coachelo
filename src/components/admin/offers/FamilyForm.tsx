@@ -2,6 +2,7 @@
 
 import { apiFetch } from "@/components/admin/api";
 import ImageField from "@/components/admin/fields/ImageField";
+import { shownForFamily } from "@/components/admin/settings/sections";
 import Field, { describedBy } from "@/components/admin/ui/Field";
 import SaveBar from "@/components/admin/ui/SaveBar";
 import { SAVED } from "@/components/admin/ui/StatusRegion";
@@ -100,7 +101,12 @@ export default function FamilyForm({ family }: { family: AdminFamily }) {
           ))}
         </div>
       </fieldset>
-      <Field id={`${prefix}-imageId`} label="Photo" error={errors.imageId}>
+      <Field
+        id={`${prefix}-imageId`}
+        label="Photo de fond"
+        help="Derrière le bloc de la famille sur la page Offres, et en grand en haut de sa page de détail."
+        error={errors.imageId}
+      >
         <ImageField
           id={`${prefix}-imageId`}
           mode="photo"
@@ -108,6 +114,8 @@ export default function FamilyForm({ family }: { family: AdminFamily }) {
           onChange={(id) => form.set("imageId", id)}
           library={library}
           onLibraryChange={setLibrary}
+          shown={shownForFamily(family.slug)}
+          emptyText="Aucune photo : un fond neutre s'affiche"
         />
       </Field>
       <Field

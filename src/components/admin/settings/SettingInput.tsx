@@ -1,7 +1,7 @@
 "use client";
 
 import type { MediaView } from "@/app/api/admin/media/view";
-import ImageField from "@/components/admin/fields/ImageField";
+import ImageField, { type ShownImage } from "@/components/admin/fields/ImageField";
 import RichTextEditor from "@/components/admin/fields/RichTextEditor";
 import type { ImageMode } from "@/components/admin/fields/resize";
 import Field, { describedBy } from "@/components/admin/ui/Field";
@@ -22,6 +22,14 @@ export interface SettingInputProps {
   imageMode?: ImageMode;
   /** Aide remplaçant celle du registre, ex. l'aide d'un contact vide. */
   help?: string;
+  /** Libellé remplaçant celui du registre, ex. le libellé court sous un titre de partie. */
+  label?: string;
+  /** Pour un réglage d'image : ce que le site affiche quand il est vide. */
+  shown?: ShownImage;
+  /** Adresse de la partie du site réglée, pour un lien « Voir sur le site » à côté du libellé. */
+  href?: string;
+  /** Préfixe d'identifiant, quand le même réglage est affiché ailleurs sur l'écran. */
+  idPrefix?: string;
 }
 
 /** Types dont le défaut est un texte, que « Texte par défaut » sait remettre. */
@@ -29,8 +37,9 @@ const RESETTABLE = new Set(["text", "longtext", "richtext", "list", "faq", "date
 
 export default function SettingInput(props: SettingInputProps) {
   const { def, value, onChange, error, library, onLibraryChange, imageMode = "photo" } = props;
-  const id = settingId(def.key);
+  const id = props.idPrefix ? `${props.idPrefix}-${settingId(def.key)}` : settingId(def.key);
   const help = props.help ?? def.help;
+  const label = props.label ?? def.label;
   const described = describedBy(id, help, error);
   const invalid = error ? true : undefined;
 
@@ -38,15 +47,20 @@ export default function SettingInput(props: SettingInputProps) {
     return (
       <div className="flex items-start justify-between gap-4 py-2">
         <div>
-          <p id={`${id}-label`} className="text-sm font-medium text-ink">{def.label}</p>
+          <p id={`${id}-label`} className="text-sm font-medium text-ink">{label}</p>
           {help && <p id={`${id}-help`} className="text-sm text-taupe">{help}</p>}
           {error && <p id={`${id}-error`} className="text-sm text-terracotta-deep">{error}</p>}
         </div>
-        <Switch id={id} label={def.label} checked={value === "true"} describedBy={described} onChange={(c) => onChange(String(c))} />
+        <Switch id={id} label={label} checked={value === "true"} describedBy={described} onChange={(c) => onChange(String(c))} />
       </div>
     );
   }
 
+  const seeOnSite = props.href ? (
+    <a href={props.href} target="_blank" rel="noreferrer" className="text-xs font-medium text-terracotta-deep underline">
+      Voir sur le site<span className="sr-only"> : {label} (nouvel onglet)</span>
+    </a>
+  ) : undefined;
   const reset = RESETTABLE.has(def.type) ? (
     <button
       type="button"
@@ -91,7 +105,7 @@ export default function SettingInput(props: SettingInputProps) {
     case "image":
       control = (
         <ImageField id={id} mode={imageMode} value={value} onChange={onChange} library={library}
-          onLibraryChange={onLibraryChange} describedBy={described} />
+          onLibraryChange={onLibraryChange} describedBy={described} shown={props.shown} />
       );
       break;
     default:
@@ -102,7 +116,7 @@ export default function SettingInput(props: SettingInputProps) {
   }
 
   return (
-    <Field id={id} label={def.label} help={help} error={error} count={count} action={reset}>
+    <Field id={id} label={label} help={help} error={error} count={count} action={reset ?? seeOnSite} helpFirst={def.type === "image"}>
       {control}
     </Field>
   );

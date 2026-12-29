@@ -14,6 +14,17 @@ import { ACCEPTED_TYPES, RESIZE_MODES, ResizeError, resizeImage, type ImageMode 
 
 const MAX_ALT = 190;
 
+/** L'image est dans la photothèque, mais le site ne la montre qu'une fois l'écran enregistré. */
+const UPLOADED: Status = { tone: "success", text: "Photo envoyée. Enregistre pour l'afficher sur le site." };
+
+/** Image que le site affiche tant qu'aucune n'est choisie : photo de départ ou photo reprise d'ailleurs. */
+export interface ShownImage {
+  src: string;
+  alt: string;
+  /** D'où vient l'image, en minuscules et sans article : « photo de départ ». */
+  note: string;
+}
+
 export interface ImageFieldProps {
   id: string;
   mode: ImageMode;
@@ -24,13 +35,38 @@ export interface ImageFieldProps {
   library: MediaView[];
   onLibraryChange: (library: MediaView[]) => void;
   describedBy?: string;
+  /** Ce que le site affiche quand le champ est vide. */
+  shown?: ShownImage;
+  /** Texte de l'emplacement vide quand le site n'affiche rien, ex. « Aucune photo : un fond neutre s'affiche ». */
+  emptyText?: string;
 }
 
-function Preview({ media, mode }: { media: MediaView | undefined; mode: ImageMode }) {
+/** Vignette légendée : la photo que le visiteur voit aujourd'hui à cet emplacement. */
+function Shown({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+  return (
+    <figure className="overflow-hidden rounded-field border border-line bg-nude">
+      <MediaThumb src={src} alt={alt} className="h-48 w-full object-contain" />
+      <figcaption className="border-t border-line bg-ivory px-3 py-2 text-sm text-ink">{caption}</figcaption>
+    </figure>
+  );
+}
+
+function Preview({
+  media,
+  mode,
+  shown,
+  emptyText,
+}: {
+  media: MediaView | undefined;
+  mode: ImageMode;
+  shown?: ShownImage;
+  emptyText?: string;
+}) {
   if (!media) {
+    if (shown) return <Shown src={shown.src} alt={shown.alt} caption={`Sur le site aujourd'hui · ${shown.note}`} />;
     return (
-      <div className="flex h-32 items-center justify-center rounded-field border border-dashed border-line bg-ivory text-sm text-taupe">
-        {mode === "logo" ? "Aucun logo" : "Aucune photo"}
+      <div className="flex h-32 items-center justify-center rounded-field border border-dashed border-line bg-ivory px-4 text-center text-sm text-taupe">
+        {emptyText ?? (mode === "logo" ? "Aucun logo" : "Aucune photo")}
       </div>
     );
   }
@@ -49,7 +85,7 @@ function Preview({ media, mode }: { media: MediaView | undefined; mode: ImageMod
       </div>
     );
   }
-  return <MediaThumb src={media.url} alt={media.alt} className="max-h-56 w-full rounded-field bg-nude object-contain" />;
+  return <Shown src={media.url} alt={media.alt} caption="Sur le site aujourd'hui · ta photo" />;
 }
 
 function AltEditor({ media, onSaved }: { media: MediaView; onSaved: (m: MediaView, status: Status) => void }) {
@@ -105,7 +141,17 @@ function AltEditor({ media, onSaved }: { media: MediaView; onSaved: (m: MediaVie
   );
 }
 
-export default function ImageField({ id, mode, value, onChange, library, onLibraryChange, describedBy }: ImageFieldProps) {
+export default function ImageField({
+  id,
+  mode,
+  value,
+  onChange,
+  library,
+  onLibraryChange,
+  describedBy,
+  shown,
+  emptyText,
+}: ImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [browsing, setBrowsing] = useState(false);
   const [pending, setPending] = useState(false);
@@ -128,7 +174,7 @@ export default function ImageField({ id, mode, value, onChange, library, onLibra
       const saved = await apiFetch<Omit<MediaView, "createdAt">>("POST", "/api/admin/media", form);
       onLibraryChange([{ ...saved, createdAt: new Date().toISOString() }, ...library]);
       onChange(saved.id);
-      setStatus(SAVED);
+      setStatus(UPLOADED);
     } catch (err) {
       setStatus({ tone: "error", text: err instanceof ResizeError ? err.message : errorMessage(err) });
     }
@@ -152,7 +198,7 @@ export default function ImageField({ id, mode, value, onChange, library, onLibra
 
   return (
     <div id={id} className="space-y-4" aria-describedby={describedBy}>
-      <Preview media={current} mode={mode} />
+      <Preview media={current} mode={mode} shown={shown} emptyText={emptyText} />
 
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -166,7 +212,7 @@ export default function ImageField({ id, mode, value, onChange, library, onLibra
         />
         <button type="button" className="btn-secondary-light" onClick={() => inputRef.current?.click()} disabled={pending}>
           <ImageUp className="h-4 w-4" aria-hidden />
-          {pending ? "Envoi…" : "Téléverser"}
+          {pending ? "Envoi…" : !current && !shown ? "Téléverser" : mode === "logo" ? "Remplacer le logo" : "Remplacer la photo"}
         </button>
         <button
           type="button"
@@ -180,7 +226,7 @@ export default function ImageField({ id, mode, value, onChange, library, onLibra
         </button>
         {value && (
           <button type="button" className="text-sm font-medium text-terracotta-deep underline" onClick={() => onChange("")}>
-            Retirer {noun}
+            {shown ? `Revenir à la ${shown.note}` : `Retirer ${noun}`}
           </button>
         )}
       </div>
