@@ -267,10 +267,6 @@ export function parallaxOffset(rectTop: number, rectHeight: number,
                                viewportH: number, speed: number): number;
 // = (rectTop + rectHeight / 2 - viewportH / 2) * speed
 
-/** Progression d'une scène épinglée : 0 à l'accroche, 1 au décrochage. */
-export function pinProgress(rectTop: number, rectHeight: number, viewportH: number): number;
-// total = rectHeight - viewportH ; total <= 0 → 1 ; sinon clamp01(-rectTop / total)
-
 /** Progression d'entrée d'un bloc dans la fenêtre. */
 export function enterProgress(rectTop: number, viewportH: number,
                               start = 0.9, end = 0.4): number;
@@ -332,32 +328,29 @@ démontage. Les valeurs écrites sont arrondies à deux décimales.
 | Composant | Props | Rendu | Effet |
 |---|---|---|---|
 | `Parallax` | `speed?: number`, `zoom?: { from: number; to: number; overVh: number }`, `as?`, `className?` | un bloc avec `will-change: transform` | `speed` : `translate3d(0, parallaxOffset(…, effectiveSpeed(speed, viewportW)), 0)`. `zoom` : `scale(heroScale(scrollY, …))`. Les deux peuvent se combiner |
-| `PinnedScene` | `heightVh: number`, `id?`, `className?`, enfants en fonction `(progress) => ReactNode` ou nœuds | `<section>` contenant un enfant `position: sticky; top: 0; height: 100vh` | expose `pinProgress` par le contexte `useSceneProgress(): { subscribe, get }` |
-| `WordReveal` | `text: string`, `as?` | un `<span>` par mot, le texte complet restant lisible par les lecteurs d'écran (`aria-label` sur le conteneur, mots en `aria-hidden`) | mot `i` : opacité 1 si `i <= revealedCount(progress, n)`, sinon 0,2. Transition CSS de 300 ms |
-| `CrossFade` | `items: { image: ReactNode; caption: ReactNode }[]` | les éléments superposés dans un cadre de rayon 24 px, plus la liste des légendes | élément d'indice `activeIndex(progress, n)` à l'opacité 1, les autres à 0. Légende active à 1, les autres à 0,4. Transition de 700 ms |
-| `StackCards` | enfants | chaque enfant en `position: sticky` avec `top` de 96, 112, 128 px puis +16 px par carte, espacement vertical 48 px | CSS seul, aucun rappel |
+| `ScrollScene` | `from?: number` (0,9), `to?: number` (0,2), `as?`, `id?`, `className?` | une `<section>` ou un `<div>` dans le flux de la page, jamais collé à l'écran | progression `enterProgress(rect.top, viewportH, from, to)` : 0 quand le bord haut est à `from` hauteurs de fenêtre du haut de l'écran, 1 quand il arrive à `to`. Exposée par le contexte `useSceneProgress(): { subscribe, get }` |
+| `WordReveal` | `text: string`, `as?` | un `<span>` par mot, le texte complet (sans astérisque) dans une copie `sr-only`, mots en `aria-hidden` | mot `i` révélé si `i <= revealedCount(progress, n)`, sinon opacité 0,18. Les trois derniers mots révélés sont en `terracotta`, puis prennent leur teinte. Mots d'accent (`words.ts`) en italique `terracotta-deep` : ceux entourés d'astérisques, sinon la fin de phrase après la dernière virgule (six mots au plus) |
+| `SceneMove` | `x?`, `y?` (décalage de départ en % de la taille du bloc), `rotate?: [départ, repos]`, `range?: [début, fin]` | un bloc posé, incliné de l'angle de repos | sur la part `range` de la progression : glisse depuis son décalage, pivote et s'éclaircit (`easeOutCubic`) |
+| `SceneDrift` | enfants, `className?` | un bloc | s'élève de 64 px et passe à l'opacité 0,1 à mesure que la progression avance |
 
-`WordReveal` et `CrossFade` se placent dans une `PinnedScene` et lisent sa
-progression. La progression n'est pas un état React : elle est poussée aux
-abonnés dans la phase `write`, sans nouveau rendu.
+`WordReveal`, `SceneMove`, `SceneDrift` et `StepHighlight` se placent dans une
+`ScrollScene` et lisent sa progression. La progression n'est pas un état React :
+elle est poussée aux abonnés dans la phase `write`, sans nouveau rendu.
 
-Hauteur d'une `PinnedScene` : `heightVh` s'applique seulement sous
-`[data-motion="on"]`. Sans cet attribut la section a sa hauteur naturelle.
-
-Exception validée le 28 décembre 2026 : les quatre scènes épinglées de
-l'accueil (hero, manifeste, lieux, méthode nutrition) reçoivent la classe
-`PIN_FIT` (`src/components/site/home/parts.tsx`). Leur enfant collant passe de
-`height: 100vh` à `height: auto; min-height: 100vh` : il garde au moins la
-hauteur de l'écran et grandit avec son contenu sur un petit téléphone. Un
-contenu coupé est pire qu'une scène plus haute que l'écran. Les autres
-`PinnedScene` gardent `height: 100vh`.
+Décision du 29 décembre 2026 (retour du propriétaire, « il ne faut pas que
+l'effet parallaxe bloque, ça doit être fluide partout ») : aucun bloc du site
+public n'est collé à l'écran pendant le défilement. `PinnedScene`, `CrossFade`,
+`StackCards`, la classe `PIN_FIT` et le titre collant du parcours de la page À
+propos sont retirés. Restent collants l'en-tête, `FamilyTabs` et le
+récapitulatif de la réservation, qui sont de la navigation. Chaque scène a la
+hauteur de son contenu et ses effets se jouent à son passage dans la fenêtre.
 
 ### 4.5 Sans JavaScript, sans mouvement, sur mobile
 
 | Situation | Comportement |
 |---|---|
-| JavaScript absent ou `prefers-reduced-motion` | `data-motion` absent. Toutes les scènes ont leur hauteur naturelle, tous les mots de `WordReveal` sont à l'opacité 1, les éléments de `CrossFade` sont empilés l'un sous l'autre, aucun `transform` n'est posé. `StackCards` devient une pile simple (`position: static`) |
-| Largeur inférieure à 768 px | scènes épinglées conservées, vitesses de `Parallax` divisées par deux (`effectiveSpeed`), zoom du hero conservé |
+| JavaScript absent ou `prefers-reduced-motion` | `data-motion` absent. Tous les mots de `WordReveal` sont à l'opacité 1, les blocs de `SceneMove` sont posés à leur angle de repos, aucun autre `transform` n'est posé |
+| Largeur inférieure à 768 px | mêmes effets, vitesses de `Parallax` divisées par deux (`effectiveSpeed`), entrées latérales de `RevealBlock` deux fois plus courtes, zoom du hero conservé |
 | Tout cas | le HTML rendu par le serveur contient tout le texte et toutes les images. Aucun contenu n'attend un observateur pour apparaître |
 
 Le sélecteur `[data-motion="on"]` porte donc seul les styles d'animation :
@@ -371,10 +364,7 @@ opacité initiale 0,2 des mots, superposition des images, hauteurs en `vh`.
 |---|---|---|
 | `parallaxOffset` | `(400, 200, 800, 0.15)` | `15` |
 | `parallaxOffset` | `(500, 200, 800, -0.12)` | `-24` |
-| `pinProgress` | `(0, 1600, 800)` | `0` |
-| `pinProgress` | `(-400, 1600, 800)` | `0.5` |
-| `pinProgress` | `(-2000, 1600, 800)` | `1` |
-| `pinProgress` | `(0, 800, 800)` | `1` |
+| `enterProgress` | `(0, 800, 0, -0.75)`, `(-300, 800, 0, -0.75)`, `(-900, 800, 0, -0.75)` | `0`, `0.5`, `1` |
 | `enterProgress` | `(720, 800)` puis `(320, 800)` | `0` puis `1` |
 | `heroScale` | `(0, 800)`, `(320, 800)`, `(2000, 800)` | `1.15`, `1.075`, `1` |
 | `activeIndex` | `(0.999, 3)`, `(1, 3)`, `(0.34, 3)` | `2`, `2`, `1` |
@@ -390,11 +380,11 @@ référence est l'accueil long du projet Stitch (`specs/maquettes/README.md`).
 
 | Ordre | Scène (`id`) | Composant | Contenu | Effet | Réglages lus |
 |---|---|---|---|---|---|
-| 1 | Hero (`accueil`) | `HeroScene` | sur-titre, titre `display` avec mot d'accent, sous-titre, deux boutons (`/reservation`, `/contact`), ligne `brand.credential` | `PinnedScene` de 175 vh. Photo plein cadre à l'opacité 0,6 sous un dégradé `ink`, `Parallax zoom {1.15, 1, 0.8}`. Bloc de texte en `Parallax speed={-0.12}` | `home.hero.*`, `brand.credential` |
-| 2 | Manifeste (`manifeste`) | `ManifestoScene` | une phrase en `h2`, centrée, sur fond `ivory` | `PinnedScene` de 190 vh, `WordReveal` | `home.manifesto` |
-| 3 | Trois lieux (`lieux`) | `PlacesScene` | à gauche sur-titre, titre et trois légendes numérotées. À droite trois photos | `PinnedScene` de 260 vh, `CrossFade` à trois éléments | `home.places.*`, `places.gym`, `places.outdoor`, `places.online` |
-| 4 | Offres (`offres`) | `FamiliesScene` | une carte par famille visible de type `FAMILY` : nom, `tagline`, nombre d'offres, prix d'appel (`specs/03 §5`), lien « Voir les formules » vers `/offres/<slug>` | `StackCards`, couleurs de l'accent de la famille | `home.offers.*`, catalogue |
-| 5 | Méthode nutrition (`methode`) | `NutritionScene` | sur-titre, titre, trois étapes numérotées | `PinnedScene` de 150 vh. Photo de fond à l'opacité 0,3, haute de 120 %, `Parallax speed={0.15}`. Étape `i` à l'opacité 1 si `i <= activeIndex(progress, 3)`, sinon 0,6 | `home.nutrition.*` |
+| 1 | Hero (`accueil`) | `HeroScene` | sur-titre, titre `display` avec mot d'accent, sous-titre, deux boutons (`/reservation`, `/contact`), ligne `brand.credential` | `ScrollScene from={0} to={-0.75}`. Photo plein cadre à l'opacité 0,6 sous un dégradé `ink`, `Parallax speed={-0.25} zoom {1.15, 1, 0.8}`. Bloc de texte en `Parallax speed={-0.12}` dans un `SceneDrift` | `home.hero.*`, `brand.credential` |
+| 2 | Manifeste (`manifeste`) | `ManifestoScene` | une phrase en `h2` au jeton `type-manifesto`, entre deux photos 3:4, sur fond `nude` et halos `Backdrop tone="warm"`. Sous 768 px les deux photos passent au-dessus de la phrase | `ScrollScene from={1} to={0.3}` : la photo de gauche arrive de la gauche (`SceneMove x={-130} rotate={[-14, -4]}`), celle de droite de la droite, chacune en `Parallax` de sens opposé. La phrase a sa propre `ScrollScene from={0.82} to={0.3}` et son `WordReveal` | `home.manifesto`, `home.manifesto.imageLeft`, `home.manifesto.imageRight` |
+| 3 | Trois lieux (`lieux`) | `PlacesScene` | sur-titre et titre, puis trois cartes photo côte à côte (empilées sous 768 px), numérotées, avec le nom du lieu et son texte sur un dégradé `ink`. La carte du milieu est décalée vers le bas | les cartes arrivent de la gauche, du bas et de la droite (`RevealBlock`, 160 px) puis glissent en `Parallax` (0,05, -0,04, 0,05) | `home.places.*`, `places.gym`, `places.outdoor`, `places.online` |
+| 4 | Offres (`offres`) | `FamiliesScene` | une carte par famille visible de type `FAMILY` : nom, `tagline`, nombre d'offres, prix d'appel (`specs/03 §5`), lien « Voir les formules » vers `/offres/<slug>` | chaque carte arrive tour à tour de la gauche et de la droite (`RevealBlock`, 140 px), couleurs de l'accent de la famille | `home.offers.*`, catalogue |
+| 5 | Méthode nutrition (`methode`) | `NutritionScene` | sur-titre, titre, trois étapes numérotées | photo de fond à l'opacité 0,3, haute de 120 %, `Parallax speed={0.15}`. Titre en `RevealBlock` depuis la gauche, étapes en `RevealBlock` depuis la gauche, le bas et la droite. Étape `i` à l'opacité 1 si `i <= activeIndex(progress, 3)`, sinon 0,6, la progression venant d'une `ScrollScene from={0.8} to={0.3}` autour des étapes | `home.nutrition.*` |
 | 6 | À propos (`a-propos`) | `AboutScene` | portrait 3:4, sur-titre, titre, texte long, pastilles de `home.about.credentials`, lien vers `/a-propos` | portrait en `Parallax speed={0.08}`, texte en `Parallax speed={-0.05}` | `home.about.*` |
 | 7 | Témoignages (`temoignages`) | `TestimonialsScene` | une citation en `h2` italique par écran, prénom et programme | aucun rappel, une section de 100 vh par citation sous `[data-motion="on"]` | `home.testimonials.eyebrow`, `Testimonial` publiés, six au plus |
 | 8 | Étapes (`parcours`) | `StepsScene` | quatre étapes numérotées sur une ligne horizontale | la ligne est un filet `rose` en `transform: scaleX(enterProgress(…))`, origine à gauche | `home.steps.*` |
@@ -437,7 +427,7 @@ internes de la grille (S1, N2, H3) n'apparaissent pas (`US-11`).
 
 | Ordre | Bloc | Contenu |
 |---|---|---|
-| 1 | Hero | fil d'Ariane « Offres / <nom> », nom de la famille en `display`, `tagline`. `PinnedScene` de 150 vh, photo en `Parallax zoom {1.15, 1, 0.8}` |
+| 1 | Hero | fil d'Ariane « Offres / <nom> », nom de la famille en `display`, `tagline`. `ScrollScene from={0} to={-0.7}` haute de 82 % de l'écran au moins, photo en `Parallax speed={-0.25} zoom {1.15, 1, 0.8}`, texte dans un `SceneDrift` |
 | 2 | `FamilyTabs` | liens vers les trois pages de famille, la page courante en `aria-current="page"` |
 | 3 | Une scène par offre visible | photo de l'offre en `Parallax speed={0.08}`, alternée à gauche puis à droite. `tag` s'il existe, nom en `h2`, `format`, `PriceTag` de la formule mise en avant, liste `includes`, ligne « Pour qui » (`audience`), lieux (`places` traduits par les réglages `places.*`), `description` rendue par `RichText`, puis `FormulaTable` de toutes les formules visibles |
 | 4 | Passerelle | si la famille n'est pas `hybride` et que `hybride` est visible : carte d'accent `rose` vers `/offres/hybride` |
@@ -457,7 +447,7 @@ Action d'une ligne de `FormulaTable` selon `Formula.bookingMode` :
 | Ordre | Bloc | Effet | Réglages |
 |---|---|---|---|
 | 1 | Hero : titre à gauche, portrait à droite | portrait en `Parallax speed={0.08}` | `about.hero.*` |
-| 2 | Parcours en quatre étapes, titre de l'étape collant à gauche, texte à droite | filet vertical en `scaleY(enterProgress(…))` | `about.timeline.*` |
+| 2 | Parcours en quatre étapes, titre de l'étape à gauche, texte à droite | filet vertical en `scaleY(enterProgress(…))` | `about.timeline.*` |
 | 3 | Citation plein cadre sur fond `ink` | aucun | `about.quote` |
 | 4 | Trois valeurs numérotées | aucun | `about.values.*` |
 | 5 | Diplômes et formations | aucun | `about.credentials` |
@@ -777,8 +767,6 @@ avec une base initialisée :
   `scaleX`, pas avec `width`.
 - Tout style d'animation est sous `[data-motion="on"]`. Sans cet attribut la
   page est complète, à hauteur naturelle, tous les mots visibles.
-- Les hauteurs de `StackCards` (96, 112, 128 px) supposent un en-tête de
-  72 px. Changer l'un impose de revoir l'autre.
 - Pas de texte blanc sur or rose : le bouton principal est en texte `ink`.
 - Un réglage de contact vide n'affiche rien. Ne jamais remettre de valeur de
   repli pour un téléphone ou une adresse.
