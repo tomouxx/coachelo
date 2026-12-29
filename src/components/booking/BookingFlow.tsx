@@ -55,13 +55,17 @@ export function BookingFlow(props: BookingFlowProps) {
   const [booking, setBooking] = useState<BookingResponse | null>(null);
 
   const heading = useRef<HTMLHeadingElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   const slotRequest = useRef(0);
 
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    heading.current?.focus();
+    // Sur téléphone, le bouton qui change d'étape est loin sous le titre : on
+    // ramène le haut du bloc à l'écran, puis on pose le focus sans redéfiler.
+    card.current?.scrollIntoView({ block: "start" });
+    heading.current?.focus({ preventScroll: true });
   }, [step]);
 
   const choice = findChoice(families, formulaId);
@@ -204,10 +208,33 @@ export function BookingFlow(props: BookingFlowProps) {
     (step === "slot" && startMin !== null);
   const index = steps.indexOf(step);
   const titles: Record<Step, string> = { formula: "Formule", day: "Date", slot: "Créneau", details: "Coordonnées" };
+  const progress = `Étape ${index + 1} sur ${steps.length} · ${titles[step]}`;
+
+  /** Bouton principal de l'étape, le même dans le récapitulatif et dans la barre des petits écrans. */
+  const action = (className: string) =>
+    step === "details" ? (
+      <button
+        type="submit"
+        form={DETAILS_FORM_ID}
+        disabled={!complete || sending}
+        className={`btn-primary disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      >
+        {sending ? SENDING_LABEL : "Envoyer ma demande"}
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={next}
+        disabled={!canContinue}
+        className={`btn-primary disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      >
+        Continuer
+      </button>
+    );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <div className="rounded-card bg-ivory p-6 shadow-card sm:p-8">
+      <div ref={card} className="scroll-mt-24 rounded-card bg-ivory p-6 shadow-card sm:p-8">
         <Steps steps={steps} current={step} labels={titles} />
 
         <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
@@ -277,16 +304,29 @@ export function BookingFlow(props: BookingFlowProps) {
               {alert}
             </p>
           )}
-          {step === "details" ? (
-            <button type="submit" form={DETAILS_FORM_ID} disabled={!complete || sending} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
-              {sending ? SENDING_LABEL : "Envoyer ma demande"}
-            </button>
-          ) : (
-            <button type="button" onClick={next} disabled={!canContinue} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
-              Continuer
-            </button>
-          )}
+          {/* À partir de 1024 px le récapitulatif reste à l'écran avec son bouton.
+              En dessous, la barre d'action ci-dessous le remplace. */}
+          <div className="hidden lg:block">{action("w-full")}</div>
         </Summary>
+      </div>
+
+      {/* Barre d'action des petits écrans : elle reste en bas de l'écran tant que
+          le parcours est visible, pour que « Continuer » ne soit jamais à des
+          écrans de la formule choisie. Elle s'arrête avec le parcours. */}
+      <div className="sticky bottom-0 z-20 -mx-4 border-t border-line bg-ivory px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-8 sm:px-8 lg:hidden">
+        <div className="flex items-center gap-4">
+          <p className="type-small min-w-0 flex-1 text-ink">
+            {choice ? (
+              <>
+                <span className="block truncate font-medium">{choice.formula.label}</span>
+                <span className="block truncate text-ink/80">{progress}</span>
+              </>
+            ) : (
+              "Choisis une formule pour continuer."
+            )}
+          </p>
+          {action("shrink-0")}
+        </div>
       </div>
     </div>
   );
