@@ -164,6 +164,7 @@ Toutes les réponses sont du JSON, sauf `GET /media/[id]` et la désinscription.
 | GET | `/api/availability` | public | jour et formule en paramètres | créneaux libres du jour | `specs/04` |
 | POST | `/api/bookings` | public | réservation ou demande | 201 `{ id }` | `specs/04 §3` |
 | POST | `/api/contact` | public | `contactInput` | 201 `{ ok: true }` | 3.2 |
+| POST | `/api/audience` | public, même origine | `audienceInput` | 204 sans corps | 7.1 |
 | POST | `/api/newsletter` | public | `{ email, website }` | 201 `{ ok: true }` | section 7 |
 | GET | `/api/newsletter/unsubscribe?token=` | public | jeton | 303 vers `/?newsletter=desinscrite` | section 7 |
 | POST | `/api/auth/login` | public | `loginInput` | 200 et cookie | 2.6 |
@@ -273,6 +274,7 @@ comportement de l'en-tête est à relever au déploiement.
 | `POST /api/contact` | `key("contact", ip)` | 5 | 3 600 s |
 | `POST /api/newsletter` | `key("newsletter", ip)` | 5 | 3 600 s |
 | `GET /api/availability` | `key("availability", ip)` | 300 | 3 600 s |
+| `POST /api/audience` | `key("audience", ip)` | 300 | 3 600 s |
 | `POST /api/auth/login` | `key("login-ip", ip)` | 20 | 900 s |
 | `POST /api/auth/login`, échecs seulement | `key("login", email, ip)` | 5 | 900 s |
 | `POST /api/admin/account/password` | `key("password", userId)` | 5 | 900 s |
@@ -435,14 +437,53 @@ Paramètres le rappelle sous l'interrupteur.
 
 ### 7.1 Mesure d'audience
 
-Le script Plausible n'est chargé que si `PLAUSIBLE_DOMAIN` est défini. Il n'y
-a pas de bandeau « accepter ou refuser » : le site ne dépose aucun cookie
-pour les visiteuses, et un choix sans effet est supprimé (`US-39`).
-`CookieNotice` (`src/components/site/CookieNotice.tsx`) rend une phrase dans
-le pied de page, « Mesure d'audience sans cookie », liée à
-`/confidentialite`, et ne rend rien sans `PLAUSIBLE_DOMAIN`. Il n'utilise pas
-`localStorage`. Le seul cookie du site est `coachelo_session`, réservé au
-back-office.
+Depuis le 2026-12-29, le site compte ses visites lui-même (demande du
+propriétaire, pour mesurer l'effet de publicités). Il n'y a pas de bandeau
+« accepter ou refuser » : le site ne dépose aucun cookie pour les visiteuses
+et n'écrit rien sur leur appareil, et un choix sans effet est supprimé
+(`US-39`). `CookieNotice` (`src/components/site/CookieNotice.tsx`) rend
+toujours une phrase dans le pied de page, « Ce site mesure son audience sans
+cookie », liée à `/confidentialite`. Le seul cookie du site est
+`coachelo_session`, réservé au back-office. Le script Plausible reste
+possible en plus, chargé seulement si `PLAUSIBLE_DOMAIN` est défini.
+
+Ce qui est gardé : la table `AudienceDay` (`specs/02 §2`), une ligne par jour,
+chemin, provenance, campagne et type d'appareil, avec quatre compteurs (pages
+vues, visites, réservations, messages). Ni adresse IP, ni agent utilisateur,
+ni identifiant : rien ne relie deux passages entre eux.
+
+Côté navigateur (`src/lib/audience/client.ts`, `AudienceTracker` dans
+`PublicShell`) :
+
+1. Rien n'est envoyé si le navigateur signale Do Not Track ou Global Privacy
+   Control.
+2. À l'arrivée, le navigateur retient en mémoire de page le nom d'hôte du
+   référent et les mots-clés `utm_source` et `utm_campaign`. Il les renvoie à
+   chaque passage de la visite.
+3. Une page vue part à l'arrivée et à chaque changement de chemin. Elle porte
+   `entry: true` si c'est la première de la page chargée, hors rechargement et
+   retour arrière, et si le référent n'est pas le site lui-même : c'est ce
+   qui compte une visite.
+4. Après un rechargement sans référent ni mot-clé, la provenance est perdue :
+   le navigateur donne le site comme référent, lu « non attribuée ».
+5. Une réservation ou un message envoyé avec succès part comme passage
+   `booking` ou `contact` (`trackGoal`).
+
+`POST /api/audience`, corps `audienceInput` :
+
+1. `assertSameOrigin`, puis `rateLimit(key("audience", ip), 300, 3600)`,
+   puis validation.
+2. Répondre 204 sans rien compter pour un robot (`isBot`), une requête qui
+   porte le cookie `coachelo_session`, ou un chemin hors des pages publiques
+   (`countedPath`).
+3. Provenance par `sourceOf` : `utm_source` d'abord, sinon le référent,
+   regroupé sous un nom connu (Instagram, Facebook, Google…), sinon
+   `direct`. Campagne par `cleanTag`. Appareil par `deviceOf`. Jour à Zurich.
+4. `recordHit` incrémente la ligne du jour, ou la crée. Une création en
+   double est rattrapée par une seconde incrémentation.
+
+L'adresse IP ne sert qu'à la limite de fréquence, sous la forme d'une
+empreinte effacée après 24 heures (4.1), comme pour les formulaires.
 
 ### 7.2 Newsletter
 

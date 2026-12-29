@@ -20,6 +20,7 @@ export async function resetDb(): Promise<void> {
     prisma.newsletterSubscriber.deleteMany(),
     prisma.rateLimit.deleteMany(),
     prisma.blogPost.deleteMany(),
+    prisma.audienceDay.deleteMany(),
     prisma.user.deleteMany(),
   ]);
 }

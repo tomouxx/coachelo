@@ -239,6 +239,24 @@ CREATE TABLE `RateLimit` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `AudienceDay` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `day` VARCHAR(10) NOT NULL,
+    `path` VARCHAR(120) NOT NULL,
+    `source` VARCHAR(60) NOT NULL,
+    `campaign` VARCHAR(60) NOT NULL DEFAULT '',
+    `device` VARCHAR(10) NOT NULL,
+    `views` INTEGER NOT NULL DEFAULT 0,
+    `visits` INTEGER NOT NULL DEFAULT 0,
+    `bookings` INTEGER NOT NULL DEFAULT 0,
+    `contacts` INTEGER NOT NULL DEFAULT 0,
+
+    INDEX `AudienceDay_day_idx`(`day`),
+    UNIQUE INDEX `AudienceDay_day_path_source_campaign_device_key`(`day`, `path`, `source`, `campaign`, `device`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `BlogPost` (
     `id` VARCHAR(191) NOT NULL,
     `slug` VARCHAR(191) NOT NULL,

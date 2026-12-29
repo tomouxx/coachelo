@@ -15,6 +15,7 @@ const ENTRIES: Entry[] = [
   { label: "Tarifs", href: "/admin/tarifs" },
   { label: "Témoignages", href: "/admin/temoignages" },
   { label: "Messages", href: "/admin/messages" },
+  { label: "Audience", href: "/admin/audience" },
   { label: "Contenu du site", href: "/admin/contenu" },
   { label: "Identité", href: "/admin/identite" },
   { label: "Paramètres", href: "/admin/parametres" },

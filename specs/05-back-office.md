@@ -36,6 +36,7 @@ ses données par `src/lib`, puis les passe à un composant client de
 | Tarifs | `/admin/tarifs` | |
 | Témoignages | `/admin/temoignages` | |
 | Messages | `/admin/messages` | pastille du nombre de messages non traités |
+| Audience | `/admin/audience` | |
 | Contenu du site | `/admin/contenu` | |
 | Identité | `/admin/identite` | |
 | Paramètres | `/admin/parametres` | |
@@ -396,6 +397,26 @@ et la date.
 `published=false`. Il n'y a ni note en étoiles ni témoignage d'exemple
 (`specs/02 §2`). Routes : `POST /api/admin/testimonials`, `PATCH` et `DELETE
 /api/admin/testimonials/[id]`, ordre par `catalog/reorder`.
+
+### 5.5 Audience
+
+Ajouté le 2026-12-29 à la demande du propriétaire (« ajoute une mesure
+d'audience dans le backoffice »). `/admin/audience` lit les compteurs
+`AudienceDay` (`specs/07 §7.1`) sur 7, 30 ou 90 jours (`?periode=`, 30 par
+défaut), et les compare à la période précédente de même durée.
+
+| Bloc | Contenu |
+|---|---|
+| Quatre chiffres | visites, pages vues, réservations reçues, messages reçus. Les deux derniers sont comptés dans `Booking` et `ContactMessage`, donc exacts même pour une visite non mesurée. L'écart en pourcentage des visites et des pages vues n'apparaît que si la période précédente a été mesurée en entier |
+| Visites par jour | colonnes (`DailyChart`), une par jour, jours sans visite compris. Détail au survol et aux flèches du clavier, et tableau repliable des mêmes chiffres |
+| D'où viennent les visites | par provenance : visites, part, réservations et messages des visites mesurées |
+| Campagnes | par `utm_campaign`, affiché s'il en existe une sur la période |
+| Pages les plus vues | dix pages au plus, avec leur part |
+| Appareils | téléphone et tablette, ordinateur, en part des visites |
+| Suivre une publicité ou un lien | `TrackingLink` compose une adresse `?utm_source=…&utm_medium=pub&utm_campaign=…` vers une page publique, à copier |
+
+Sans aucune visite comptée, l'écran l'explique et garde le bloc du lien de
+suivi. Aucune route d'API propre : la page lit la base côté serveur.
 
 ## 6. Contenu du site, identité, paramètres
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackGoal } from "@/lib/audience/client";
 import type { BookingInput, BookingResponse } from "@/lib/booking/schema";
 import type { FamilyView, PricingContext } from "@/lib/catalog/types";
 import type { Day } from "@/lib/time/zurich";
@@ -174,7 +175,10 @@ export function BookingFlow(props: BookingFlowProps) {
     setErrors({});
     const result = await postBooking(input);
     setSending(false);
-    if (result.ok) setBooking(result.data);
+    if (result.ok) {
+      trackGoal("booking");
+      setBooking(result.data);
+    }
     else onFailure(result.error);
   }
 

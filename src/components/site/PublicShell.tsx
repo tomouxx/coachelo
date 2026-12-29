@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { getEnv } from "@/lib/env";
 import { getSettings } from "@/lib/settings/store";
+import { AudienceTracker } from "./AudienceTracker";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { JsonLd } from "./JsonLd";
@@ -30,6 +31,7 @@ export async function PublicShell({ children }: { children: ReactNode }) {
         </main>
       </MotionRoot>
       <Footer />
+      <AudienceTracker />
     </>
   );
 }

@@ -226,6 +226,24 @@ model NewsletterSubscriber {
   subscribedAt DateTime @default(now())
 }
 
+// Mesure d'audience (specs/07 §7.1) : des compteurs par jour, sans
+// identifiant de visiteuse ni adresse IP.
+model AudienceDay {
+  id       Int    @id @default(autoincrement())
+  day      String @db.VarChar(10)              // YYYY-MM-DD, Europe/Zurich
+  path     String @db.VarChar(120)             // chemin public
+  source   String @db.VarChar(60)              // direct | google | instagram | domaine | "" (non attribuée)
+  campaign String @default("") @db.VarChar(60) // utm_campaign
+  device   String @db.VarChar(10)              // mobile | desktop
+  views    Int    @default(0)
+  visits   Int    @default(0)
+  bookings Int    @default(0)
+  contacts Int    @default(0)
+
+  @@unique([day, path, source, campaign, device])
+  @@index([day])
+}
+
 model RateLimit {
   id          Int      @id @default(autoincrement())
   key         String

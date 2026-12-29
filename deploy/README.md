@@ -4,7 +4,7 @@ Ce guide met le site en ligne sur une adresse de test, puis, dans une étape à 
 
 Ce qui a été vérifié sur le poste de développement, et ce qui ne l'a pas été :
 
-- Le schéma MySQL (`prisma/schema.prisma`) n'a été vérifié que par `prisma validate` et par le SQL qu'en tire Prisma (`prisma/mysql-init.sql`, 16 tables). Aucune base MySQL n'existe sur ce poste. La première création réelle des tables se fera donc chez Infomaniak.
+- Le schéma MySQL (`prisma/schema.prisma`) n'a été vérifié que par `prisma validate` et par le SQL qu'en tire Prisma (`prisma/mysql-init.sql`, 17 tables). Aucune base MySQL n'existe sur ce poste. La première création réelle des tables se fera donc chez Infomaniak.
 - Le build de production (`npm run build`, client Prisma MySQL) n'a jamais été lancé sur ce poste. Seul le build de vérification avec SQLite (`npm run build:local`) l'a été. Le premier vrai build se fera chez Infomaniak.
 - `scripts/predeploy-check.mjs` et `GET /api/health` sont testés en local, contre SQLite.
 
@@ -131,7 +131,7 @@ npm run build
 npx prisma db push
 ```
 
-`npx prisma db push` crée les 16 tables d'après `prisma/schema.prisma`, avec l'utilisateur de `DATABASE_URL`. Il n'existe pas encore de migrations versionnées. Elles commenceront après la mise en ligne.
+`npx prisma db push` crée les 17 tables d'après `prisma/schema.prisma`, avec l'utilisateur de `DATABASE_URL`. Il n'existe pas encore de migrations versionnées. Elles commenceront après la mise en ligne.
 
 Si `prisma db push` ne peut pas tourner sur l'hébergement, créez les tables à la main avec `prisma/mysql-init.sql` : menu Bases de données, flèche à droite de Bases de données, Se connecter à phpMyAdmin ([FAQ 2179]), base choisie, onglet Importer. Ce fichier est produit par :
 

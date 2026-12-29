@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { trackGoal } from "@/lib/audience/client";
 import { postJson } from "@/lib/http/client";
 import { errorId, FieldError, Honeypot, SENDING_LABEL } from "./form-parts";
 
@@ -39,7 +40,10 @@ export function ContactForm({ topics, initialTopic, successText }: ContactFormPr
       consent: data.get("consent") === "on",
       website: text("website"),
     });
-    if (result.ok) setStatus({ kind: "done" });
+    if (result.ok) {
+      trackGoal("contact");
+      setStatus({ kind: "done" });
+    }
     else setStatus({ kind: "error", message: result.error.message || FAILED, fields: result.error.fields ?? {} });
   }
 

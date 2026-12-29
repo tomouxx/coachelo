@@ -214,6 +214,24 @@ model RateLimit {
   @@unique([key, windowStart])
 }
 
+// Mesure d'audience (specs/07 §7.1) : des compteurs par jour, sans
+// identifiant de visiteuse ni adresse IP.
+model AudienceDay {
+  id       Int    @id @default(autoincrement())
+  day      String              // YYYY-MM-DD, Europe/Zurich
+  path     String             // chemin public
+  source   String              // direct | google | instagram | domaine | "" (non attribuée)
+  campaign String @default("") // utm_campaign
+  device   String              // mobile | desktop
+  views    Int    @default(0)
+  visits   Int    @default(0)
+  bookings Int    @default(0)
+  contacts Int    @default(0)
+
+  @@unique([day, path, source, campaign, device])
+  @@index([day])
+}
+
 model BlogPost {
   id          String    @id @default(cuid())
   slug        String    @unique
