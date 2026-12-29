@@ -43,6 +43,19 @@
     line-height: 1.08;
     letter-spacing: -0.02em;
   }
+  /* Titres équilibrés, paragraphes sans mot seul en dernière ligne. */
+  .type-display,
+  .type-h2,
+  .type-h3,
+  .type-h4,
+  .type-manifesto {
+    text-wrap: balance;
+  }
+  .type-body-lg,
+  .type-body,
+  .type-small {
+    text-wrap: pretty;
+  }
   .type-h2 {
     @apply font-display font-normal;
     font-size: 36px;
@@ -108,8 +121,10 @@
   }
 
   @media (min-width: 1024px) {
+    /* 120 px à partir de 1440 px de large, moins en dessous : sur un iPad en
+       portrait, un mot long tient ainsi dans une demi-largeur. */
     .type-display {
-      font-size: 120px;
+      font-size: clamp(5.25rem, 8.33vw, 7.5rem);
       line-height: 1.02;
     }
     .type-h2 {
@@ -288,26 +303,6 @@
   [data-motion="on"] .motion-stack-card {
     position: sticky;
     top: var(--stack-top);
-  }
-
-  /* Halos de `Backdrop` : dégradés radiaux, sans filtre de flou. */
-  .decor-halo-warm {
-    background: radial-gradient(closest-side, rgba(233, 168, 124, 0.3), rgba(233, 168, 124, 0));
-  }
-  .decor-halo-cool {
-    background: radial-gradient(closest-side, rgba(168, 181, 160, 0.3), rgba(168, 181, 160, 0));
-  }
-  .decor-halo-warm-dark {
-    background: radial-gradient(closest-side, rgba(200, 130, 91, 0.28), rgba(200, 130, 91, 0));
-  }
-  .decor-halo-cool-dark {
-    background: radial-gradient(closest-side, rgba(168, 181, 160, 0.16), rgba(168, 181, 160, 0));
-  }
-  .decor-halo-terracotta {
-    background: radial-gradient(closest-side, rgba(200, 130, 91, 0.42), rgba(200, 130, 91, 0));
-  }
-  .decor-halo-peach {
-    background: radial-gradient(closest-side, rgba(233, 168, 124, 0.5), rgba(233, 168, 124, 0));
   }
 }
 

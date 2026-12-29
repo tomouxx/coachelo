@@ -20,7 +20,8 @@ const TONES = {
 
 export function PriceTag({ price, size = "lg", tone = "light", showLaunchNote = true, className }: PriceTagProps) {
   const colors = TONES[tone];
-  const amountClass = size === "lg" ? "type-h3" : "font-display text-xl";
+  // Chiffres alignés : les chiffres elzéviriens de la police de titre font lire « 1200 » comme « I200 ».
+  const amountClass = size === "lg" ? "type-h3 lining-nums" : "font-display text-xl lining-nums";
 
   return (
     <div className={className}>

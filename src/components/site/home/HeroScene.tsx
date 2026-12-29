@@ -39,7 +39,7 @@ export function HeroScene({ s, discoveryHref }: { s: Settings; discoveryHref: st
           <SceneDrift>
             <Eyebrow tone="dark">{s["home.hero.eyebrow"]}</Eyebrow>
             <h1 className="type-display accent-on-dark mx-auto mt-4 max-w-5xl md:mt-6">
-              <AccentTitle title={s["home.hero.title"] ?? ""} accent={s["home.hero.titleAccent"] ?? ""} />
+              <AccentTitle title={s["home.hero.title"] ?? ""} accent={s["home.hero.titleAccent"] ?? ""} emphasis />
             </h1>
             {s["home.hero.subtitle"] && (
               <p className="type-body-lg mx-auto mt-4 max-w-2xl md:mt-6 text-ivory/90">{s["home.hero.subtitle"]}</p>

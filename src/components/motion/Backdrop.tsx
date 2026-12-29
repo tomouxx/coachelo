@@ -1,31 +1,34 @@
+import type { CSSProperties } from "react";
+import { mediaUrl } from "@/lib/media/store";
+import { getSettings } from "@/lib/settings/store";
 import { Parallax } from "./Parallax";
 
-// Deux halos doux en arrière-plan d'un bloc, qui glissent à des vitesses
-// opposées pendant le défilement : la parallaxe des pages sans photo
-// (specs/06 §4.4). Le bloc parent porte `relative overflow-hidden`, son
-// contenu `relative`. Un masque les fait disparaître vers le bas du bloc, pour
-// qu'aucun bord net n'apparaisse à la jonction avec le bloc suivant. Purement
-// décoratif.
+// Fond d'un bloc d'ouverture sans photo : le logo du site en très grand, coupé
+// par le bord droit du bloc, à peine teinté, qui glisse moins vite que la page
+// (specs/06 §4.4). C'est l'élément en parallaxe des pages sans photo, et il
+// appartient à la marque : il remplace les halos en dégradé, qui pouvaient
+// décorer n'importe quel site. Le bloc parent porte `relative overflow-hidden`,
+// son contenu `relative`. Purement décoratif.
 
-const HALOS = {
-  light: { first: "decor-halo-warm", second: "decor-halo-cool" },
-  dark: { first: "decor-halo-warm-dark", second: "decor-halo-cool-dark" },
-  /** Fond rosé : deux halos chauds, plus soutenus. */
-  warm: { first: "decor-halo-terracotta", second: "decor-halo-peach" },
-} as const;
+/** Monogramme du dépôt, quand aucun logo n'est téléversé dans Identité. */
+export const DEFAULT_LOGO = "/monogramme-transparent.png";
 
-export function Backdrop({ tone = "light" }: { tone?: keyof typeof HALOS }) {
-  const { first: warm, second: cool } = HALOS[tone];
+export async function Backdrop() {
+  const settings = await getSettings();
+  const logo = mediaUrl(settings["brand.logo"]?.trim()) ?? DEFAULT_LOGO;
+  const image: CSSProperties = {
+    backgroundImage: `url("${logo}")`,
+    backgroundSize: "contain",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+  };
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
-    >
-      <Parallax speed={0.24} className="absolute -right-32 -top-40 h-[26rem] w-[26rem] sm:h-[38rem] sm:w-[38rem]">
-        <div className={`h-full w-full rounded-full ${warm}`} />
-      </Parallax>
-      <Parallax speed={-0.18} className="absolute -bottom-48 -left-40 h-[22rem] w-[22rem] sm:h-[32rem] sm:w-[32rem]">
-        <div className={`h-full w-full rounded-full ${cool}`} />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <Parallax
+        speed={0.2}
+        className="absolute -right-[22vw] top-1/2 -mt-[30vw] aspect-square w-[60vw] opacity-[0.09] sm:-right-[14vw] sm:-mt-[21vw] sm:w-[42vw] lg:-right-[8rem] lg:-mt-[17rem] lg:w-[34rem]"
+      >
+        <div className="h-full w-full" style={image} />
       </Parallax>
     </div>
   );

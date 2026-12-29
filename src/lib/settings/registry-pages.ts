@@ -27,7 +27,7 @@ const ONE_PER_LINE = "Un élément par ligne.";
 const OFFERS: SettingDef[] = [
   def("Offres", "offers.hero.eyebrow", "text", "Ouverture, sur-titre", "Offres"),
   def("Offres", "offers.hero.title", "text", "Ouverture, titre", "Choisis ton"),
-  def("Offres", "offers.hero.titleAccent", "text", "Ouverture, fin du titre en couleur", "chemin."),
+  def("Offres", "offers.hero.titleAccent", "text", "Ouverture, fin du titre", "chemin."),
   def("Offres", "offers.hero.subtitle", "longtext", "Ouverture, sous-titre",
     "Sport, nutrition, ou les deux. Trois familles, des formules claires et des prix annoncés."),
   def("Offres", "offers.launchNote", "text", "Tarif de lancement, mention",
@@ -49,7 +49,7 @@ const GALLERY_HELP = "Galerie « En images », en bas de la page. Sans aucune ph
 const ABOUT: SettingDef[] = [
   def(ABOUT_G, "about.hero.eyebrow", "text", "Ouverture, sur-titre", "À propos"),
   def(ABOUT_G, "about.hero.title", "text", "Ouverture, titre", "De soignante à"),
-  def(ABOUT_G, "about.hero.titleAccent", "text", "Ouverture, fin du titre en couleur", "coach"),
+  def(ABOUT_G, "about.hero.titleAccent", "text", "Ouverture, fin du titre", "coach"),
   def(ABOUT_G, "about.hero.image", "image", "Ouverture, photo", "", {
     help: "Portrait à droite du titre, en haut de la page À propos.",
   }),
@@ -87,7 +87,7 @@ const ABOUT: SettingDef[] = [
 
 const CONTACT: SettingDef[] = [
   def("Contact", "contactPage.title", "text", "Ouverture, titre", "Parlons de tes"),
-  def("Contact", "contactPage.titleAccent", "text", "Ouverture, fin du titre en couleur", "objectifs"),
+  def("Contact", "contactPage.titleAccent", "text", "Ouverture, fin du titre", "objectifs"),
   def("Contact", "contactPage.intro", "longtext", "Ouverture, introduction",
     "Une question, une envie, un doute ? Écris-moi, je te réponds personnellement."),
   def("Contact", "contactPage.topics", "list", "Formulaire, sujets", TOPICS.join("\n"), { help: ONE_PER_LINE }),
@@ -105,7 +105,7 @@ const CONTACT: SettingDef[] = [
 
 const BOOKING: SettingDef[] = [
   def("Réservation", "booking.title", "text", "Ouverture, titre", "Réserve ta"),
-  def("Réservation", "booking.titleAccent", "text", "Ouverture, fin du titre en couleur", "séance"),
+  def("Réservation", "booking.titleAccent", "text", "Ouverture, fin du titre", "séance"),
   def("Réservation", "booking.subtitle", "longtext", "Ouverture, sous-titre",
     "Choisis ta formule, puis un créneau ou envoie ta demande."),
   def("Réservation", "booking.image", "image", "Ouverture, photo de fond", "", {

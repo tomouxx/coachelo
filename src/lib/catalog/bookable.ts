@@ -41,8 +41,24 @@ export function findDiscoveryFormula(families: FamilyView[]): FormulaView | null
   return null;
 }
 
-/** Lien de l'appel découverte : `/reservation?formule=<id>`, sinon `/reservation`. */
+/** Sujet du formulaire de contact pour demander l'appel découverte. */
+export const DISCOVERY_TOPIC = "Appel découverte";
+
+/** Formulaire de contact, sujet « Appel découverte » déjà choisi. */
+export const DISCOVERY_CONTACT_HREF = `/contact?sujet=${encodeURIComponent(DISCOVERY_TOPIC)}#ecrire`;
+
+/**
+ * Lien de l'appel découverte : `/reservation?formule=<id>` quand une formule
+ * d'appel est réservable en ligne, sinon le formulaire de contact avec le sujet
+ * déjà choisi. Le bouton ne mène donc jamais à un parcours sans appel.
+ */
 export function discoveryHref(families: FamilyView[]): string {
   const formula = findDiscoveryFormula(families);
-  return formula ? `/reservation?formule=${encodeURIComponent(formula.id)}` : "/reservation";
+  return formula ? `/reservation?formule=${encodeURIComponent(formula.id)}` : DISCOVERY_CONTACT_HREF;
+}
+
+/** Sujets du formulaire de contact, « Appel découverte » en tête s'il n'y figure pas déjà. */
+export function withDiscoveryTopic(topics: string[]): string[] {
+  const wanted = plainText(DISCOVERY_TOPIC);
+  return topics.some((t) => plainText(t) === wanted) ? topics : [DISCOVERY_TOPIC, ...topics];
 }

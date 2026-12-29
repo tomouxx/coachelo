@@ -146,10 +146,10 @@ describe("rendu public sans mots retirés", () => {
     assert.ok(html.includes(`alt="${PHOTOS["place-gym"].alt}"`), "texte alternatif d'un lieu");
   });
 
-  it("la page Offres affiche la photo de chaque famille", () => {
+  it("sans photo téléversée, les blocs de famille de la page Offres restent en couleur unie", () => {
     const html = rendered.get("offres") ?? "";
     for (const slot of ["family-sport", "family-nutrition", "family-hybride"] as const) {
-      assert.ok(html.includes(PHOTOS[slot].src), slot);
+      assert.equal(html.includes(PHOTOS[slot].src), false, slot);
     }
   });
 

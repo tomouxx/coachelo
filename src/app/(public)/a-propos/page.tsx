@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Backdrop } from "@/components/motion/Backdrop";
 import { Parallax } from "@/components/motion/Parallax";
 import { RevealBlock } from "@/components/motion/RevealBlock";
 import { AboutGallery } from "@/components/site/about/AboutGallery";
@@ -55,7 +54,6 @@ export default async function Page() {
 
       {settings["about.quote"] && (
         <section className="relative overflow-hidden bg-ink py-24 text-ivory lg:py-40">
-          <Backdrop tone="dark" />
           <figure className="container-site relative text-center">
             <blockquote className="type-h2 mx-auto max-w-4xl">
               <p>« {settings["about.quote"]} »</p>
@@ -73,10 +71,7 @@ export default async function Page() {
             {values.map((v, i) => (
               <li key={v.n}>
                 <RevealBlock start={0.94 - i * 0.06}>
-                  <p className="type-h2 text-terracotta-deep" aria-hidden="true">
-                    {String(v.n).padStart(2, "0")}
-                  </p>
-                  <h3 className="type-h4 mt-4">{v.title}</h3>
+                  <h3 className="type-h4 border-t border-rose pt-5">{v.title}</h3>
                   {v.text && <p className="type-body mt-3 text-taupe">{v.text}</p>}
                 </RevealBlock>
               </li>

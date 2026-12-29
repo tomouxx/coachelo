@@ -60,7 +60,7 @@ export function FamiliesScene({ s, families }: { s: Settings; families: FamilyCa
                   {f.tagline && <p className={`mt-3 ${a.muted}`}>{f.tagline}</p>}
                 </div>
                 <div className="flex flex-col items-start gap-4 md:items-end">
-                  {f.entryPrice && <p className={`font-display text-2xl ${a.price}`}>{f.entryPrice}</p>}
+                  {f.entryPrice && <p className={`font-display text-2xl lining-nums ${a.price}`}>{f.entryPrice}</p>}
                   <Link href={`/offres/${f.slug}`} className={a.button}>
                     Voir les formules
                     <span className="sr-only"> {f.name}</span>

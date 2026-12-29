@@ -3,11 +3,11 @@ import { RevealBlock, type RevealFrom } from "@/components/motion/RevealBlock";
 import type { Settings } from "@/lib/settings/types";
 import { settingPhoto } from "../photos";
 import { SiteImage } from "../SiteImage";
-import { stepNumber } from "./content";
 import { Eyebrow } from "./parts";
 
 // Scène 3, trois lieux (specs/06 §5, règle 1) : les trois lieux des réglages
-// places.*, aucun autre. Trois grandes cartes photo côte à côte, qui arrivent
+// places.*, aucun autre, sans numéro : ce sont trois choix, pas trois étapes.
+// Trois grandes cartes photo côte à côte, qui arrivent
 // de la gauche, du bas et de la droite, puis glissent à des vitesses
 // différentes. La scène est dans le flux de la page.
 
@@ -47,9 +47,6 @@ export function PlacesScene({ s }: { s: Settings }) {
                       photo={settingPhoto(p.image)}
                       className="aspect-[4/3] w-full object-cover md:aspect-[3/4] lg:aspect-[2/3]"
                     />
-                    <p className="type-label absolute left-5 top-5 rounded-full bg-ink/70 px-3 py-1 text-rose-light sm:left-6 sm:top-6">
-                      {stepNumber(i)}
-                    </p>
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/75 to-transparent p-5 pt-16 sm:p-6 sm:pt-20">
                       <h3 className="type-h4">{s[p.label]}</h3>
                       {s[p.text] && <p className="type-small mt-2 text-ivory/90">{s[p.text]}</p>}

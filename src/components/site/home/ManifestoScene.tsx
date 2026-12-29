@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Backdrop } from "@/components/motion/Backdrop";
+import { DEFAULT_LOGO } from "@/components/motion/Backdrop";
 import { Parallax } from "@/components/motion/Parallax";
 import { SceneMove } from "@/components/motion/SceneMove";
 import { ScrollScene } from "@/components/motion/ScrollScene";
@@ -7,14 +7,11 @@ import { WordReveal } from "@/components/motion/WordReveal";
 import { mediaUrl } from "@/lib/media/store";
 import type { Settings } from "@/lib/settings/types";
 
-// Scène 2, manifeste (specs/06 §5) : sur un fond rosé, le logo arrive en deux
+// Scène 2, manifeste (specs/06 §5) : sur un aplat rosé, le logo arrive en deux
 // moitiés, la gauche par la gauche de l'écran et la droite par la droite, qui
 // pivotent et s'emboîtent derrière la phrase pour ne faire qu'un. La phrase se
 // révèle mot à mot, les mots d'accent en couleur. La scène est dans le flux de
 // la page.
-
-/** Monogramme du dépôt, quand aucun logo n'est téléversé dans Identité. */
-const DEFAULT_LOGO = "/monogramme-transparent.png";
 
 /**
  * Les deux moitiés sont la même image, coupée au milieu par `clip-path`. Posées
@@ -40,7 +37,6 @@ export function ManifestoScene({ s }: { s: Settings }) {
 
   return (
     <section id="manifeste" className="relative overflow-hidden bg-nude text-ink">
-      <Backdrop tone="warm" />
       <div className="container-site relative grid place-items-center py-20 md:py-24 lg:py-28">
         {/* La progression suit le logo lui-même : les moitiés partent des bords de
             l'écran quand il entre dans la fenêtre et se rejoignent quand il est au centre. */}

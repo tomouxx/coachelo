@@ -2,6 +2,7 @@ import { AtSign, Clock, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { contactLinks, type ContactLink } from "@/components/site/contact-links";
 import { ContactLinkText } from "@/components/site/ContactLinkText";
+import { DISCOVERY_CONTACT_HREF } from "@/lib/catalog/bookable";
 import type { Settings } from "@/lib/settings/types";
 
 // Sous le parcours (specs/06 §6.5) : carte de l'appel découverte et coordonnées.
@@ -36,8 +37,11 @@ export function BookingAside({ settings, discoveryFormulaId }: BookingAsideProps
           {title}
         </h2>
         {text && <p className="type-body mt-4 max-w-xl text-ivory/80">{text}</p>}
-        {discoveryFormulaId && cta && (
-          <Link href={`/reservation?formule=${encodeURIComponent(discoveryFormulaId)}`} className="btn-primary mt-8">
+        {cta && (
+          <Link
+            href={discoveryFormulaId ? `/reservation?formule=${encodeURIComponent(discoveryFormulaId)}` : DISCOVERY_CONTACT_HREF}
+            className="btn-primary mt-8"
+          >
             {cta}
           </Link>
         )}

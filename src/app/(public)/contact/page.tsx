@@ -9,7 +9,7 @@ import { ContactLinkText } from "@/components/site/ContactLinkText";
 import { initialTopic, mapEmbedUrl } from "@/components/site/page-links";
 import { metaDescription } from "@/components/site/seo";
 import { AccentTitle } from "@/components/site/AccentTitle";
-import { discoveryHref } from "@/lib/catalog/bookable";
+import { discoveryHref, withDiscoveryTopic } from "@/lib/catalog/bookable";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
 
@@ -28,7 +28,8 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [settings, catalog, params] = await Promise.all([getSettings(), getCatalog(), searchParams]);
-  const topics = lines(settings, "contactPage.topics");
+  const topics = withDiscoveryTopic(lines(settings, "contactPage.topics"));
+  const topic = initialTopic(topics, params.sujet);
   const contacts = contactLinks(settings);
   const map = mapEmbedUrl(settings);
   const email = settings["contact.email"]?.trim() ?? "";
@@ -49,10 +50,13 @@ export default async function Page({
 
       <div className="container-site grid gap-8 pb-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
         <RevealBlock from="left">
-          <h2 className="sr-only">Écris-moi</h2>
+          <h2 id="ecrire" className="sr-only scroll-mt-28">
+            Écris-moi
+          </h2>
           <ContactForm
+            key={topic}
             topics={topics}
-            initialTopic={initialTopic(topics, params.sujet)}
+            initialTopic={topic}
             successText={settings["contactPage.successText"]}
           />
           {email && (

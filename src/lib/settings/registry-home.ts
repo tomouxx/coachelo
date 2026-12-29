@@ -112,7 +112,7 @@ export const HOME_SETTINGS: SettingDef[] = [
   def(G, "home.faq.items", "faq", "Questions, liste", JSON.stringify(DEFAULT_HOME_FAQ)),
 
   def(G, "home.cta.title", "text", "Appel final, titre", "Prête à te"),
-  def(G, "home.cta.titleAccent", "text", "Appel final, fin du titre en couleur", "lancer ?"),
+  def(G, "home.cta.titleAccent", "text", "Appel final, fin du titre", "lancer ?"),
   def(G, "home.cta.image", "image", "Appel final, photo de fond", "", {
     help: "Photo assombrie derrière le dernier titre de l'accueil.",
   }),

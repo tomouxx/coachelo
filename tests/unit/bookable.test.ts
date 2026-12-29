@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { bookableFamilies, discoveryHref, findDiscoveryFormula } from "@/lib/catalog/bookable";
+import { bookableFamilies, discoveryHref, findDiscoveryFormula, withDiscoveryTopic } from "@/lib/catalog/bookable";
+
+/** Sans appel réservable en ligne, le bouton mène au contact, sujet déjà choisi. */
+const CONTACT = "/contact?sujet=Appel%20d%C3%A9couverte#ecrire";
 import type { FamilyView, FormulaView } from "@/lib/catalog/types";
 
 function formula(id: string, label: string, bookingMode: FormulaView["bookingMode"], durationMin: number | null): FormulaView {
@@ -87,11 +90,17 @@ describe("appel découverte", () => {
       family("carte", [formula("r", "Appel découverte", "REQUEST", null), formula("z", "Appel découverte", "SLOT", null)]),
     ];
     assert.equal(findDiscoveryFormula(families), null);
-    assert.equal(discoveryHref(families), "/reservation");
+    assert.equal(discoveryHref(families), CONTACT);
   });
 
-  it("sans formule d'appel, mène à /reservation", () => {
-    assert.equal(discoveryHref([family("z", [formula("z1", "Séance", "SLOT", 60)])]), "/reservation");
-    assert.equal(discoveryHref([]), "/reservation");
+  it("sans formule d'appel, mène au formulaire de contact", () => {
+    assert.equal(discoveryHref([family("z", [formula("z1", "Séance", "SLOT", 60)])]), CONTACT);
+    assert.equal(discoveryHref([]), CONTACT);
+  });
+
+  it("le sujet « Appel découverte » ouvre la liste du contact, sans doublon", () => {
+    assert.deepEqual(withDiscoveryTopic(["Nutrition", "Autre"]), ["Appel découverte", "Nutrition", "Autre"]);
+    assert.deepEqual(withDiscoveryTopic(["Autre", "appel decouverte"]), ["Autre", "appel decouverte"]);
+    assert.deepEqual(withDiscoveryTopic([]), ["Appel découverte"]);
   });
 });

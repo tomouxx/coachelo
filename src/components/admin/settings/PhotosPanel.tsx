@@ -89,7 +89,7 @@ export default function PhotosPanel({
               key={f.id}
               id={`photos-family-${f.id}`}
               label={f.name}
-              help={`Photo de fond du bloc « ${f.name} » sur la page Offres, et grande photo en haut de sa page de détail.`}
+              help={`Grande photo en haut de la page ${f.name}, et fond du bloc « ${f.name} » sur la page Offres. Sans photo, ce bloc reste en couleur unie.`}
               helpFirst
             >
               <ImageField

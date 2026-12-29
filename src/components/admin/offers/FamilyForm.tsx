@@ -104,7 +104,7 @@ export default function FamilyForm({ family }: { family: AdminFamily }) {
       <Field
         id={`${prefix}-imageId`}
         label="Photo de fond"
-        help="Derrière le bloc de la famille sur la page Offres, et en grand en haut de sa page de détail."
+        help="En grand en haut de la page de détail de la famille, et en fond de son bloc sur la page Offres. Sans photo, ce bloc reste en couleur unie."
         error={errors.imageId}
       >
         <ImageField
