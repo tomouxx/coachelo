@@ -30,7 +30,7 @@ export default async function Page() {
   return (
     <>
       <HeroScene s={s} discoveryHref={discoveryHref(catalog.families)} />
-      <ManifestoScene text={s["home.manifesto"] ?? ""} />
+      <ManifestoScene s={s} />
       <PlacesScene s={s} />
       <FamiliesScene s={s} families={familyCards(catalog)} />
       <NutritionScene s={s} />

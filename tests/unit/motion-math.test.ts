@@ -3,11 +3,11 @@ import { describe, it } from "node:test";
 import {
   activeIndex,
   clamp01,
+  easeOutCubic,
   effectiveSpeed,
   enterProgress,
   heroScale,
   parallaxOffset,
-  pinProgress,
   revealedCount,
   round2,
   round4,
@@ -25,16 +25,24 @@ describe("motion-math", () => {
     close(parallaxOffset(500, 200, 800, -0.12), -24);
   });
 
-  it("pinProgress", () => {
-    close(pinProgress(0, 1600, 800), 0);
-    close(pinProgress(-400, 1600, 800), 0.5);
-    close(pinProgress(-2000, 1600, 800), 1);
-    close(pinProgress(0, 800, 800), 1);
-  });
-
   it("enterProgress", () => {
     close(enterProgress(720, 800), 0);
     close(enterProgress(320, 800), 1);
+  });
+
+  it("enterProgress suit une scène d'ouverture qui quitte l'écran", () => {
+    // De 0 (haut de la scène en haut de l'écran) à -0,75 hauteur de fenêtre.
+    close(enterProgress(0, 800, 0, -0.75), 0);
+    close(enterProgress(-300, 800, 0, -0.75), 0.5);
+    close(enterProgress(-900, 800, 0, -0.75), 1);
+    close(enterProgress(200, 800, 0, -0.75), 0);
+  });
+
+  it("easeOutCubic part vite et se pose doucement", () => {
+    close(easeOutCubic(0), 0);
+    close(easeOutCubic(0.5), 0.875);
+    close(easeOutCubic(1), 1);
+    close(easeOutCubic(2), 1);
   });
 
   it("heroScale", () => {

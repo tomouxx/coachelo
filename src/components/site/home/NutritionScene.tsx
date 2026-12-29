@@ -1,42 +1,48 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
-import { PinnedScene } from "@/components/motion/PinnedScene";
+import { RevealBlock } from "@/components/motion/RevealBlock";
+import { ScrollScene } from "@/components/motion/ScrollScene";
 import type { Settings } from "@/lib/settings/types";
+import { settingPhoto } from "../photos";
 import { SiteImage } from "../SiteImage";
 import { steps } from "./content";
 import { NutritionSteps } from "./NutritionSteps";
-import { Eyebrow, PIN_FIT, PIN_SCREEN } from "./parts";
+import { Eyebrow } from "./parts";
 
 // Scène 5, méthode nutrition (specs/06 §5, règle 4) : photo de fond en
-// parallaxe, trois étapes qui s'allument tour à tour, lien vers les formules
-// nutrition.
+// parallaxe, titre qui arrive de la gauche, trois étapes qui s'allument tour à
+// tour pendant que la scène traverse l'écran, lien vers les formules nutrition.
 
 export function NutritionScene({ s }: { s: Settings }) {
   return (
-    <PinnedScene heightVh={150} id="methode" className={`bg-ink text-ivory ${PIN_FIT}`}>
-      <div className={`relative flex items-center overflow-hidden ${PIN_SCREEN}`}>
+    <section id="methode" className="relative overflow-hidden bg-ink text-ivory">
+      <div className="relative">
         <div className="absolute inset-x-0 -top-[10%] h-[120%]" aria-hidden="true">
           <Parallax speed={0.15} className="h-full w-full">
             <SiteImage
               mediaId={s["home.nutrition.image"]}
               fallback="scene-dark"
-              photo="nutrition"
+              photo={settingPhoto("home.nutrition.image")}
               alt=""
               className="h-full w-full object-cover opacity-30"
             />
           </Parallax>
         </div>
-        <div className="container-site relative py-12 md:py-20 lg:py-28">
-          <Eyebrow tone="dark">{s["home.nutrition.eyebrow"]}</Eyebrow>
-          <h2 className="type-h2 mt-4 max-w-3xl">{s["home.nutrition.title"]}</h2>
-          <div className="mt-6 md:mt-10 lg:mt-14">
+        <div className="container-site relative py-20 lg:py-32">
+          <RevealBlock as="header" from="left">
+            <Eyebrow tone="dark">{s["home.nutrition.eyebrow"]}</Eyebrow>
+            <h2 className="type-h2 mt-4 max-w-3xl">{s["home.nutrition.title"]}</h2>
+          </RevealBlock>
+          <ScrollScene as="div" from={0.8} to={0.3} className="mt-8 md:mt-12 lg:mt-16">
             <NutritionSteps steps={steps(s, "home.nutrition", 3)} />
-          </div>
-          <Link href="/offres/nutrition" className="btn-secondary-dark mt-6 md:mt-10">
-            Voir les formules nutrition
-          </Link>
+          </ScrollScene>
+          <RevealBlock className="mt-8 md:mt-12">
+            <Link href="/offres/nutrition" className="btn-secondary-dark">
+              Voir les formules nutrition
+            </Link>
+          </RevealBlock>
         </div>
       </div>
-    </PinnedScene>
+    </section>
   );
 }

@@ -2,7 +2,8 @@ import { strict as assert } from "node:assert";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { familyPhoto, PHOTOS, type PhotoSlot } from "@/components/site/photos";
+import { familyPhoto, INHERITED_IMAGE, PHOTOS, settingPhoto, type PhotoSlot } from "@/components/site/photos";
+import { REGISTRY } from "@/lib/settings/registry";
 import { CATALOGUE_2027 } from "../../prisma/catalogue-2027";
 
 // Photos de départ (specs/09 T8.5) : fichiers présents et légers, dimensions
@@ -25,7 +26,7 @@ function jpegSize(buf: Buffer): { width: number; height: number } {
   throw new Error("segment SOF introuvable");
 }
 
-const HOME: PhotoSlot[] = ["hero", "place-gym", "place-outdoor", "place-online", "nutrition", "portrait", "cta"];
+const HOME: PhotoSlot[] = ["hero", "manifesto-left", "manifesto-right", "place-gym", "place-outdoor", "place-online", "nutrition", "portrait", "cta"];
 const FAMILIES: PhotoSlot[] = ["family-sport", "family-nutrition", "family-hybride"];
 
 describe("photos de départ", () => {
@@ -56,6 +57,21 @@ describe("photos de départ", () => {
     const srcs = Object.values(PHOTOS).map((p) => p.src);
     assert.equal(new Set(srcs).size, srcs.length);
     assert.equal(new Set(HOME.map((s) => PHOTOS[s].src)).size, HOME.length);
+  });
+
+  it("chaque photo de l'accueil et des ouvertures a sa photo de départ, la galerie n'en a pas", () => {
+    const images = REGISTRY.filter((d) => d.type === "image" && d.group !== "Identité").map((d) => d.key);
+    const without = images.filter((k) => settingPhoto(k) === undefined);
+    assert.deepEqual(without, [1, 2, 3, 4].map((n) => `about.gallery.image${n}`));
+    assert.equal(settingPhoto("constructor"), undefined);
+  });
+
+  it("une photo reprise d'un autre réglage désigne un réglage d'image existant", () => {
+    const images = new Set(REGISTRY.filter((d) => d.type === "image").map((d) => d.key));
+    for (const [key, { from }] of Object.entries(INHERITED_IMAGE)) {
+      assert.ok(images.has(key), key);
+      assert.ok(images.has(from), from);
+    }
   });
 
   it("chaque famille du catalogue 2027 a sa photo, et aucune autre", () => {

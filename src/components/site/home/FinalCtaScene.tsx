@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { RevealBlock } from "@/components/motion/RevealBlock";
 import type { Settings } from "@/lib/settings/types";
+import { settingPhoto } from "../photos";
 import { SiteImage } from "../SiteImage";
 import { AccentTitle } from "../AccentTitle";
 
@@ -16,7 +17,7 @@ export function FinalCtaScene({ s }: { s: Settings }) {
           <SiteImage
             mediaId={s["home.cta.image"]}
             fallback="scene-dark"
-            photo="cta"
+            photo={settingPhoto("home.cta.image")}
             alt=""
             className="h-full w-full object-cover opacity-[0.45]"
           />

@@ -22,13 +22,3 @@ export function Paragraphs({ text, className }: { text: string; className?: stri
     </>
   );
 }
-
-/**
- * Classes d'une `PinnedScene` dont le contenu peut dépasser la hauteur de
- * l'écran (petit téléphone) : l'enfant collant garde au moins 100vh mais
- * grandit avec son contenu au lieu de le couper.
- */
-export const PIN_FIT = "[&>.motion-pin-sticky]:h-auto [&>.motion-pin-sticky]:min-h-screen";
-
-/** Contenu d'une scène épinglée : plein écran sous [data-motion="on"], hauteur naturelle sinon. */
-export const PIN_SCREEN = "[[data-motion=on]_&]:min-h-screen";

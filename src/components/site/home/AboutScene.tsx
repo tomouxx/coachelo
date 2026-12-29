@@ -3,6 +3,7 @@ import { Parallax } from "@/components/motion/Parallax";
 import { RevealBlock } from "@/components/motion/RevealBlock";
 import { lines } from "@/lib/settings/store";
 import type { Settings } from "@/lib/settings/types";
+import { settingPhoto } from "../photos";
 import { SiteImage } from "../SiteImage";
 import { Eyebrow, Paragraphs } from "./parts";
 
@@ -18,7 +19,7 @@ export function AboutScene({ s }: { s: Settings }) {
           <SiteImage
             mediaId={s["home.about.image"]}
             fallback="portrait"
-            photo="portrait"
+            photo={settingPhoto("home.about.image")}
             className="aspect-[3/4] w-full rounded-card bg-nude object-cover shadow-card"
           />
         </Parallax>

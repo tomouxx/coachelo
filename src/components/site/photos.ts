@@ -3,6 +3,8 @@
 
 export type PhotoSlot =
   | "hero"
+  | "manifesto-left"
+  | "manifesto-right"
   | "portrait"
   | "place-gym"
   | "place-outdoor"
@@ -28,6 +30,18 @@ export const PHOTOS: Record<PhotoSlot, Photo> = {
     width: 1800,
     height: 1200,
     alt: `Élodie court sur la piste ${COMPETITION}, suivie de son coéquipier.`,
+  },
+  "manifesto-left": {
+    src: "/photos/manifeste-gauche.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie avance, un sac lesté sur les épaules, sa coéquipière juste derrière elle.",
+  },
+  "manifesto-right": {
+    src: "/photos/manifeste-droite.jpg",
+    width: 1200,
+    height: 1800,
+    alt: "Élodie saute, un médecine-ball tenu à bout de bras, sous la verrière d'une grande halle.",
   },
   portrait: {
     src: "/photos/portrait.jpg",
@@ -94,4 +108,36 @@ const FAMILY_PHOTOS: Record<string, PhotoSlot> = {
 /** Emplacement de la photo de départ d'une famille, s'il en existe une. */
 export function familyPhoto(slug: string): PhotoSlot | undefined {
   return Object.hasOwn(FAMILY_PHOTOS, slug) ? FAMILY_PHOTOS[slug] : undefined;
+}
+
+/**
+ * Photo de départ de chaque réglage d'image : celle que le site affiche tant
+ * qu'aucune image n'est téléversée. Le back-office la montre dans le champ,
+ * pour qu'on sache quelle photo on remplace.
+ */
+const SETTING_PHOTOS: Record<string, PhotoSlot> = {
+  "home.hero.image": "hero",
+  "home.manifesto.imageLeft": "manifesto-left",
+  "home.manifesto.imageRight": "manifesto-right",
+  "home.places.gymImage": "place-gym",
+  "home.places.outdoorImage": "place-outdoor",
+  "home.places.onlineImage": "place-online",
+  "home.nutrition.image": "nutrition",
+  "home.about.image": "portrait",
+  "home.cta.image": "cta",
+  "about.hero.image": "portrait",
+  "booking.image": "cta",
+};
+
+/**
+ * Réglage d'image dont un autre reprend la photo tant qu'il est vide : la page
+ * Réservation reprend la photo de l'appel final de l'accueil.
+ */
+export const INHERITED_IMAGE: Record<string, { from: string; note: string }> = {
+  "booking.image": { from: "home.cta.image", note: "photo de l'appel final de l'accueil" },
+};
+
+/** Emplacement de la photo de départ d'un réglage d'image, s'il en existe une. */
+export function settingPhoto(key: string): PhotoSlot | undefined {
+  return Object.hasOwn(SETTING_PHOTOS, key) ? SETTING_PHOTOS[key] : undefined;
 }

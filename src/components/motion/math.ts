@@ -10,20 +10,22 @@ export function parallaxOffset(rectTop: number, rectHeight: number, viewportH: n
   return (rectTop + rectHeight / 2 - viewportH / 2) * speed;
 }
 
-/** Progression d'une scène épinglée : 0 à l'accroche, 1 au décrochage. */
-export function pinProgress(rectTop: number, rectHeight: number, viewportH: number): number {
-  const total = rectHeight - viewportH;
-  if (total <= 0) return 1;
-  return clamp01(-rectTop / total);
-}
-
-/** Progression d'entrée d'un bloc dans la fenêtre. */
+/**
+ * Progression d'un bloc selon la position de son bord haut : 0 quand il est à
+ * `start` hauteurs de fenêtre du haut de l'écran, 1 quand il arrive à `end`.
+ */
 export function enterProgress(rectTop: number, viewportH: number, start = 0.9, end = 0.4): number {
   return clamp01((start * viewportH - rectTop) / ((start - end) * viewportH));
 }
 
 export function heroScale(scrollY: number, viewportH: number, from = 1.15, to = 1, overVh = 0.8): number {
   return from - clamp01(scrollY / (viewportH * overVh)) * (from - to);
+}
+
+/** Départ vif, arrivée douce : pour un bloc qui se pose. */
+export function easeOutCubic(t: number): number {
+  const rest = 1 - clamp01(t);
+  return 1 - rest * rest * rest;
 }
 
 export function activeIndex(progress: number, count: number): number {

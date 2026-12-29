@@ -26,7 +26,7 @@ export function OfferCard({ offer, pricing, places, className }: OfferCardProps)
         {offer.tag && (
           <p className="type-label inline-flex rounded-full bg-rose px-3 py-1 text-ink">{offer.tag}</p>
         )}
-        <h3 className="type-h3">{offer.name}</h3>
+        <h3 className="type-card-title">{offer.name}</h3>
         {offer.format && <p className="text-ink/80">{offer.format}</p>}
         {placeNames.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Lieux">

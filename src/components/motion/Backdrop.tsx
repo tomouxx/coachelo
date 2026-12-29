@@ -7,9 +7,15 @@ import { Parallax } from "./Parallax";
 // qu'aucun bord net n'apparaisse à la jonction avec le bloc suivant. Purement
 // décoratif.
 
-export function Backdrop({ tone = "light" }: { tone?: "light" | "dark" }) {
-  const warm = tone === "dark" ? "decor-halo-warm-dark" : "decor-halo-warm";
-  const cool = tone === "dark" ? "decor-halo-cool-dark" : "decor-halo-cool";
+const HALOS = {
+  light: { first: "decor-halo-warm", second: "decor-halo-cool" },
+  dark: { first: "decor-halo-warm-dark", second: "decor-halo-cool-dark" },
+  /** Fond rosé : deux halos chauds, plus soutenus. */
+  warm: { first: "decor-halo-terracotta", second: "decor-halo-peach" },
+} as const;
+
+export function Backdrop({ tone = "light" }: { tone?: keyof typeof HALOS }) {
+  const { first: warm, second: cool } = HALOS[tone];
   return (
     <div
       aria-hidden="true"

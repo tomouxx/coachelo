@@ -30,12 +30,14 @@ export interface RevealBlockProps {
   start?: number;
   /** Côté d'où le bloc arrive. */
   from?: RevealFrom;
+  /** Distance d'une entrée latérale, en px (64 par défaut, moitié moins sous 768 px). */
+  distance?: number;
 }
 
-function transformAt(from: RevealFrom, rest: number, viewportW: number): string {
+function transformAt(from: RevealFrom, rest: number, viewportW: number, distance: number): string {
   if (from === "scale") return `scale(${round2(1 - rest * (1 - SCALE_FROM))})`;
   if (from === "bottom") return `translate3d(0, ${round2(rest * RISE_PX)}px, 0)`;
-  const reach = viewportW < NARROW_PX ? SIDE_PX / 2 : SIDE_PX;
+  const reach = viewportW < NARROW_PX ? distance / 2 : distance;
   return `translate3d(${round2(rest * reach * (from === "left" ? -1 : 1))}px, 0, 0)`;
 }
 
@@ -46,6 +48,7 @@ export function RevealBlock({
   innerClassName = "",
   start = 0.92,
   from = "bottom",
+  distance = SIDE_PX,
 }: RevealBlockProps) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -63,7 +66,7 @@ export function RevealBlock({
       const p = shown.current === null ? target : m.ease(shown.current, target, 0.0005);
       shown.current = p;
       el.style.opacity = String(round2(p));
-      el.style.transform = transformAt(from, 1 - p, m.viewportW);
+      el.style.transform = transformAt(from, 1 - p, m.viewportW, distance);
     },
     reset() {
       shown.current = null;

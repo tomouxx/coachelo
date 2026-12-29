@@ -6,6 +6,7 @@ import { AboutGallery } from "@/components/site/about/AboutGallery";
 import { AboutTimeline } from "@/components/site/about/AboutTimeline";
 import { AccentTitle } from "@/components/site/AccentTitle";
 import { discoveryHref } from "@/lib/catalog/bookable";
+import { settingPhoto } from "@/components/site/photos";
 import { SiteImage } from "@/components/site/SiteImage";
 import { getCatalog } from "@/lib/catalog/queries";
 import { getSettings, lines } from "@/lib/settings/store";
@@ -42,7 +43,7 @@ export default async function Page() {
             <SiteImage
               mediaId={settings["about.hero.image"]}
               fallback="portrait"
-              photo="portrait"
+              photo={settingPhoto("about.hero.image")}
               priority
               className="aspect-[3/4] w-full scale-110 object-cover"
             />

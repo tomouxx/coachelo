@@ -1,58 +1,66 @@
-import { CrossFade } from "@/components/motion/CrossFade";
-import { PinnedScene } from "@/components/motion/PinnedScene";
+import { Parallax } from "@/components/motion/Parallax";
+import { RevealBlock, type RevealFrom } from "@/components/motion/RevealBlock";
 import type { Settings } from "@/lib/settings/types";
+import { settingPhoto } from "../photos";
 import { SiteImage } from "../SiteImage";
 import { stepNumber } from "./content";
-import { Eyebrow, PIN_FIT, PIN_SCREEN } from "./parts";
+import { Eyebrow } from "./parts";
 
 // Scène 3, trois lieux (specs/06 §5, règle 1) : les trois lieux des réglages
-// places.*, aucun autre. Les légendes numérotées à gauche, les photos qui se
-// relaient à droite, chacune avec son texte.
+// places.*, aucun autre. Trois grandes cartes photo côte à côte, qui arrivent
+// de la gauche, du bas et de la droite, puis glissent à des vitesses
+// différentes. La scène est dans le flux de la page.
 
 const PLACES = [
-  { label: "places.gym", text: "home.places.gymText", image: "home.places.gymImage", photo: "place-gym" },
-  { label: "places.outdoor", text: "home.places.outdoorText", image: "home.places.outdoorImage", photo: "place-outdoor" },
-  { label: "places.online", text: "home.places.onlineText", image: "home.places.onlineImage", photo: "place-online" },
+  { label: "places.gym", text: "home.places.gymText", image: "home.places.gymImage" },
+  { label: "places.outdoor", text: "home.places.outdoorText", image: "home.places.outdoorImage" },
+  { label: "places.online", text: "home.places.onlineText", image: "home.places.onlineImage" },
 ] as const;
 
-export function PlacesScene({ s }: { s: Settings }) {
-  const items = PLACES.map((p, i) => ({
-    caption: (
-      <p className="flex items-baseline gap-4">
-        <span className="type-label text-terracotta-deep">{stepNumber(i)}</span>
-        <span className="type-h4">{s[p.label]}</span>
-      </p>
-    ),
-    image: (
-      <div className="relative bg-ink">
-        <SiteImage
-          mediaId={s[p.image]}
-          fallback="scene-dark"
-          photo={p.photo}
-          className="aspect-[4/3] max-h-[45vh] w-full object-cover lg:aspect-[4/5] lg:max-h-[70vh]"
-        />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/75 to-transparent p-6 pt-16 text-ivory sm:p-8 sm:pt-20">
-          <h3 className="type-h3">{s[p.label]}</h3>
-          {s[p.text] && <p className="type-small mt-2 max-w-md text-ivory/90">{s[p.text]}</p>}
-        </div>
-      </div>
-    ),
-  }));
+const ENTRY: { from: RevealFrom; speed: number; shift: string }[] = [
+  { from: "left", speed: 0.05, shift: "" },
+  { from: "bottom", speed: -0.04, shift: "md:mt-14" },
+  { from: "right", speed: 0.05, shift: "" },
+];
 
+/** Distance d'entrée des cartes latérales, en px. */
+const ENTRY_PX = 160;
+
+export function PlacesScene({ s }: { s: Settings }) {
   return (
-    <PinnedScene heightVh={260} id="lieux" className={`bg-ivory text-ink ${PIN_FIT}`}>
-      <div className={`container-site grid content-center ${PIN_SCREEN} gap-6 py-20 lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:gap-y-10`}>
-        <header className="lg:col-start-1 lg:self-end">
+    <section id="lieux" className="overflow-hidden bg-ivory pb-16 pt-20 text-ink lg:pb-20 lg:pt-28">
+      <div className="container-site">
+        <RevealBlock as="header" from="left" className="max-w-3xl">
           <Eyebrow>{s["home.places.eyebrow"]}</Eyebrow>
           <h2 className="type-h2 mt-4">{s["home.places.title"]}</h2>
-        </header>
-        <CrossFade
-          items={items}
-          className="contents"
-          captionsClassName="flex flex-col gap-3 lg:col-start-1 lg:gap-5 lg:self-start"
-          framesClassName="lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        />
+        </RevealBlock>
+
+        <ol className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-14 lg:gap-8">
+          {PLACES.map((p, i) => (
+            <li key={p.label} className={ENTRY[i].shift}>
+              <RevealBlock from={ENTRY[i].from} distance={ENTRY_PX} start={0.96 - i * 0.04}>
+                <Parallax speed={ENTRY[i].speed}>
+                  <article className="relative overflow-hidden rounded-card bg-ink text-ivory shadow-card">
+                    <SiteImage
+                      mediaId={s[p.image]}
+                      fallback="scene-dark"
+                      photo={settingPhoto(p.image)}
+                      className="aspect-[4/3] w-full object-cover md:aspect-[3/4] lg:aspect-[2/3]"
+                    />
+                    <p className="type-label absolute left-5 top-5 rounded-full bg-ink/70 px-3 py-1 text-rose-light sm:left-6 sm:top-6">
+                      {stepNumber(i)}
+                    </p>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/75 to-transparent p-5 pt-16 sm:p-6 sm:pt-20">
+                      <h3 className="type-h4">{s[p.label]}</h3>
+                      {s[p.text] && <p className="type-small mt-2 text-ivory/90">{s[p.text]}</p>}
+                    </div>
+                  </article>
+                </Parallax>
+              </RevealBlock>
+            </li>
+          ))}
+        </ol>
       </div>
-    </PinnedScene>
+    </section>
   );
 }

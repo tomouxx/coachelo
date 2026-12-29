@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { activeIndex } from "./math";
-import { useSceneProgress } from "./PinnedScene";
+import { useSceneProgress } from "./ScrollScene";
 
-// Liste d'étapes d'une scène épinglée : l'élément [data-step] d'indice i est
+// Liste d'étapes d'une scène : l'élément [data-step] d'indice i est
 // pleinement visible quand i <= activeIndex(progression, nombre d'étapes),
 // atténué à 0,6 sinon (specs/06 §5). Sans mouvement, l'opacité posée est
 // retirée. L'état initial vient des classes des étapes.

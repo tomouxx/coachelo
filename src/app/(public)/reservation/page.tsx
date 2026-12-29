@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Parallax } from "@/components/motion/Parallax";
 import { RevealBlock } from "@/components/motion/RevealBlock";
+import { INHERITED_IMAGE, settingPhoto } from "@/components/site/photos";
 import { SiteImage } from "@/components/site/SiteImage";
 import { BookingAside } from "@/components/booking/BookingAside";
 import { BookingFlow } from "@/components/booking/BookingFlow";
@@ -29,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       <section className="relative overflow-hidden bg-ink text-ivory">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[15%] h-[130%]">
           <Parallax speed={0.14} className="h-full w-full">
-            <SiteImage mediaId={settings["home.cta.image"]} fallback="scene-dark" photo="cta" alt="" priority className="h-full w-full object-cover opacity-25" />
+            <SiteImage mediaId={settings["booking.image"] || settings[INHERITED_IMAGE["booking.image"].from]} fallback="scene-dark" photo={settingPhoto("booking.image")} alt="" priority className="h-full w-full object-cover opacity-25" />
           </Parallax>
         </div>
         <Parallax speed={-0.08} className="container-site relative py-20 text-center lg:py-28">

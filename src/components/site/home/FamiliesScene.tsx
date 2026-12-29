@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { RevealBlock } from "@/components/motion/RevealBlock";
-import { StackCards } from "@/components/motion/StackCards";
 import type { FamilyAccent } from "@/lib/catalog/types";
 import type { Settings } from "@/lib/settings/types";
 import type { FamilyCard } from "./content";
 
-// Scène 4, offres (specs/06 §5, règle 2) : une carte par famille, empilées,
-// aux couleurs de l'accent de la famille (specs/06 §3.3).
+// Scène 4, offres (specs/06 §5, règle 2) : une carte par famille, aux couleurs
+// de l'accent de la famille (specs/06 §3.3). Les cartes arrivent tour à tour
+// de la gauche et de la droite.
+
+/** Distance d'entrée des cartes, en px. */
+const ENTRY_PX = 140;
 
 const ACCENTS: Record<FamilyAccent, { card: string; label: string; muted: string; price: string; button: string }> = {
   dark: {
@@ -35,7 +38,7 @@ const ACCENTS: Record<FamilyAccent, { card: string; label: string; muted: string
 export function FamiliesScene({ s, families }: { s: Settings; families: FamilyCard[] }) {
   if (families.length === 0) return null;
   return (
-    <section id="offres" className="bg-ivory py-24 text-ink lg:py-32">
+    <section id="offres" className="overflow-hidden bg-ivory py-20 text-ink lg:py-24">
       <div className="container-site">
         <RevealBlock as="header" className="mb-12 text-center lg:mb-16">
           {s["home.offers.eyebrow"] && (
@@ -43,12 +46,12 @@ export function FamiliesScene({ s, families }: { s: Settings; families: FamilyCa
           )}
           <h2 className="type-h2 mt-4">{s["home.offers.title"]}</h2>
         </RevealBlock>
-        <StackCards className="mx-auto max-w-5xl">
-          {families.map((f) => {
+        <div className="mx-auto flex max-w-5xl flex-col gap-6 lg:gap-8">
+          {families.map((f, i) => {
             const a = ACCENTS[f.accent];
             return (
+              <RevealBlock key={f.slug} from={i % 2 === 0 ? "left" : "right"} distance={ENTRY_PX}>
               <article
-                key={f.slug}
                 className={`${a.card} flex flex-col gap-8 rounded-card p-8 shadow-card sm:p-12 md:flex-row md:items-center md:justify-between`}
               >
                 <div className="max-w-xl">
@@ -64,9 +67,10 @@ export function FamiliesScene({ s, families }: { s: Settings; families: FamilyCa
                   </Link>
                 </div>
               </article>
+              </RevealBlock>
             );
           })}
-        </StackCards>
+        </div>
       </div>
     </section>
   );

@@ -33,10 +33,21 @@ export const HOME_SETTINGS: SettingDef[] = [
     "Coaching sportif et nutrition, en salle à Cugy, en extérieur et en ligne.", { maxLength: 160 }),
   def(G, "home.hero.ctaPrimary", "text", "Ouverture, bouton principal", "Réserver une séance"),
   def(G, "home.hero.ctaSecondary", "text", "Ouverture, bouton secondaire", "Appel découverte offert"),
-  def(G, "home.hero.image", "image", "Ouverture, photo", ""),
-  def(G, "home.manifesto", "longtext", "Manifeste",
+  def(G, "home.hero.image", "image", "Ouverture, photo de fond", "", {
+    help: "Photo plein écran derrière le titre, tout en haut de l'accueil.",
+  }),
+  def(G, "home.manifesto", "longtext", "Manifeste, phrase",
     "Je ne te vends pas un programme. Je t'apprends à écouter ton corps, puis à le faire progresser.",
-    { maxLength: 200 }),
+    {
+      maxLength: 200,
+      help: "Entoure d'astérisques les mots à écrire en couleur : *écouter ton corps*. Sans astérisque, la fin de la phrase prend la couleur.",
+    }),
+  def(G, "home.manifesto.imageLeft", "image", "Manifeste, photo de gauche", "", {
+    help: "Elle arrive par la gauche de l'écran et se pose à côté de la phrase.",
+  }),
+  def(G, "home.manifesto.imageRight", "image", "Manifeste, photo de droite", "", {
+    help: "Elle arrive par la droite de l'écran et se pose à côté de la phrase.",
+  }),
 
   def(G, "home.places.eyebrow", "text", "Lieux, sur-titre", "Où s'entraîner"),
   def(G, "home.places.title", "text", "Lieux, titre", "Trois façons de s'entraîner"),
@@ -46,9 +57,15 @@ export const HOME_SETTINGS: SettingDef[] = [
     "Au grand air et en petit groupe, pour travailler le souffle, la force et la mobilité."),
   def(G, "home.places.onlineText", "longtext", "Lieux, texte en ligne",
     "Ton suivi structuré et humain, où que tu sois."),
-  def(G, "home.places.gymImage", "image", "Lieux, photo en salle", ""),
-  def(G, "home.places.outdoorImage", "image", "Lieux, photo en extérieur", ""),
-  def(G, "home.places.onlineImage", "image", "Lieux, photo en ligne", ""),
+  def(G, "home.places.gymImage", "image", "Lieux, photo en salle", "", {
+    help: "Première carte de « Trois façons de s'entraîner ».",
+  }),
+  def(G, "home.places.outdoorImage", "image", "Lieux, photo en extérieur", "", {
+    help: "Deuxième carte de « Trois façons de s'entraîner ».",
+  }),
+  def(G, "home.places.onlineImage", "image", "Lieux, photo en ligne", "", {
+    help: "Troisième carte de « Trois façons de s'entraîner ».",
+  }),
 
   def(G, "home.offers.eyebrow", "text", "Offres, sur-titre", "Accompagnement"),
   def(G, "home.offers.title", "text", "Offres, titre", "Des offres pensées pour durer"),
@@ -64,7 +81,9 @@ export const HOME_SETTINGS: SettingDef[] = [
   def(G, "home.nutrition.step3Title", "text", "Nutrition, étape 3, titre", "Suivi"),
   def(G, "home.nutrition.step3Text", "longtext", "Nutrition, étape 3, texte",
     "On ajuste étape après étape selon ton énergie, tes séances et tes progrès."),
-  def(G, "home.nutrition.image", "image", "Nutrition, photo", ""),
+  def(G, "home.nutrition.image", "image", "Nutrition, photo de fond", "", {
+    help: "Photo assombrie derrière les trois étapes de la méthode.",
+  }),
 
   def(G, "home.about.eyebrow", "text", "À propos, sur-titre", "À propos"),
   def(G, "home.about.title", "text", "À propos, titre", "De soignante à coach"),
@@ -74,7 +93,9 @@ export const HOME_SETTINGS: SettingDef[] = [
     help: "Un diplôme par ligne.",
   }),
   def(G, "home.about.linkLabel", "text", "À propos, lien", "Lire mon histoire"),
-  def(G, "home.about.image", "image", "À propos, photo", ""),
+  def(G, "home.about.image", "image", "À propos, photo", "", {
+    help: "Portrait à gauche du texte « À propos » de l'accueil.",
+  }),
 
   def(G, "home.testimonials.eyebrow", "text", "Témoignages, sur-titre", "Témoignages"),
 
@@ -94,9 +115,11 @@ export const HOME_SETTINGS: SettingDef[] = [
     "Des ajustements réguliers pour ancrer tes progrès dans la durée."),
 
   def(G, "home.faq.title", "text", "Questions, titre", "On répond à tes questions"),
-  def(G, "home.faq.items", "faq", "Questions et réponses", JSON.stringify(DEFAULT_HOME_FAQ)),
+  def(G, "home.faq.items", "faq", "Questions, liste", JSON.stringify(DEFAULT_HOME_FAQ)),
 
   def(G, "home.cta.title", "text", "Appel final, titre", "Prête à te"),
   def(G, "home.cta.titleAccent", "text", "Appel final, fin du titre en couleur", "lancer ?"),
-  def(G, "home.cta.image", "image", "Appel final, photo", ""),
+  def(G, "home.cta.image", "image", "Appel final, photo de fond", "", {
+    help: "Photo assombrie derrière le dernier titre de l'accueil.",
+  }),
 ];

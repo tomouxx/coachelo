@@ -48,17 +48,33 @@
     font-size: 36px;
     line-height: 1.15;
   }
-  /* Phrase du manifeste : elle suit la largeur de la fenêtre pour remplir la scène. */
+  /* Phrase du manifeste : elle suit la largeur de la fenêtre. Au-delà de
+     768 px elle tient entre les deux photos de la scène. */
   .type-manifesto {
     @apply font-display font-normal;
-    font-size: clamp(2.5rem, 11vw, 3.75rem);
-    line-height: 1.08;
+    font-size: clamp(1.875rem, 8.4vw, 3rem);
+    line-height: 1.12;
     letter-spacing: -0.015em;
   }
   @media (min-width: 768px) {
     .type-manifesto {
-      font-size: clamp(3.5rem, 6.6vw, 6.5rem);
-      line-height: 1.06;
+      font-size: clamp(1.75rem, 3.9vw, 4rem);
+      line-height: 1.1;
+    }
+  }
+  /* Titre d'une carte d'offre : il suit la largeur de la fenêtre pour tenir
+     dans une colonne étroite, et se coupe plutôt que de déborder. */
+  .type-card-title {
+    @apply font-display font-normal;
+    font-size: 28px;
+    line-height: 1.18;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+  @media (min-width: 1024px) {
+    .type-card-title {
+      font-size: clamp(1.625rem, 2.55vw, 2.5rem);
     }
   }
   .type-h3 {
@@ -132,7 +148,7 @@
   }
 
   .btn {
-    @apply type-label inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 transition-colors duration-200;
+    @apply type-label inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2 text-center transition-colors duration-200;
   }
   .btn-primary {
     @apply btn bg-rose text-ink hover:bg-rose-light;
@@ -150,6 +166,41 @@
 
   .field {
     @apply h-12 w-full rounded-field border border-line bg-ivory px-4 text-ink;
+  }
+
+  /* Ligne d'une formule : libellé, prix, action. La mise en page suit la
+     largeur du bloc qui la contient, pas celle de la fenêtre : dans une carte
+     étroite, le prix et le bouton passent sous le libellé. */
+  .formula-list {
+    container-type: inline-size;
+  }
+  .formula-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "text text"
+      "price action";
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+  .formula-row > .formula-text {
+    grid-area: text;
+  }
+  .formula-row > .formula-price {
+    grid-area: price;
+  }
+  .formula-row > .formula-action {
+    grid-area: action;
+  }
+  @container (min-width: 34rem) {
+    .formula-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas: "text price action";
+      column-gap: 1.5rem;
+    }
+    .formula-row > .formula-price {
+      text-align: right;
+    }
   }
 
   /* Accents de famille (specs/06 §3.3). */
@@ -205,51 +256,28 @@
 }
 
 /* Mouvement (specs/06 §4.4, §4.5) : tout style d'animation est sous
-   [data-motion="on"]. Sans cet attribut, les scènes ont leur hauteur
-   naturelle, tous les mots sont visibles et les images sont empilées. */
+   [data-motion="on"]. Sans cet attribut, tous les mots sont visibles et chaque
+   bloc est à sa place. Aucun bloc n'est collé à l'écran pendant le défilement. */
 @layer components {
-  [data-motion="on"] .motion-pin {
-    height: var(--pin-height);
-  }
-  [data-motion="on"] .motion-pin-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-  }
-
+  /* Mots de `WordReveal` : estompés, puis en couleur à leur apparition, puis à
+     leur teinte définitive. Un mot d'accent garde la couleur. */
   .motion-word {
-    transition: opacity 300ms ease;
+    transition:
+      opacity 350ms ease,
+      color 600ms ease;
+  }
+  .motion-word[data-accent] {
+    @apply italic text-terracotta-deep;
   }
   [data-motion="on"] .motion-word {
-    opacity: 0.2;
+    opacity: 0.18;
   }
-
-  .motion-frames {
-    @apply flex flex-col gap-6;
+  [data-motion="on"] .motion-word[data-state="fresh"] {
+    @apply text-terracotta;
+    opacity: 1;
   }
-  .motion-frame {
-    @apply overflow-hidden rounded-card;
-    transition: opacity 700ms ease;
-  }
-  .motion-caption {
-    transition: opacity 700ms ease;
-  }
-  [data-motion="on"] .motion-frames {
-    @apply grid gap-0 overflow-hidden rounded-card;
-  }
-  [data-motion="on"] .motion-frame {
-    grid-area: 1 / 1;
-  }
-  [data-motion="on"] .motion-frame:not(:first-child) {
-    opacity: 0;
-  }
-  [data-motion="on"] .motion-caption:not(:first-child) {
-    opacity: 0.4;
-  }
-
-  .motion-stack-card {
-    position: static;
+  [data-motion="on"] .motion-word[data-state="shown"] {
+    opacity: 1;
   }
 
   /* Halos de `Backdrop` : dégradés radiaux, sans filtre de flou. */
@@ -265,9 +293,11 @@
   .decor-halo-cool-dark {
     background: radial-gradient(closest-side, rgba(168, 181, 160, 0.16), rgba(168, 181, 160, 0));
   }
-  [data-motion="on"] .motion-stack-card {
-    position: sticky;
-    top: var(--stack-top);
+  .decor-halo-terracotta {
+    background: radial-gradient(closest-side, rgba(200, 130, 91, 0.42), rgba(200, 130, 91, 0));
+  }
+  .decor-halo-peach {
+    background: radial-gradient(closest-side, rgba(233, 168, 124, 0.5), rgba(233, 168, 124, 0));
   }
 }
 
