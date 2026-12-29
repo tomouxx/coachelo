@@ -40,14 +40,8 @@ export const HOME_SETTINGS: SettingDef[] = [
     "Je ne te vends pas un programme. Je t'apprends à écouter ton corps, puis à le faire progresser.",
     {
       maxLength: 200,
-      help: "Entoure d'astérisques les mots à écrire en couleur : *écouter ton corps*. Sans astérisque, la fin de la phrase prend la couleur.",
+      help: "Entoure d'astérisques les mots à écrire en couleur : *écouter ton corps*. Sans astérisque, la fin de la phrase prend la couleur. Derrière la phrase, le logo d'Identité se reforme en deux moitiés.",
     }),
-  def(G, "home.manifesto.imageLeft", "image", "Manifeste, photo de gauche", "", {
-    help: "Elle arrive par la gauche de l'écran et se pose à côté de la phrase.",
-  }),
-  def(G, "home.manifesto.imageRight", "image", "Manifeste, photo de droite", "", {
-    help: "Elle arrive par la droite de l'écran et se pose à côté de la phrase.",
-  }),
 
   def(G, "home.places.eyebrow", "text", "Lieux, sur-titre", "Où s'entraîner"),
   def(G, "home.places.title", "text", "Lieux, titre", "Trois façons de s'entraîner"),

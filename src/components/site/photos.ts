@@ -3,8 +3,6 @@
 
 export type PhotoSlot =
   | "hero"
-  | "manifesto-left"
-  | "manifesto-right"
   | "portrait"
   | "place-gym"
   | "place-outdoor"
@@ -30,18 +28,6 @@ export const PHOTOS: Record<PhotoSlot, Photo> = {
     width: 1800,
     height: 1200,
     alt: `Élodie court sur la piste ${COMPETITION}, suivie de son coéquipier.`,
-  },
-  "manifesto-left": {
-    src: "/photos/manifeste-gauche.jpg",
-    width: 1200,
-    height: 1800,
-    alt: "Élodie avance, un sac lesté sur les épaules, sa coéquipière juste derrière elle.",
-  },
-  "manifesto-right": {
-    src: "/photos/manifeste-droite.jpg",
-    width: 1200,
-    height: 1800,
-    alt: "Élodie saute, un médecine-ball tenu à bout de bras, sous la verrière d'une grande halle.",
   },
   portrait: {
     src: "/photos/portrait.jpg",
@@ -117,8 +103,6 @@ export function familyPhoto(slug: string): PhotoSlot | undefined {
  */
 const SETTING_PHOTOS: Record<string, PhotoSlot> = {
   "home.hero.image": "hero",
-  "home.manifesto.imageLeft": "manifesto-left",
-  "home.manifesto.imageRight": "manifesto-right",
   "home.places.gymImage": "place-gym",
   "home.places.outdoorImage": "place-outdoor",
   "home.places.onlineImage": "place-online",

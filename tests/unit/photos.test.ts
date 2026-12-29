@@ -26,7 +26,7 @@ function jpegSize(buf: Buffer): { width: number; height: number } {
   throw new Error("segment SOF introuvable");
 }
 
-const HOME: PhotoSlot[] = ["hero", "manifesto-left", "manifesto-right", "place-gym", "place-outdoor", "place-online", "nutrition", "portrait", "cta"];
+const HOME: PhotoSlot[] = ["hero", "place-gym", "place-outdoor", "place-online", "nutrition", "portrait", "cta"];
 const FAMILIES: PhotoSlot[] = ["family-sport", "family-nutrition", "family-hybride"];
 
 describe("photos de départ", () => {

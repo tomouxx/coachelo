@@ -34,7 +34,7 @@ describe("parties de l'écran Contenu", () => {
     );
     assert.deepEqual(
       sections[1].fields.map((f) => f.label),
-      ["Phrase", "Photo de gauche", "Photo de droite"],
+      ["Phrase"],
     );
   });
 

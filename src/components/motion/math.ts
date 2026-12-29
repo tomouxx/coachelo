@@ -22,10 +22,12 @@ export function heroScale(scrollY: number, viewportH: number, from = 1.15, to = 
   return from - clamp01(scrollY / (viewportH * overVh)) * (from - to);
 }
 
-/** Départ vif, arrivée douce : pour un bloc qui se pose. */
-export function easeOutCubic(t: number): number {
-  const rest = 1 - clamp01(t);
-  return 1 - rest * rest * rest;
+/**
+ * Départ vif, arrivée douce : pour un bloc qui se pose. `power` vaut 1 pour un
+ * trajet régulier, 3 pour une pose lente.
+ */
+export function easeOut(t: number, power = 3): number {
+  return 1 - Math.pow(1 - clamp01(t), power);
 }
 
 export function activeIndex(progress: number, count: number): number {

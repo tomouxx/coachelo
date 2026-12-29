@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import {
   activeIndex,
   clamp01,
-  easeOutCubic,
+  easeOut,
   effectiveSpeed,
   enterProgress,
   heroScale,
@@ -38,11 +38,13 @@ describe("motion-math", () => {
     close(enterProgress(200, 800, 0, -0.75), 0);
   });
 
-  it("easeOutCubic part vite et se pose doucement", () => {
-    close(easeOutCubic(0), 0);
-    close(easeOutCubic(0.5), 0.875);
-    close(easeOutCubic(1), 1);
-    close(easeOutCubic(2), 1);
+  it("easeOut part vite et se pose doucement, plus ou moins selon la puissance", () => {
+    close(easeOut(0), 0);
+    close(easeOut(0.5), 0.875);
+    close(easeOut(1), 1);
+    close(easeOut(2), 1);
+    close(easeOut(0.5, 1), 0.5);
+    close(easeOut(0.5, 2), 0.75);
   });
 
   it("heroScale", () => {
