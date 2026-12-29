@@ -256,7 +256,9 @@
 
 /* Mouvement (specs/06 §4.4, §4.5) : tout style d'animation est sous
    [data-motion="on"]. Sans cet attribut, tous les mots sont visibles et chaque
-   bloc est à sa place. Aucun bloc n'est collé à l'écran pendant le défilement. */
+   bloc est à sa place. Aucune scène n'est figée à l'écran pendant le défilement.
+   Seules les cartes des offres de l'accueil se recouvrent en collant sous
+   l'en-tête, à la demande du propriétaire. */
 @layer components {
   /* Mots de `WordReveal` : estompés, puis en couleur à leur apparition, puis à
      leur teinte définitive. Un mot d'accent garde la couleur. */
@@ -277,6 +279,15 @@
   }
   [data-motion="on"] .motion-word[data-state="shown"] {
     opacity: 1;
+  }
+
+  /* Cartes de `StackCards` : elles collent sous l'en-tête et se recouvrent. */
+  .motion-stack-card {
+    position: static;
+  }
+  [data-motion="on"] .motion-stack-card {
+    position: sticky;
+    top: var(--stack-top);
   }
 
   /* Halos de `Backdrop` : dégradés radiaux, sans filtre de flou. */

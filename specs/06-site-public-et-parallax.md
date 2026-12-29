@@ -352,6 +352,7 @@ démontage. Les valeurs écrites sont arrondies à deux décimales.
 | `WordReveal` | `text: string`, `as?` | un `<span>` par mot, le texte complet (sans astérisque) dans une copie `sr-only`, mots en `aria-hidden` | mot `i` révélé si `i <= revealedCount(progress, n)`, sinon opacité 0,18. Les trois derniers mots révélés sont en `terracotta`, puis prennent leur teinte. Mots d'accent (`words.ts`) en italique `terracotta-deep` : ceux entourés d'astérisques, sinon la fin de phrase après la dernière virgule (six mots au plus) |
 | `SceneMove` | `x?`, `y?` (décalage de départ en % de la taille du bloc), `xVw?` (en % de la largeur de la fenêtre), `rotate?: [départ, repos]`, `range?: [début, fin]`, `power?` (3) | un bloc posé, incliné de l'angle de repos | sur la part `range` de la progression : glisse depuis son décalage, pivote et s'éclaircit, selon `easeOut(t, power)` |
 | `SceneDrift` | enfants, `className?` | un bloc | s'élève de 64 px et passe à l'opacité 0,1 à mesure que la progression avance |
+| `StackCards` | enfants | chaque enfant en `position: sticky` avec `top` de 96, 112, 128 px puis +16 px par carte, espacement vertical 48 px | CSS seul, aucun rappel. Les hauteurs supposent un en-tête de 72 px |
 
 `WordReveal`, `SceneMove`, `SceneDrift` et `StepHighlight` se placent dans une
 `ScrollScene` et lisent sa progression. La progression n'est pas un état React :
@@ -360,8 +361,9 @@ elle est poussée aux abonnés dans la phase `write`, sans nouveau rendu.
 Décision du 29 décembre 2026 (retour du propriétaire, « il ne faut pas que
 l'effet parallaxe bloque, ça doit être fluide partout ») : aucun bloc du site
 public n'est collé à l'écran pendant le défilement. `PinnedScene`, `CrossFade`,
-`StackCards`, la classe `PIN_FIT` et le titre collant du parcours de la page À
-propos sont retirés. Restent collants l'en-tête, `FamilyTabs` et le
+la classe `PIN_FIT` et le titre collant du parcours de la page À propos sont
+retirés. `StackCards`, retiré le même soir, est rétabli sur les cartes d'offres
+de l'accueil à la demande du propriétaire (« le chevauchement c'était bien »). Restent collants l'en-tête, `FamilyTabs` et le
 récapitulatif de la réservation, qui sont de la navigation. Chaque scène a la
 hauteur de son contenu et ses effets se jouent à son passage dans la fenêtre.
 
@@ -403,7 +405,7 @@ référence est l'accueil long du projet Stitch (`specs/maquettes/README.md`).
 | 1 | Hero (`accueil`) | `HeroScene` | sur-titre, titre `display` avec mot d'accent, sous-titre, deux boutons (`/reservation`, `/contact`), ligne `brand.credential` | `ScrollScene from={0} to={-0.75}`. Photo plein cadre à l'opacité 0,6 sous un dégradé `ink`, `Parallax speed={-0.25} zoom {1.15, 1, 0.8}`. Bloc de texte en `Parallax speed={-0.12}` dans un `SceneDrift` | `home.hero.*`, `brand.credential` |
 | 2 | Manifeste (`manifeste`) | `ManifestoScene` | une phrase en `h2` au jeton `type-manifesto`, sur fond `nude` et halos `Backdrop tone="warm"`, devant le logo du site (`brand.logo`, sinon le monogramme du dépôt) en grand, à l'opacité 0,3 | le logo arrive en deux moitiés, la même image coupée au milieu par `clip-path` : la gauche part du bord gauche de l'écran, la droite du bord droit (`SceneMove xVw={∓54} rotate={[∓32, 0]} power={1.7}`), et elles s'emboîtent quand le logo est au centre (`ScrollScene from={0.92} to={0.36}` mesurée sur le logo). La phrase a sa propre `ScrollScene from={0.82} to={0.32}` et son `WordReveal` | `home.manifesto`, `brand.logo` |
 | 3 | Trois lieux (`lieux`) | `PlacesScene` | sur-titre et titre, puis trois cartes photo côte à côte (empilées sous 768 px), numérotées, avec le nom du lieu et son texte sur un dégradé `ink`. La carte du milieu est décalée vers le bas | les cartes arrivent de la gauche, du bas et de la droite (`RevealBlock`, 160 px) puis glissent en `Parallax` (0,05, -0,04, 0,05) | `home.places.*`, `places.gym`, `places.outdoor`, `places.online` |
-| 4 | Offres (`offres`) | `FamiliesScene` | une carte par famille visible de type `FAMILY` : nom, `tagline`, nombre d'offres, prix d'appel (`specs/03 §5`), lien « Voir les formules » vers `/offres/<slug>` | chaque carte arrive tour à tour de la gauche et de la droite (`RevealBlock`, 140 px), couleurs de l'accent de la famille | `home.offers.*`, catalogue |
+| 4 | Offres (`offres`) | `FamiliesScene` | une carte par famille visible de type `FAMILY` : nom, `tagline`, nombre d'offres, prix d'appel (`specs/03 §5`), lien « Voir les formules » vers `/offres/<slug>` | `StackCards` : les cartes se recouvrent en collant sous l'en-tête, couleurs de l'accent de la famille | `home.offers.*`, catalogue |
 | 5 | Méthode nutrition (`methode`) | `NutritionScene` | sur-titre, titre, trois étapes numérotées | photo de fond à l'opacité 0,3, haute de 120 %, `Parallax speed={0.15}`. Titre en `RevealBlock` depuis la gauche, étapes en `RevealBlock` depuis la gauche, le bas et la droite. Étape `i` à l'opacité 1 si `i <= activeIndex(progress, 3)`, sinon 0,6, la progression venant d'une `ScrollScene from={0.8} to={0.3}` autour des étapes | `home.nutrition.*` |
 | 6 | À propos (`a-propos`) | `AboutScene` | portrait 3:4, sur-titre, titre, texte long, pastilles de `home.about.credentials`, lien vers `/a-propos` | portrait en `Parallax speed={0.08}`, texte en `Parallax speed={-0.05}` | `home.about.*` |
 | 7 | Témoignages (`temoignages`) | `TestimonialsScene` | une citation en `h2` italique par écran, prénom et programme | aucun rappel, une section de 100 vh par citation sous `[data-motion="on"]` | `home.testimonials.eyebrow`, `Testimonial` publiés, six au plus |
